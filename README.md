@@ -46,7 +46,7 @@ Required for CMS/admin data persistence (`getRedis`):
 Optional:
 
 - `NEXT_PUBLIC_SITE_URL` — canonical site URL (defaults to `https://www.wenaya.com`)
-- `PRACTICES_API_URL` — backend overrides the default practices API host
+- `WENAYA_INDEXABLE=false` — keep staging out of search results, even when testing against production data. Development API deployments and preview environments are always noindex. Production indexing requires the production site and API hosts.
 - `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GSC_VERIFICATION`, `NEXT_PUBLIC_BING_VERIFICATION` — analytics/search-console hooks
 - `ADMIN_SEED_USERNAME`, `ADMIN_SEED_PASSWORD`, `ADMIN_SEED_NAME` — used by the `src/scripts/seed-admin.ts` user-seeding script
 

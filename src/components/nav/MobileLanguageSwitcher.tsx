@@ -57,7 +57,7 @@ export default function MobileLanguageSwitcher({ dark }: { dark: boolean }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={locale === "fr" ? "Switch language" : "Changer de langue"}
+        aria-label={locale === "fr" ? "FR — Changer de langue" : "EN — Change language"}
         className="flex items-center gap-1 h-[34px] px-1.5 sm:px-2 rounded-xl text-[12px] sm:text-[12.5px] font-medium transition-all duration-200 border border-current/15 bg-current/[0.04] hover:bg-current/[0.1] hover:border-current/25 active:scale-95 text-inherit"
       >
         <span className="font-semibold">{locale === "fr" ? "FR" : "EN"}</span>

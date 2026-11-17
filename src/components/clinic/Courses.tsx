@@ -1,8 +1,8 @@
 /**
  * Clinic Courses — group session discovery section for the Clinic/B2C page.
  *
- * Server component: fetches the real session data, collapses each description
- * to a single-line teaser, resolves locale-aware detail paths, and passes a
+ * Server component: fetches the real session data, retains each full description,
+ * resolves locale-aware detail paths, and passes a
  * serializable list to the `SessionsExplorer` client interaction layer.
  *
  * The section header + global "all sessions" CTA remain server-rendered;
@@ -14,16 +14,6 @@ import { type GroupSessionLocale } from "@/lib/group-sessions";
 import { groupSessionsHref, type HrefLocale } from "@/lib/href";
 import { getTranslations } from "@/i18n";
 import SessionsExplorer, { type SessionItem } from "./SessionsExplorer";
-
-/** Collapse a session description to a single concise sentence. */
-function explorerTeaser(desc: string): string {
-  if (!desc) return desc;
-  const trimmed = desc.trim().replace(/\s+/g, " ");
-  const match = trimmed.match(/^(.*?[.!?])(\s|$)/);
-  let one = (match ? match[1] : trimmed).trim();
-  if (one.length > 120) one = one.slice(0, 120).trim().replace(/[.,;:]+$/, "") + "…";
-  return one;
-}
 
 export default async function ClinicCourses({
   locale,
@@ -45,7 +35,7 @@ export default async function ClinicCourses({
       slug: s.slug,
       title: s.title,
       type: s.typeLabel,
-      summary: explorerTeaser(s.description),
+      summary: s.description,
       location: s.location.title,
       image: s.image,
       href: s.path,

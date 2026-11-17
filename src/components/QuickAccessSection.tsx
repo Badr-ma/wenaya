@@ -102,7 +102,7 @@ export default function QuickAccessSection({ content, images }: QuickAccessProps
         <div className="text-center mb-10 sm:mb-14 max-w-2xl mx-auto">
           <div className="mb-5 inline-flex items-center gap-2">
             <div className="h-px w-4 bg-[#B88A5A]/40" />
-            <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#B88A5A]">
+            <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#835C35]">
               {t("quickAccess.badge")}
             </span>
             <div className="h-px w-4 bg-[#B88A5A]/40" />
@@ -115,7 +115,7 @@ export default function QuickAccessSection({ content, images }: QuickAccessProps
               letterSpacing: "-0.015em",
             }}
           >
-            <SubtitleSplit text={content?.heading ?? t("quickAccess.heading")} bronze={locale === "fr" ? "ce que vous cherchez ?" : "what you're looking for?"} darkClass="text-[#0B1220]" />
+            <SubtitleSplit text={content?.heading ?? t("quickAccess.heading")} bronze={locale === "fr" ? "ce que vous cherchez ?" : "what you're looking for?"} darkClass="text-[#0B1220]" bronzeClass="text-[#835C35]" />
           </h2>
           <p className="text-[#2B2F36]/75 text-[13px] sm:text-[14px] lg:text-[15px] leading-relaxed max-w-lg mx-auto mt-4">
             {content?.sub ?? t("quickAccess.sub")}
@@ -164,7 +164,7 @@ export default function QuickAccessSection({ content, images }: QuickAccessProps
                 <div className="mt-auto pt-5 sm:pt-6 flex justify-end">
                   <span className="qa-tab relative inline-flex h-9 items-center gap-2 rounded-lg border-[1.5px] border-[#B88A5A]/80 bg-white pl-4 pr-3.5 transition-colors duration-300 group-hover:bg-[#B88A5A]/5 group-hover:border-[#B88A5A]">
                     <span
-                      className="absolute -top-[11.5px] -right-[11.5px] flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-[#B88A5A] bg-[#FAF8F4] text-[#B88A5A] transition-colors duration-300 group-hover:border-[#B88A5A] group-hover:bg-[#B88A5A] group-hover:text-white"
+                      className="absolute -top-[11.5px] -right-[11.5px] flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-[#B88A5A] bg-[#FAF8F4] text-[#835C35] transition-colors duration-300 group-hover:border-[#B88A5A] group-hover:bg-[#B88A5A] group-hover:text-white"
                       aria-hidden="true"
                     >
                       <svg
@@ -180,11 +180,11 @@ export default function QuickAccessSection({ content, images }: QuickAccessProps
                         <path d="M19 5L15 17L12 5L9 17L5 5" />
                       </svg>
                     </span>
-                    <span className="text-[12px] font-semibold tracking-[0.02em] text-[#B88A5A]">
+                    <span className="text-[12px] font-semibold tracking-[0.02em] text-[#835C35]">
                       {link.cta}
                     </span>
                     <svg
-                      className="w-3.5 h-3.5 text-[#B88A5A]"
+                      className="w-3.5 h-3.5 text-[#835C35]"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"

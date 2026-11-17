@@ -4,12 +4,13 @@
  */
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useEffect } from "react";
 import { gsap } from "gsap";
 import { useLocale } from "@/contexts/LanguageContext";
 import { h } from "@/lib/href";
 import SubtitleSplit from "@/components/SubtitleSplit";
 import type { BiomarkersContent } from "@/lib/homepage-types";
+import { useIntersectionDeferred } from "@/hooks/useDeferredSetup";
 
 interface BiomarkersProps {
   content?: BiomarkersContent;
@@ -22,9 +23,10 @@ export default function Biomarkers({ content }: BiomarkersProps): React.JSX.Elem
     const p = tRaw<{ subheader: string; title: string; services: string[] }>(`biomarkers.pillars.${key}`);
     return { num: String(i + 1).padStart(2, "0"), subheader: p.subheader, name: p.title, services: p.services };
   });
-  const sectionRef = useRef<HTMLElement>(null);
+  const { elRef: sectionRef, ready } = useIntersectionDeferred();
 
   useEffect(() => {
+    if (!ready || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = sectionRef.current;
     if (!el) return;
 
@@ -44,7 +46,7 @@ export default function Biomarkers({ content }: BiomarkersProps): React.JSX.Elem
     }, el);
 
     return () => ctx.revert();
-  }, []);
+  }, [ready, sectionRef]);
 
   return (
     <section ref={sectionRef} className="bg-[#F2EFE9] py-12 sm:py-28 px-6" id="univers">
@@ -54,7 +56,7 @@ export default function Biomarkers({ content }: BiomarkersProps): React.JSX.Elem
         <div className="bio-cell text-center mb-8 sm:mb-16 max-w-2xl mx-auto">
           <div className="mb-5 inline-flex items-center gap-2">
             <div className="h-px w-4 bg-[#B88A5A]/40" />
-            <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#B88A5A]">
+            <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#835C35]">
               {content?.badge ?? t("biomarkers.badge")}
             </span>
             <div className="h-px w-4 bg-[#B88A5A]/40" />
@@ -76,8 +78,8 @@ export default function Biomarkers({ content }: BiomarkersProps): React.JSX.Elem
               {content?.heading2 ?? t("biomarkers.heading2")}
             </span>
           </h2>
-          <p className="text-[#2B2F36]/50 text-[13px] sm:text-[14px] lg:text-[15px] leading-relaxed max-w-md mx-auto mt-4">
-            <SubtitleSplit text={content?.sub ?? t("biomarkers.sub")} bronze={locale === "fr" ? "et définir vos priorités." : "and define your priorities."} />
+          <p className="text-[#2B2F36]/75 text-[13px] sm:text-[14px] lg:text-[15px] leading-relaxed max-w-md mx-auto mt-4">
+            <SubtitleSplit text={content?.sub ?? t("biomarkers.sub")} bronze={locale === "fr" ? "et définir vos priorités." : "and define your priorities."} bronzeClass="text-[#835C35]" />
           </p>
         </div>
 
@@ -107,7 +109,7 @@ export default function Biomarkers({ content }: BiomarkersProps): React.JSX.Elem
                 </span>
 
                 {/* Per-pillar subheader — small gold, uppercase, tracked */}
-                <span className="relative text-[#B88A5A] text-[11px] font-semibold tracking-[0.22em] uppercase">
+                <span className="relative text-[#835C35] text-[11px] font-semibold tracking-[0.22em] uppercase">
                   {p.subheader}
                 </span>
 
@@ -148,12 +150,12 @@ export default function Biomarkers({ content }: BiomarkersProps): React.JSX.Elem
 
         {/* Bottom CTA */}
         <div className="bio-cell mt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pt-8 border-t border-[#0B1220]/[0.06]">
-          <p className="text-[#2B2F36]/50 text-sm max-w-md">
+          <p className="text-[#2B2F36]/75 text-sm max-w-md">
             {content?.bottom ?? t("biomarkers.bottom")}
           </p>
           <a
             href={`${h(locale, "/contact-us")}?type=booking&subject=bilans`}
-            className="inline-flex items-center gap-2 text-[#B88A5A] text-sm font-semibold hover:gap-3 transition-all duration-300"
+            className="inline-flex items-center gap-2 text-[#835C35] text-sm font-semibold hover:gap-3 transition-all duration-300"
           >
             {content?.cta ?? t("biomarkers.cta")}
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

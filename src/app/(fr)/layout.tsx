@@ -44,7 +44,6 @@ const jetbrains = JetBrains_Mono({
 
 /** Global SEO metadata — applied as defaults for all pages (individual pages can override title/description) */
 export const metadata: Metadata = {
-  ...(!INDEXING_ENABLED ? { robots: { index: false, follow: false } } : {}),
   metadataBase: new URL(SITE_URL),
   title: {
     default: "Wenaya — Plateforme de Santé Intégrée | Casablanca, Maroc",
@@ -88,11 +87,11 @@ export const metadata: Metadata = {
     images: ["/og-image.png"],
   },
   robots: {
-    index: true,
-    follow: true,
+    index: INDEXING_ENABLED,
+    follow: INDEXING_ENABLED,
     googleBot: {
-      index: true,
-      follow: true,
+      index: INDEXING_ENABLED,
+      follow: INDEXING_ENABLED,
       "max-snippet": -1,
       "max-image-preview": "large",
       "max-video-preview": -1,

@@ -8,8 +8,7 @@
 import { useRef, useEffect, useCallback, type ReactNode } from "react";
 import { gsap } from "gsap";
 import { useLocale } from "@/contexts/LanguageContext";
-import SubtitleSplit from "@/components/SubtitleSplit";
-import type { TestimonialsContent } from "@/lib/homepage-types";
+import { useIntersectionDeferred } from "@/hooks/useDeferredSetup";
 
 type TestimonialItem = {
   type: "testimonial";
@@ -59,13 +58,10 @@ function GridCell({ children, className }: { children: ReactNode; className?: st
   return <div className={`flex-1 flex flex-col gap-6 ${className ?? ""}`}>{children}</div>;
 }
 
-interface TestimonialsSectionProps {
-  content?: TestimonialsContent;
-}
-
-export default function TestimonialsSection({ content }: TestimonialsSectionProps): React.JSX.Element {
-  const { t, locale } = useLocale();
-  const sectionRef = useRef<HTMLElement>(null);
+/** Approved process copy cannot be replaced by legacy CMS testimonials or proof claims. */
+export default function TestimonialsSection(): React.JSX.Element {
+  const { t } = useLocale();
+  const { elRef: sectionRef, ready } = useIntersectionDeferred();
   const headingRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -81,6 +77,7 @@ export default function TestimonialsSection({ content }: TestimonialsSectionProp
   ];
 
   useEffect(() => {
+    if (!ready || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = sectionRef.current;
     if (!el) return;
 
@@ -95,7 +92,7 @@ export default function TestimonialsSection({ content }: TestimonialsSectionProp
     }, el);
 
     return () => ctx.revert();
-  }, []);
+  }, [ready, sectionRef]);
 
   const setRef = useCallback((i: number) => (el: HTMLDivElement | null) => { cardsRef.current[i] = el; }, []);
 
@@ -106,22 +103,22 @@ export default function TestimonialsSection({ content }: TestimonialsSectionProp
           <div className="mb-5 inline-flex items-center gap-2">
             <div className="h-px w-4 bg-[#B88A5A]/40" />
             <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#B88A5A]">
-              {content?.eyebrow ?? t("testimonialsSection.eyebrow")}
+              {t("testimonialsSection.eyebrow")}
             </span>
             <div className="h-px w-4 bg-[#B88A5A]/40" />
           </div>
           <h2 className="heading-serif text-[40px] sm:text-[50px] lg:text-[60px] leading-[1.02] text-[#0B1220]">
-            {content?.heading1 ?? t("testimonialsSection.heading1")}{" "}
+            {t("testimonialsSection.heading1")}{" "}
             <span style={{
               background: "linear-gradient(135deg, #B88A5A 0%, #C99B68 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}>
-              {content?.heading2 ?? t("testimonialsSection.heading2")}
+              {t("testimonialsSection.heading2")}
             </span>
           </h2>
           <p className="text-[#2B2F36]/55 text-[13px] sm:text-[14px] lg:text-[15px] mt-4 max-w-lg leading-relaxed">
-            <SubtitleSplit text={content?.sub ?? t("testimonialsSection.sub")} bronze={locale === "fr" ? "doivent refléter uniquement des expériences réelles, vérifiées et autorisées." : "must reflect only real, verified and authorized experiences."} />
+            {t("testimonialsSection.sub")}
           </p>
         </div>
 

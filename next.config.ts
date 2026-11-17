@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { isIndexingEnabled } from "./src/lib/indexing-policy";
 
 /** Next.js configuration — image optimization, redirects, and security headers */
 const nextConfig: NextConfig = {
@@ -227,30 +228,11 @@ const nextConfig: NextConfig = {
       { source: "/specialistes/:path*",             destination: "/professional/:path*",        statusCode: 301 },
       { source: "/en/specialistes/:path*",          destination: "/en/professional/:path*",     statusCode: 301 },
 
-      /* Old per-profile booking sub-page → the same specialist's profile
-         (the new booking flow is the in-profile booking panel; each target
-         route is verified to exist in /professional/[slug]). Only the
-         canonical 10 live slugs are wired — unknown slugs stay 404. */
+      /* Retained legacy booking alias for the verified live Nadine Kita profile.
+         Old demo-profile aliases were removed after their targets returned 404;
+         unknown professionals stay 404 rather than redirecting to a dead page. */
       { source: "/professional/nadine-kita/booking",          destination: "/professional/nadine-kita",          statusCode: 301 },
-      { source: "/professional/dr-amal-benali/booking",      destination: "/professional/dr-amal-benali",        statusCode: 301 },
-      { source: "/professional/khalid-ouazzani/booking",     destination: "/professional/khalid-ouazzani",       statusCode: 301 },
-      { source: "/professional/nadia-tazi/booking",          destination: "/professional/nadia-tazi",            statusCode: 301 },
-      { source: "/professional/yassine-el-amrani/booking",   destination: "/professional/yassine-el-amrani",     statusCode: 301 },
-      { source: "/professional/sara-mansouri/booking",       destination: "/professional/sara-mansouri",         statusCode: 301 },
-      { source: "/professional/mehdi-irzi/booking",          destination: "/professional/mehdi-irzi",            statusCode: 301 },
-      { source: "/professional/najat-berrada/booking",       destination: "/professional/najat-berrada",         statusCode: 301 },
-      { source: "/professional/omar-tazi/booking",           destination: "/professional/omar-tazi",             statusCode: 301 },
-      { source: "/professional/fatima-zahra-alami/booking",  destination: "/professional/fatima-zahra-alami",    statusCode: 301 },
       { source: "/en/professional/nadine-kita/booking",          destination: "/en/professional/nadine-kita",          statusCode: 301 },
-      { source: "/en/professional/dr-amal-benali/booking",      destination: "/en/professional/dr-amal-benali",        statusCode: 301 },
-      { source: "/en/professional/khalid-ouazzani/booking",     destination: "/en/professional/khalid-ouazzani",       statusCode: 301 },
-      { source: "/en/professional/nadia-tazi/booking",          destination: "/en/professional/nadia-tazi",            statusCode: 301 },
-      { source: "/en/professional/yassine-el-amrani/booking",   destination: "/en/professional/yassine-el-amrani",     statusCode: 301 },
-      { source: "/en/professional/sara-mansouri/booking",       destination: "/en/professional/sara-mansouri",         statusCode: 301 },
-      { source: "/en/professional/mehdi-irzi/booking",          destination: "/en/professional/mehdi-irzi",            statusCode: 301 },
-      { source: "/en/professional/najat-berrada/booking",       destination: "/en/professional/najat-berrada",         statusCode: 301 },
-      { source: "/en/professional/omar-tazi/booking",           destination: "/en/professional/omar-tazi",             statusCode: 301 },
-      { source: "/en/professional/fatima-zahra-alami/booking",  destination: "/en/professional/fatima-zahra-alami",    statusCode: 301 },
 
       /* Login: live wenaya aliases fold into our locale pages.
          /en/user/sign-in → /en/login; /user/sign-in → /login.
@@ -297,7 +279,15 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          ...(!isIndexingEnabled(process.env)
+            ? [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }]
+            : []),
         ],
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "dev-website.wenaya.com" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
       },
     ];
   },

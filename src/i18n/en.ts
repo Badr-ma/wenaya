@@ -563,7 +563,7 @@ const en: Translations = {
       stepSub:
         "Carried out by our nursing team leader, to tailor the care to each medical and family situation",
       contactLabel: "Contact",
-      contactValue: "Available 24/7",
+      contactValue: "Contact our team to arrange availability",
       contactSub: `${BUSINESS_INFO.phoneDisplay} · ${BUSINESS_INFO.street}, ${BUSINESS_INFO.city} ${BUSINESS_INFO.postalCode}`,
       name: "Wenaya Homecare Services",
       tagline: "Care assistance & nursing care at home",
@@ -1507,44 +1507,36 @@ const en: Translations = {
     },
   },
   confidentialite: {
-    badge: "Legal",
-    heading1: "Privacy",
-    heading2: "Policy",
-    sections: [
+    "badge": "Legal",
+    "heading1": "Privacy",
+    "heading2": "Policy",
+    "sections": [
       "1. Introduction",
       "2. Data Collection",
       "3. Data Usage",
-      "4. Data Sharing",
-      "5. Data Security",
-      "6. Your Rights",
+      "4. Basis for Processing",
+      "5. Data Sharing",
+      "6. Data Security",
       "7. Data Retention",
-      "8. Cookies and Similar Technologies",
-      "9. Changes to This Policy",
-      "10. Contact",
+      "8. Your Rights",
+      "9. Cookies and Similar Technologies",
+      "10. Changes to This Policy",
+      "11. Contact"
     ],
-    lastUpdate: "Last updated: June 2026",
-    content: {
-      intro:
-        "At Wenaya Technology, protecting your personal data is our top priority. This privacy policy explains how we collect, use, share, and protect your information when you use our platform. By accessing our site and services, you accept the terms of this policy.",
-      collectedData:
-        "We collect personal information in the following cases: when you register on our platform, when you use our services (appointment scheduling, payments, etc.), and when you interact with our support team. Data collected may include: first and last name, email address, phone number, billing information, appointment information, and health data shared as part of therapeutic services (with your explicit consent).",
-      purposes:
-        "The information we collect is used to: provide you with the requested services, manage your appointments and interactions with therapists, facilitate billing and secure payments, improve the user experience on our platform, and inform you about platform updates, new services, or changes to our policies.",
-      legalBasis:
-        "We collect and process your data based on: the execution of the service contract, your explicit consent, our legal obligations, and our legitimate interest in improving our services.",
-      sharing:
-        "Wenaya Technology only shares your personal information with: therapists with whom you schedule appointments, as part of your care; third-party service providers (payments, data hosting, etc.) to the extent necessary to provide our services; and legal authorities when required by law. We ensure that all third-party service providers comply with data protection standards.",
-      security:
-        "We take technical and organizational measures to protect your data against unauthorized access, alteration, disclosure, or destruction. This includes encryption of sensitive data, restricted access to personal data, and continuous monitoring of our security systems.",
-      retention:
-        "We retain your personal data for as long as necessary to provide you with our services, and to meet our legal and contractual obligations.",
-      rights:
-        "In accordance with current regulations, you have the following rights regarding your personal data: right of access to your information, right to rectification of incorrect or incomplete data, right to erasure of your information (unless necessary for the provision of our services), and right to object to the use of your data for direct marketing purposes.",
-      cookies:
-        "Wenaya Technology uses cookies to improve the user experience. You can choose to disable cookies via your browser settings, but this may affect certain platform functionalities.",
-      contactConf:
-        "For any questions or requests regarding this privacy policy, you can contact us at: privacy@wenayatechnology.com",
-    },
+    "lastUpdate": "Last updated: November 15, 2026",
+    "content": {
+      "intro": "This policy explains data processing associated with the Wenaya Technology website and services. Information specific to a request is provided in the relevant form. Reading this page does not constitute consent to optional processing.",
+      "collectedData": "We collect personal information in the following cases: when you register on our platform, when you use our services (appointment scheduling, payments, etc.), and when you interact with our support team. Data collected may include: first and last name, email address, phone number, billing information, appointment information, and health data shared as part of therapeutic services (with your explicit consent).",
+      "purposes": "The information we collect is used to: provide you with the requested services, manage your appointments and interactions with therapists, facilitate billing and secure payments, improve the user experience on our platform, and inform you about platform updates, new services, or changes to our policies.",
+      "legalBasis": "We collect and process your data based on: the execution of the service contract, your explicit consent, our legal obligations, and our legitimate interest in improving our services.",
+      "sharing": "Information needed to handle your request may be shared with the relevant Wenaya team, involved professionals and providers supporting the requested service. Contact Wenaya to learn which recipients are involved in your request.",
+      "security": "Contact Wenaya for information about the protection measures and hosting arrangements applicable to your request. The relevant team can provide details for your pathway.",
+      "retention": "We retain your personal data for as long as necessary to provide you with our services, and to meet our legal and contractual obligations.",
+      "rights": "In accordance with current regulations, you have the following rights regarding your personal data: right of access to your information, right to rectification of incorrect or incomplete data, right to erasure of your information (unless necessary for the provision of our services), and right to object to the use of your data for direct marketing purposes.",
+      "cookies": "Necessary cookies support website functionality. Audience measurement is optional and remains disabled until you accept it. You can accept, reject or change your choice using “Cookie preferences” at the bottom of the page. Analytics consent is separate from processing a request submitted through a form.",
+      "contactConf": "For any questions or requests regarding this privacy policy, you can contact us at: privacy@wenayatechnology.com",
+      "policyChanges": "This policy may be updated to reflect changes to the website or services. The update date is shown on this page."
+    }
   },
   pratiques: {
     hero: {

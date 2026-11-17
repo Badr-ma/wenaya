@@ -563,7 +563,7 @@ const fr = {
       stepSub:
         "Réalisée par notre chef d'équipe infirmier, pour adapter la prise en charge à chaque situation médicale et familiale",
       contactLabel: "Contact",
-      contactValue: "Disponible 24h/24 – 7j/7",
+      contactValue: "Disponibilités à convenir avec notre équipe",
       contactSub: `${BUSINESS_INFO.phoneDisplay} · ${BUSINESS_INFO.street}, ${BUSINESS_INFO.city} ${BUSINESS_INFO.postalCode}`,
       name: "Wenaya Homecare Services",
       tagline: "Garde malade & infirmier à domicile",
@@ -1522,44 +1522,36 @@ const fr = {
     },
   },
   confidentialite: {
-    badge: "Légal",
-    heading1: "Politique",
-    heading2: "de Confidentialité",
-    sections: [
+    "badge": "Légal",
+    "heading1": "Politique",
+    "heading2": "de Confidentialité",
+    "sections": [
       "1. Introduction",
       "2. Collecte des données",
       "3. Utilisation des données",
-      "4. Partage des données",
-      "5. Sécurité des données",
-      "6. Vos droits",
+      "4. Fondements du traitement",
+      "5. Partage des données",
+      "6. Sécurité des données",
       "7. Durée de conservation des données",
-      "8. Cookies et technologies similaires",
-      "9. Modifications de la politique de confidentialité",
-      "10. Contact",
+      "8. Vos droits",
+      "9. Cookies et technologies similaires",
+      "10. Modifications de la politique de confidentialité",
+      "11. Contact"
     ],
-    lastUpdate: "Dernière mise à jour : Juin 2026",
-    content: {
-      intro:
-        "Chez Wenaya Technology, la protection de vos données personnelles est notre priorité. Cette politique de confidentialité explique comment nous collectons, utilisons, partageons et protégeons vos informations lorsque vous utilisez notre plateforme. En accédant à notre site et à nos services, vous acceptez les termes de cette politique.",
-      collectedData:
-        "Nous collectons des informations personnelles dans les cas suivants : lors de votre inscription sur notre plateforme, lors de l'utilisation de nos services (prise de rendez-vous, paiements, etc.), et lors de vos interactions avec notre équipe support. Les données collectées peuvent inclure : nom et prénom, adresse e-mail, numéro de téléphone, informations de facturation, informations sur les rendez-vous, et données de santé partagées dans le cadre des services thérapeutiques (avec votre consentement explicite).",
-      purposes:
-        "Les informations que nous collectons sont utilisées pour : vous fournir les services demandés, gérer vos rendez-vous et interactions avec les thérapeutes, faciliter la facturation et les paiements sécurisés, améliorer l'expérience utilisateur sur notre plateforme, et vous informer des mises à jour de la plateforme, des nouveaux services ou des changements dans nos politiques.",
-      legalBasis:
-        "Nous collectons et traitons vos données sur la base de l'exécution du contrat de services, de votre consentement explicite, de nos obligations légales, et de notre intérêt légitime à améliorer nos services.",
-      sharing:
-        "Wenaya Technology ne partage vos informations personnelles qu'avec : les thérapeutes avec lesquels vous prenez rendez-vous, dans le cadre des soins ; les prestataires de services tiers (paiements, hébergement de données, etc.) dans la mesure nécessaire pour fournir nos services ; et les autorités légales, lorsque cela est requis par la loi. Nous veillons à ce que tous les prestataires de services tiers soient conformes aux normes de protection des données.",
-      security:
-        "Nous prenons des mesures techniques et organisationnelles pour protéger vos données contre tout accès non autorisé, altération, divulgation ou destruction. Cela inclut le chiffrement des données sensibles, l'accès restreint aux données personnelles, et la surveillance continue de nos systèmes de sécurité.",
-      retention:
-        "Nous conservons vos données personnelles aussi longtemps que nécessaire pour vous fournir nos services, et pour répondre à nos obligations légales et contractuelles.",
-      rights:
-        "Conformément aux réglementations en vigueur, vous disposez des droits suivants : droit d'accès à vos informations, droit de rectification des données incorrectes ou incomplètes, droit à l'effacement de vos informations (sauf si celles-ci sont nécessaires à la fourniture de nos services), et droit d'opposition à l'utilisation de vos données à des fins de marketing direct.",
-      cookies:
-        "Wenaya Technology utilise des cookies pour améliorer l'expérience utilisateur. Vous pouvez choisir de désactiver les cookies via les paramètres de votre navigateur, mais cela pourrait affecter certaines fonctionnalités de la plateforme.",
-      contactConf:
-        "Pour toute question ou demande concernant cette politique de confidentialité, vous pouvez nous contacter à l'adresse suivante : privacy@wenayatechnology.com",
-    },
+    "lastUpdate": "Dernière mise à jour : 15 novembre 2026",
+    "content": {
+      "intro": "Cette politique explique les traitements de données liés au site et aux services Wenaya Technology. Les informations propres à une demande sont précisées dans le formulaire concerné. La consultation de cette page ne vaut pas consentement à des traitements facultatifs.",
+      "collectedData": "Nous collectons des informations personnelles dans les cas suivants : lors de votre inscription sur notre plateforme, lors de l'utilisation de nos services (prise de rendez-vous, paiements, etc.), et lors de vos interactions avec notre équipe support. Les données collectées peuvent inclure : nom et prénom, adresse e-mail, numéro de téléphone, informations de facturation, informations sur les rendez-vous, et données de santé partagées dans le cadre des services thérapeutiques (avec votre consentement explicite).",
+      "purposes": "Les informations que nous collectons sont utilisées pour : vous fournir les services demandés, gérer vos rendez-vous et interactions avec les thérapeutes, faciliter la facturation et les paiements sécurisés, améliorer l'expérience utilisateur sur notre plateforme, et vous informer des mises à jour de la plateforme, des nouveaux services ou des changements dans nos politiques.",
+      "legalBasis": "Nous collectons et traitons vos données sur la base de l'exécution du contrat de services, de votre consentement explicite, de nos obligations légales, et de notre intérêt légitime à améliorer nos services.",
+      "sharing": "Les informations nécessaires au traitement de votre demande peuvent être transmises à l’équipe Wenaya concernée, aux professionnels impliqués et aux prestataires intervenant dans le service demandé. Vous pouvez contacter Wenaya pour connaître les destinataires concernés par votre demande.",
+      "security": "Pour connaître les mesures de protection et les conditions d’hébergement applicables à votre demande, contactez Wenaya. Les informations utiles à votre parcours peuvent être précisées avec l’équipe concernée.",
+      "retention": "Nous conservons vos données personnelles aussi longtemps que nécessaire pour vous fournir nos services, et pour répondre à nos obligations légales et contractuelles.",
+      "rights": "Conformément aux réglementations en vigueur, vous disposez des droits suivants : droit d'accès à vos informations, droit de rectification des données incorrectes ou incomplètes, droit à l'effacement de vos informations (sauf si celles-ci sont nécessaires à la fourniture de nos services), et droit d'opposition à l'utilisation de vos données à des fins de marketing direct.",
+      "cookies": "Les cookies nécessaires assurent le fonctionnement du site. La mesure d’audience est facultative et reste désactivée tant que vous ne l’acceptez pas. Vous pouvez accepter, refuser ou modifier votre choix via « Préférences cookies » en bas de page. Le consentement à la mesure d’audience est distinct du traitement d’une demande envoyée par formulaire.",
+      "contactConf": "Pour toute question ou demande concernant cette politique de confidentialité, vous pouvez nous contacter à l'adresse suivante : privacy@wenayatechnology.com",
+      "policyChanges": "Cette politique peut être mise à jour pour refléter les évolutions du site ou des services. La date de mise à jour figure sur cette page."
+    }
   },
   pratiques: {
     hero: {

@@ -1,0 +1,559 @@
+{
+  "checkedAt": "2026-11-16T09:36:51.013Z",
+  "base": "http://localhost:3000",
+  "shopExcluded": true,
+  "submissionsPerformed": false,
+  "checks": [
+    {
+      "name": "page /",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /",
+      "pass": true
+    },
+    {
+      "name": "CNDP /",
+      "pass": true
+    },
+    {
+      "name": "page /en",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /en",
+      "pass": true
+    },
+    {
+      "name": "CNDP /en",
+      "pass": true
+    },
+    {
+      "name": "page /about-us",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /about-us",
+      "pass": true
+    },
+    {
+      "name": "CNDP /about-us",
+      "pass": true
+    },
+    {
+      "name": "page /en/about-us",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /en/about-us",
+      "pass": true
+    },
+    {
+      "name": "CNDP /en/about-us",
+      "pass": true
+    },
+    {
+      "name": "page /corporate",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /corporate",
+      "pass": true
+    },
+    {
+      "name": "CNDP /corporate",
+      "pass": true
+    },
+    {
+      "name": "page /en/corporate",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /en/corporate",
+      "pass": true
+    },
+    {
+      "name": "CNDP /en/corporate",
+      "pass": true
+    },
+    {
+      "name": "page /privacy-policy",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /privacy-policy",
+      "pass": true
+    },
+    {
+      "name": "CNDP /privacy-policy",
+      "pass": true
+    },
+    {
+      "name": "page /en/privacy-policy",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /en/privacy-policy",
+      "pass": true
+    },
+    {
+      "name": "CNDP /en/privacy-policy",
+      "pass": true
+    },
+    {
+      "name": "page /contact-us?type=booking",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /contact-us?type=booking",
+      "pass": true
+    },
+    {
+      "name": "CNDP /contact-us?type=booking",
+      "pass": true
+    },
+    {
+      "name": "page /en/contact-us?type=booking",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /en/contact-us?type=booking",
+      "pass": true
+    },
+    {
+      "name": "CNDP /en/contact-us?type=booking",
+      "pass": true
+    },
+    {
+      "name": "page /contact-us?type=booking&subject=bilans",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /contact-us?type=booking&subject=bilans",
+      "pass": true
+    },
+    {
+      "name": "CNDP /contact-us?type=booking&subject=bilans",
+      "pass": true
+    },
+    {
+      "name": "page /en/contact-us?type=booking&subject=bilans",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /en/contact-us?type=booking&subject=bilans",
+      "pass": true
+    },
+    {
+      "name": "CNDP /en/contact-us?type=booking&subject=bilans",
+      "pass": true
+    },
+    {
+      "name": "page /clinique/wenaya-casablanca",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /clinique/wenaya-casablanca",
+      "pass": true
+    },
+    {
+      "name": "CNDP /clinique/wenaya-casablanca",
+      "pass": true
+    },
+    {
+      "name": "page /en/clinic/wenaya-casablanca",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /en/clinic/wenaya-casablanca",
+      "pass": true
+    },
+    {
+      "name": "CNDP /en/clinic/wenaya-casablanca",
+      "pass": true
+    },
+    {
+      "name": "page /soins-a-domicile",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /soins-a-domicile",
+      "pass": true
+    },
+    {
+      "name": "CNDP /soins-a-domicile",
+      "pass": true
+    },
+    {
+      "name": "page /pratiques",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /pratiques",
+      "pass": true
+    },
+    {
+      "name": "CNDP /pratiques",
+      "pass": true
+    },
+    {
+      "name": "page /en/pratiques",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /en/pratiques",
+      "pass": true
+    },
+    {
+      "name": "CNDP /en/pratiques",
+      "pass": true
+    },
+    {
+      "name": "page /pratiques?page=2",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /pratiques?page=2",
+      "pass": true
+    },
+    {
+      "name": "CNDP /pratiques?page=2",
+      "pass": true
+    },
+    {
+      "name": "page /en/pratiques?page=2",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /en/pratiques?page=2",
+      "pass": true
+    },
+    {
+      "name": "CNDP /en/pratiques?page=2",
+      "pass": true
+    },
+    {
+      "name": "page /pratiques/neuropsychologie",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /pratiques/neuropsychologie",
+      "pass": true
+    },
+    {
+      "name": "CNDP /pratiques/neuropsychologie",
+      "pass": true
+    },
+    {
+      "name": "page /en/pratiques/neuropsychologie",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /en/pratiques/neuropsychologie",
+      "pass": true
+    },
+    {
+      "name": "CNDP /en/pratiques/neuropsychologie",
+      "pass": true
+    },
+    {
+      "name": "page /professional/amine-bennani",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /professional/amine-bennani",
+      "pass": true
+    },
+    {
+      "name": "CNDP /professional/amine-bennani",
+      "pass": true
+    },
+    {
+      "name": "page /en/professional/amine-bennani",
+      "pass": true,
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "name": "staging noindex /en/professional/amine-bennani",
+      "pass": true
+    },
+    {
+      "name": "CNDP /en/professional/amine-bennani",
+      "pass": true
+    },
+    {
+      "name": "robots disallows staging",
+      "pass": true
+    },
+    {
+      "name": "no unsupported static proof /",
+      "pass": true
+    },
+    {
+      "name": "no unsupported static proof /en",
+      "pass": true
+    },
+    {
+      "name": "no unsupported static proof /corporate",
+      "pass": true
+    },
+    {
+      "name": "no unsupported static proof /en/corporate",
+      "pass": true
+    },
+    {
+      "name": "homepage editorial instruction removed",
+      "pass": true
+    },
+    {
+      "name": "privacy sections paired fr",
+      "pass": true
+    },
+    {
+      "name": "request consent fr contact",
+      "pass": true
+    },
+    {
+      "name": "request consent fr corporate",
+      "pass": true
+    },
+    {
+      "name": "assessment intent fr",
+      "pass": true
+    },
+    {
+      "name": "practice pagination anchor fr",
+      "pass": true
+    },
+    {
+      "name": "page two canonical fr",
+      "pass": true
+    },
+    {
+      "name": "corrected categories fr",
+      "pass": true
+    },
+    {
+      "name": "local assessment metadata fr",
+      "pass": true
+    },
+    {
+      "name": "relevant neuropsychology link fr orthophonie",
+      "pass": true
+    },
+    {
+      "name": "relevant neuropsychology link fr psychomotricite",
+      "pass": true
+    },
+    {
+      "name": "relevant neuropsychology link fr psychologie",
+      "pass": true
+    },
+    {
+      "name": "relevant neuropsychology link fr psychotherapie",
+      "pass": true
+    },
+    {
+      "name": "shared socials fr linkedin.com/company/wenaya",
+      "pass": true
+    },
+    {
+      "name": "shared socials fr instagram.com/wenaya_maroc/",
+      "pass": true
+    },
+    {
+      "name": "shared socials fr facebook.com/WenayaMaroc/",
+      "pass": true
+    },
+    {
+      "name": "shared socials fr tiktok.com/@wenaya_maroc",
+      "pass": true
+    },
+    {
+      "name": "privacy sections paired en",
+      "pass": true
+    },
+    {
+      "name": "request consent en contact",
+      "pass": true
+    },
+    {
+      "name": "request consent en corporate",
+      "pass": true
+    },
+    {
+      "name": "assessment intent en",
+      "pass": true
+    },
+    {
+      "name": "practice pagination anchor en",
+      "pass": true
+    },
+    {
+      "name": "page two canonical en",
+      "pass": true
+    },
+    {
+      "name": "corrected categories en",
+      "pass": true
+    },
+    {
+      "name": "local assessment metadata en",
+      "pass": true
+    },
+    {
+      "name": "relevant neuropsychology link en orthophonie",
+      "pass": true
+    },
+    {
+      "name": "relevant neuropsychology link en psychomotricite",
+      "pass": true
+    },
+    {
+      "name": "relevant neuropsychology link en psychologie",
+      "pass": true
+    },
+    {
+      "name": "relevant neuropsychology link en psychotherapie",
+      "pass": true
+    },
+    {
+      "name": "shared socials en linkedin.com/company/wenaya",
+      "pass": true
+    },
+    {
+      "name": "shared socials en instagram.com/wenaya_maroc/",
+      "pass": true
+    },
+    {
+      "name": "shared socials en facebook.com/WenayaMaroc/",
+      "pass": true
+    },
+    {
+      "name": "shared socials en tiktok.com/@wenaya_maroc",
+      "pass": true
+    },
+    {
+      "name": "clinic promise and encoding",
+      "pass": true
+    },
+    {
+      "name": "clinic homecare availability",
+      "pass": true
+    },
+    {
+      "name": "homecare emergency limits",
+      "pass": true
+    },
+    {
+      "name": "historical 301 /parcours-de-soins/tecar-th%C3%A9rapie",
+      "pass": true,
+      "evidence": {
+        "status": 301,
+        "location": "/parcours-de-soins/tecar-therapie"
+      }
+    },
+    {
+      "name": "historical destination /parcours-de-soins/tecar-th%C3%A9rapie",
+      "pass": true
+    },
+    {
+      "name": "historical 301 /parcours-de-soins/sant%C3%A9-holistique",
+      "pass": true,
+      "evidence": {
+        "status": 301,
+        "location": "/parcours-de-soins/sante-holistique"
+      }
+    },
+    {
+      "name": "historical destination /parcours-de-soins/sant%C3%A9-holistique",
+      "pass": true
+    },
+    {
+      "name": "historical 301 /parcours-de-soins/grossesse-&-maternit%C3%A9",
+      "pass": true,
+      "evidence": {
+        "status": 301,
+        "location": "/parcours-de-soins/grossesse-&-maternite"
+      }
+    },
+    {
+      "name": "historical destination /parcours-de-soins/grossesse-&-maternit%C3%A9",
+      "pass": true
+    },
+    {
+      "name": "production canonical sitemap",
+      "pass": true
+    }
+  ],
+  "issues": [],
+  "sitemapEntries": 245
+}

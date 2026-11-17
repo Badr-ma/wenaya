@@ -317,7 +317,7 @@ function Card({
       </span>
 
       <div aria-hidden className="mb-3 h-[1.5px] w-6 shrink-0 rounded-full bg-[#B88A5A]" />
-      <span className="mb-1 shrink-0 text-[10px] font-bold uppercase tracking-[0.2em] text-[#B88A5A]/75">
+      <span className="mb-1 shrink-0 text-[10px] font-bold uppercase tracking-[0.2em] text-[#835C35]">
         {step.label}
       </span>
       <h3 className="mb-1.5 shrink-0 font-heading text-[22px] font-bold leading-[1.15] text-[#0B1220] sm:text-[24px] lg:text-[26px]">

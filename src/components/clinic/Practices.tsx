@@ -7,8 +7,8 @@
  *
  * This async server component stays the single data entry point: it derives a
  * curated cross-section of disciplines from the LIVE Wenaya API (`getLivePratiques`,
- * the same seam that powers `/pratiques`), collapses each summary to a
- * one-sentence teaser, resolves locale-aware detail links (canonical ASCII
+ * the same seam that powers `/pratiques`), retains each full summary,
+ * resolves locale-aware detail links (canonical ASCII
  * slugs), and passes a serializable list to the `PratiquesExplorer` client
  * interaction layer.
  *
@@ -39,17 +39,6 @@ const EXPLORER_SLUGS = [
   "yoga",
 ];
 
-/** Collapse a practice description to a single sentence for the Clinic explorer
- *  — derived from the current source, no new medical claims. */
-function explorerTeaser(desc: string): string {
-  if (!desc) return desc;
-  const trimmed = desc.trim().replace(/\s+/g, " ");
-  const match = trimmed.match(/^(.*?[.!?])(\s|$)/);
-  let one = (match ? match[1] : trimmed).trim();
-  if (one.length > 120) one = one.slice(0, 120).trim().replace(/[.,;:]+$/, "") + "…";
-  return one;
-}
-
 export default async function ClinicPractices({
   locale,
   lang,
@@ -67,7 +56,7 @@ export default async function ClinicPractices({
     return {
       slug,
       title: p.title,
-      teaser: explorerTeaser(p.description),
+      teaser: p.description,
       image: p.image,
       href: h(locale, `/pratiques/${p.slug}`),
     } satisfies ExplorerItem;

@@ -1,0 +1,6262 @@
+{
+  "checkedAt": "2026-11-16T09:36:52.555Z",
+  "base": "http://localhost:3000",
+  "submissionsPerformed": false,
+  "shopExcluded": true,
+  "limitation": "Historical coverage is limited to the saved public sitemap and literal configured redirects. No Search Console/export or server-log inventory was supplied. Staging noindex is intentional.",
+  "rows": [
+    {
+      "path": "/",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com"
+    },
+    {
+      "path": "/a-propos",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/a-propos",
+          "status": 301,
+          "location": "/about-us"
+        },
+        {
+          "path": "/about-us",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/about-us"
+    },
+    {
+      "path": "/about",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/about",
+          "status": 301,
+          "location": "/about-us"
+        },
+        {
+          "path": "/about-us",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/about-us"
+    },
+    {
+      "path": "/about-us",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/about-us",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/about-us"
+    },
+    {
+      "path": "/ar/about-us",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/ar/about-us",
+          "status": 301,
+          "location": "/about-us"
+        },
+        {
+          "path": "/about-us",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/about-us"
+    },
+    {
+      "path": "/ar/parcours-de-soins/grossesse-&-maternite",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/ar/parcours-de-soins/grossesse-&-maternite",
+          "status": 301,
+          "location": "/parcours-de-soins/grossesse-&-maternite"
+        },
+        {
+          "path": "/parcours-de-soins/grossesse-&-maternite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/grossesse-&-maternite"
+    },
+    {
+      "path": "/ar/pratiques",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/ar/pratiques",
+          "status": 301,
+          "location": "/pratiques"
+        },
+        {
+          "path": "/pratiques",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques"
+    },
+    {
+      "path": "/ar/search/all/all",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/ar/search/all/all",
+          "status": 301,
+          "location": "/"
+        },
+        {
+          "path": "/",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com"
+    },
+    {
+      "path": "/articles",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles"
+    },
+    {
+      "path": "/articles/comment-le-mouvement-influence-t-il-lestime-de-soi",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/comment-le-mouvement-influence-t-il-lestime-de-soi",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/comment-le-mouvement-influence-t-il-lestime-de-soi"
+    },
+    {
+      "path": "/articles/conseils-nutritionnels-pendant-le-ramadan-1",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/conseils-nutritionnels-pendant-le-ramadan-1",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/conseils-nutritionnels-pendant-le-ramadan-1"
+    },
+    {
+      "path": "/articles/courir-plus-vite-et-plus-longtemps-les-cles-de-la-performance-du-coureur",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/courir-plus-vite-et-plus-longtemps-les-cles-de-la-performance-du-coureur",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/courir-plus-vite-et-plus-longtemps-les-cles-de-la-performance-du-coureur"
+    },
+    {
+      "path": "/articles/courir-sans-blessure-la-strategie-pprp-qui-change-la-saison-des-runners",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/courir-sans-blessure-la-strategie-pprp-qui-change-la-saison-des-runners",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/courir-sans-blessure-la-strategie-pprp-qui-change-la-saison-des-runners"
+    },
+    {
+      "path": "/articles/kinesitherapie-vs-physiotherapie-1",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/kinesitherapie-vs-physiotherapie-1",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/kinesitherapie-vs-physiotherapie-1"
+    },
+    {
+      "path": "/articles/la-place-de-losteopathie-dans-le-handicap-invisible-en-entreprise-redonner-au-corps-sa-capacite-dadaptation",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/la-place-de-losteopathie-dans-le-handicap-invisible-en-entreprise-redonner-au-corps-sa-capacite-dadaptation",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/la-place-de-losteopathie-dans-le-handicap-invisible-en-entreprise-redonner-au-corps-sa-capacite-dadaptation"
+    },
+    {
+      "path": "/articles/lapproche-holistique-en-sante-quest-ce-que-cela-signifie-pour-vous-1",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/lapproche-holistique-en-sante-quest-ce-que-cela-signifie-pour-vous-1",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/lapproche-holistique-en-sante-quest-ce-que-cela-signifie-pour-vous-1"
+    },
+    {
+      "path": "/articles/le-drainage-lymphatique-manuel",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/le-drainage-lymphatique-manuel",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/le-drainage-lymphatique-manuel"
+    },
+    {
+      "path": "/articles/les-bienfaits-de-la-sophrologie-pendant-le-ramadan",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/les-bienfaits-de-la-sophrologie-pendant-le-ramadan",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/les-bienfaits-de-la-sophrologie-pendant-le-ramadan"
+    },
+    {
+      "path": "/articles/ma-vision-de-la-naturopathie-ecouter-le-vivant-pour-retrouver-lequilibre",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/ma-vision-de-la-naturopathie-ecouter-le-vivant-pour-retrouver-lequilibre",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/ma-vision-de-la-naturopathie-ecouter-le-vivant-pour-retrouver-lequilibre"
+    },
+    {
+      "path": "/articles/prevenir-les-blessures-du-coureur-les-bons-reflexes-avant-quil-ne-soit-trop-tard",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/prevenir-les-blessures-du-coureur-les-bons-reflexes-avant-quil-ne-soit-trop-tard",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/prevenir-les-blessures-du-coureur-les-bons-reflexes-avant-quil-ne-soit-trop-tard"
+    },
+    {
+      "path": "/articles/recuperation-du-coureur-letape-cle-pour-progresser-et-durer",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/recuperation-du-coureur-letape-cle-pour-progresser-et-durer",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/recuperation-du-coureur-letape-cle-pour-progresser-et-durer"
+    },
+    {
+      "path": "/articles/soulager-vos-douleurs-naturellement",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/soulager-vos-douleurs-naturellement",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/soulager-vos-douleurs-naturellement"
+    },
+    {
+      "path": "/articles/tda-h-chez-lenfant-et-si-la-sophrologie-devenait-son-meilleur-allie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/tda-h-chez-lenfant-et-si-la-sophrologie-devenait-son-meilleur-allie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/tda-h-chez-lenfant-et-si-la-sophrologie-devenait-son-meilleur-allie"
+    },
+    {
+      "path": "/articles/transformer-ses-croyances-limitantes-pour-transformer-sa-vie-avec-psychk",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/transformer-ses-croyances-limitantes-pour-transformer-sa-vie-avec-psychk",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/transformer-ses-croyances-limitantes-pour-transformer-sa-vie-avec-psychk"
+    },
+    {
+      "path": "/articles/troubles-hormonaux-feminins-de-la-fertilite-a-la-menopause-linteret-dune-approche-integrative",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/troubles-hormonaux-feminins-de-la-fertilite-a-la-menopause-linteret-dune-approche-integrative",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/troubles-hormonaux-feminins-de-la-fertilite-a-la-menopause-linteret-dune-approche-integrative"
+    },
+    {
+      "path": "/articles/une-rentree-sous-le-signe-de-lequilibre",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/une-rentree-sous-le-signe-de-lequilibre",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/une-rentree-sous-le-signe-de-lequilibre"
+    },
+    {
+      "path": "/articles/votre-premiere-seance-dosteopathie-guide-complet-pour-bien-vous-preparer",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/articles/votre-premiere-seance-dosteopathie-guide-complet-pour-bien-vous-preparer",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles/votre-premiere-seance-dosteopathie-guide-complet-pour-bien-vous-preparer"
+    },
+    {
+      "path": "/blog",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/blog",
+          "status": 301,
+          "location": "/articles"
+        },
+        {
+          "path": "/articles",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/articles"
+    },
+    {
+      "path": "/clinique/wenaya-casablanca",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/clinique/wenaya-casablanca",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/clinique/wenaya-casablanca"
+    },
+    {
+      "path": "/conditions",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/conditions",
+          "status": 301,
+          "location": "/terms-and-conditions"
+        },
+        {
+          "path": "/terms-and-conditions",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/terms-and-conditions"
+    },
+    {
+      "path": "/confidentialite",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/confidentialite",
+          "status": 301,
+          "location": "/privacy-policy"
+        },
+        {
+          "path": "/privacy-policy",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/privacy-policy"
+    },
+    {
+      "path": "/contact",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/contact",
+          "status": 301,
+          "location": "/contact-us"
+        },
+        {
+          "path": "/contact-us",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/contact-us"
+    },
+    {
+      "path": "/contact-us",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/contact-us",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/contact-us"
+    },
+    {
+      "path": "/corporate",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/corporate",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/corporate"
+    },
+    {
+      "path": "/corporate/programmes",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/corporate/programmes",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/corporate/programmes"
+    },
+    {
+      "path": "/corporate/programmes/art-des-priorites",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/corporate/programmes/art-des-priorites",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/corporate/programmes/art-des-priorites"
+    },
+    {
+      "path": "/corporate/programmes/leadership-360",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/corporate/programmes/leadership-360",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/corporate/programmes/leadership-360"
+    },
+    {
+      "path": "/corporate/programmes/pcm",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/corporate/programmes/pcm",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/corporate/programmes/pcm"
+    },
+    {
+      "path": "/corporate/programmes/people-model-canvas",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/corporate/programmes/people-model-canvas",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/corporate/programmes/people-model-canvas"
+    },
+    {
+      "path": "/corporate/programmes/programmes/pcm",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/corporate/programmes/programmes/pcm",
+          "status": 301,
+          "location": "/corporate/programmes/pcm"
+        },
+        {
+          "path": "/corporate/programmes/pcm",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/corporate/programmes/pcm"
+    },
+    {
+      "path": "/en",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en"
+    },
+    {
+      "path": "/en/a-propos",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/a-propos",
+          "status": 301,
+          "location": "/en/about-us"
+        },
+        {
+          "path": "/en/about-us",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/about-us"
+    },
+    {
+      "path": "/en/about",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/about",
+          "status": 301,
+          "location": "/en/about-us"
+        },
+        {
+          "path": "/en/about-us",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/about-us"
+    },
+    {
+      "path": "/en/about-us",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/about-us",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/about-us"
+    },
+    {
+      "path": "/en/articles",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles"
+    },
+    {
+      "path": "/en/articles/comment-le-mouvement-influence-t-il-lestime-de-soi",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/comment-le-mouvement-influence-t-il-lestime-de-soi",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/comment-le-mouvement-influence-t-il-lestime-de-soi"
+    },
+    {
+      "path": "/en/articles/conseils-nutritionnels-pendant-le-ramadan-1",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/conseils-nutritionnels-pendant-le-ramadan-1",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/conseils-nutritionnels-pendant-le-ramadan-1"
+    },
+    {
+      "path": "/en/articles/courir-plus-vite-et-plus-longtemps-les-cles-de-la-performance-du-coureur",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/courir-plus-vite-et-plus-longtemps-les-cles-de-la-performance-du-coureur",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/courir-plus-vite-et-plus-longtemps-les-cles-de-la-performance-du-coureur"
+    },
+    {
+      "path": "/en/articles/courir-sans-blessure-la-strategie-pprp-qui-change-la-saison-des-runners",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/courir-sans-blessure-la-strategie-pprp-qui-change-la-saison-des-runners",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/courir-sans-blessure-la-strategie-pprp-qui-change-la-saison-des-runners"
+    },
+    {
+      "path": "/en/articles/kinesitherapie-vs-physiotherapie-1",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/kinesitherapie-vs-physiotherapie-1",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/kinesitherapie-vs-physiotherapie-1"
+    },
+    {
+      "path": "/en/articles/la-place-de-losteopathie-dans-le-handicap-invisible-en-entreprise-redonner-au-corps-sa-capacite-dadaptation",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/la-place-de-losteopathie-dans-le-handicap-invisible-en-entreprise-redonner-au-corps-sa-capacite-dadaptation",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/la-place-de-losteopathie-dans-le-handicap-invisible-en-entreprise-redonner-au-corps-sa-capacite-dadaptation"
+    },
+    {
+      "path": "/en/articles/lapproche-holistique-en-sante-quest-ce-que-cela-signifie-pour-vous-1",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/lapproche-holistique-en-sante-quest-ce-que-cela-signifie-pour-vous-1",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/lapproche-holistique-en-sante-quest-ce-que-cela-signifie-pour-vous-1"
+    },
+    {
+      "path": "/en/articles/le-drainage-lymphatique-manuel",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/le-drainage-lymphatique-manuel",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/le-drainage-lymphatique-manuel"
+    },
+    {
+      "path": "/en/articles/les-bienfaits-de-la-sophrologie-pendant-le-ramadan",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/les-bienfaits-de-la-sophrologie-pendant-le-ramadan",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/les-bienfaits-de-la-sophrologie-pendant-le-ramadan"
+    },
+    {
+      "path": "/en/articles/ma-vision-de-la-naturopathie-ecouter-le-vivant-pour-retrouver-lequilibre",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/ma-vision-de-la-naturopathie-ecouter-le-vivant-pour-retrouver-lequilibre",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/ma-vision-de-la-naturopathie-ecouter-le-vivant-pour-retrouver-lequilibre"
+    },
+    {
+      "path": "/en/articles/prevenir-les-blessures-du-coureur-les-bons-reflexes-avant-quil-ne-soit-trop-tard",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/prevenir-les-blessures-du-coureur-les-bons-reflexes-avant-quil-ne-soit-trop-tard",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/prevenir-les-blessures-du-coureur-les-bons-reflexes-avant-quil-ne-soit-trop-tard"
+    },
+    {
+      "path": "/en/articles/recuperation-du-coureur-letape-cle-pour-progresser-et-durer",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/recuperation-du-coureur-letape-cle-pour-progresser-et-durer",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/recuperation-du-coureur-letape-cle-pour-progresser-et-durer"
+    },
+    {
+      "path": "/en/articles/soulager-vos-douleurs-naturellement",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/soulager-vos-douleurs-naturellement",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/soulager-vos-douleurs-naturellement"
+    },
+    {
+      "path": "/en/articles/tda-h-chez-lenfant-et-si-la-sophrologie-devenait-son-meilleur-allie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/tda-h-chez-lenfant-et-si-la-sophrologie-devenait-son-meilleur-allie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/tda-h-chez-lenfant-et-si-la-sophrologie-devenait-son-meilleur-allie"
+    },
+    {
+      "path": "/en/articles/transformer-ses-croyances-limitantes-pour-transformer-sa-vie-avec-psychk",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/transformer-ses-croyances-limitantes-pour-transformer-sa-vie-avec-psychk",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/transformer-ses-croyances-limitantes-pour-transformer-sa-vie-avec-psychk"
+    },
+    {
+      "path": "/en/articles/troubles-hormonaux-feminins-de-la-fertilite-a-la-menopause-linteret-dune-approche-integrative",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/troubles-hormonaux-feminins-de-la-fertilite-a-la-menopause-linteret-dune-approche-integrative",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/troubles-hormonaux-feminins-de-la-fertilite-a-la-menopause-linteret-dune-approche-integrative"
+    },
+    {
+      "path": "/en/articles/une-rentree-sous-le-signe-de-lequilibre",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/une-rentree-sous-le-signe-de-lequilibre",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/une-rentree-sous-le-signe-de-lequilibre"
+    },
+    {
+      "path": "/en/articles/votre-premiere-seance-dosteopathie-guide-complet-pour-bien-vous-preparer",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/articles/votre-premiere-seance-dosteopathie-guide-complet-pour-bien-vous-preparer",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles/votre-premiere-seance-dosteopathie-guide-complet-pour-bien-vous-preparer"
+    },
+    {
+      "path": "/en/blog",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/blog",
+          "status": 301,
+          "location": "/en/articles"
+        },
+        {
+          "path": "/en/articles",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/articles"
+    },
+    {
+      "path": "/en/clinic/wenaya-casablanca",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/clinic/wenaya-casablanca",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/clinic/wenaya-casablanca"
+    },
+    {
+      "path": "/en/conditions",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/conditions",
+          "status": 301,
+          "location": "/en/terms-and-conditions"
+        },
+        {
+          "path": "/en/terms-and-conditions",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/terms-and-conditions"
+    },
+    {
+      "path": "/en/confidentialite",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/confidentialite",
+          "status": 301,
+          "location": "/en/privacy-policy"
+        },
+        {
+          "path": "/en/privacy-policy",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/privacy-policy"
+    },
+    {
+      "path": "/en/contact",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/contact",
+          "status": 301,
+          "location": "/en/contact-us"
+        },
+        {
+          "path": "/en/contact-us",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/contact-us"
+    },
+    {
+      "path": "/en/contact-us",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/contact-us",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/contact-us"
+    },
+    {
+      "path": "/en/corporate",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/corporate",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/corporate"
+    },
+    {
+      "path": "/en/corporate/programmes",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/corporate/programmes",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/corporate/programmes"
+    },
+    {
+      "path": "/en/corporate/programmes/art-des-priorites",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/corporate/programmes/art-des-priorites",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/corporate/programmes/art-des-priorites"
+    },
+    {
+      "path": "/en/corporate/programmes/leadership-360",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/corporate/programmes/leadership-360",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/corporate/programmes/leadership-360"
+    },
+    {
+      "path": "/en/corporate/programmes/pcm",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/corporate/programmes/pcm",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/corporate/programmes/pcm"
+    },
+    {
+      "path": "/en/corporate/programmes/people-model-canvas",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/corporate/programmes/people-model-canvas",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/corporate/programmes/people-model-canvas"
+    },
+    {
+      "path": "/en/corporate/programmes/programmes/pcm",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/corporate/programmes/programmes/pcm",
+          "status": 301,
+          "location": "/en/corporate/programmes/pcm"
+        },
+        {
+          "path": "/en/corporate/programmes/pcm",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/corporate/programmes/pcm"
+    },
+    {
+      "path": "/en/evenements",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/evenements",
+          "status": 301,
+          "location": "/en/seance-de-groupe"
+        },
+        {
+          "path": "/en/seance-de-groupe",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe"
+    },
+    {
+      "path": "/en/faq",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/faq",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/faq"
+    },
+    {
+      "path": "/en/for-entreprise",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/for-entreprise",
+          "status": 301,
+          "location": "/en/corporate"
+        },
+        {
+          "path": "/en/corporate",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/corporate"
+    },
+    {
+      "path": "/en/group-sessions",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/group-sessions",
+          "status": 301,
+          "location": "/en/seance-de-groupe"
+        },
+        {
+          "path": "/en/seance-de-groupe",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe"
+    },
+    {
+      "path": "/en/group-sessions/brazilian-jiu-jitsu",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/group-sessions/brazilian-jiu-jitsu",
+          "status": 301,
+          "location": "/en/seance-de-groupe/jiu-jitsu-bresilien"
+        },
+        {
+          "path": "/en/seance-de-groupe/jiu-jitsu-bresilien",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe/jiu-jitsu-bresilien"
+    },
+    {
+      "path": "/en/group-sessions/breathwork",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/group-sessions/breathwork",
+          "status": 301,
+          "location": "/en/seance-de-groupe/breathwork"
+        },
+        {
+          "path": "/en/seance-de-groupe/breathwork",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe/breathwork"
+    },
+    {
+      "path": "/en/group-sessions/nutrition",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/group-sessions/nutrition",
+          "status": 301,
+          "location": "/en/seance-de-groupe/nutrition"
+        },
+        {
+          "path": "/en/seance-de-groupe/nutrition",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe/nutrition"
+    },
+    {
+      "path": "/en/group-sessions/pilates-and-posture",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/group-sessions/pilates-and-posture",
+          "status": 301,
+          "location": "/en/seance-de-groupe/pilates-et-posture"
+        },
+        {
+          "path": "/en/seance-de-groupe/pilates-et-posture",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe/pilates-et-posture"
+    },
+    {
+      "path": "/en/group-sessions/prenatal-yoga",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/group-sessions/prenatal-yoga",
+          "status": 301,
+          "location": "/en/seance-de-groupe/yoga-prenatal"
+        },
+        {
+          "path": "/en/seance-de-groupe/yoga-prenatal",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe/yoga-prenatal"
+    },
+    {
+      "path": "/en/group-sessions/sophrology",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/group-sessions/sophrology",
+          "status": 301,
+          "location": "/en/seance-de-groupe/sophrologie"
+        },
+        {
+          "path": "/en/seance-de-groupe/sophrologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe/sophrologie"
+    },
+    {
+      "path": "/en/health-needs",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/health-needs",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/health-needs"
+    },
+    {
+      "path": "/en/health-needs/douleurs-du-dos-lombalgies-troubles-du-dos",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/health-needs/douleurs-du-dos-lombalgies-troubles-du-dos",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/health-needs/douleurs-du-dos-lombalgies-troubles-du-dos"
+    },
+    {
+      "path": "/en/health-needs/dyslexie-dyspraxie-dysorthographie-solutions-pour-troubles-dys-scolarite",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/health-needs/dyslexie-dyspraxie-dysorthographie-solutions-pour-troubles-dys-scolarite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/health-needs/dyslexie-dyspraxie-dysorthographie-solutions-pour-troubles-dys-scolarite"
+    },
+    {
+      "path": "/en/health-needs/maux-de-tete-cephalees-migraines",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/health-needs/maux-de-tete-cephalees-migraines",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/health-needs/maux-de-tete-cephalees-migraines"
+    },
+    {
+      "path": "/en/health-needs/stress-anxiete-sante-mentale",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/health-needs/stress-anxiete-sante-mentale",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/health-needs/stress-anxiete-sante-mentale"
+    },
+    {
+      "path": "/en/health-needs/troubles-digestifs-inconforts-digestifs-ballonnements-transit-intestin-irritable",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/health-needs/troubles-digestifs-inconforts-digestifs-ballonnements-transit-intestin-irritable",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/health-needs/troubles-digestifs-inconforts-digestifs-ballonnements-transit-intestin-irritable"
+    },
+    {
+      "path": "/en/health-needs/troubles-du-sommeil-fatigue-chronique-insomnie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/health-needs/troubles-du-sommeil-fatigue-chronique-insomnie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/health-needs/troubles-du-sommeil-fatigue-chronique-insomnie"
+    },
+    {
+      "path": "/en/health-needs/troubles-musculosquelettiques-articulaires-musculaires",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/health-needs/troubles-musculosquelettiques-articulaires-musculaires",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/health-needs/troubles-musculosquelettiques-articulaires-musculaires"
+    },
+    {
+      "path": "/en/health-needs/troubles-neurocognitifs-demence-vieillissement",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/health-needs/troubles-neurocognitifs-demence-vieillissement",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/health-needs/troubles-neurocognitifs-demence-vieillissement"
+    },
+    {
+      "path": "/en/maux-troubles",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/maux-troubles",
+          "status": 301,
+          "location": "/en/health-needs"
+        },
+        {
+          "path": "/en/health-needs",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/health-needs"
+    },
+    {
+      "path": "/en/parcours-de-soins",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins"
+    },
+    {
+      "path": "/en/parcours-de-soins/grossesse-&-maternit%C3%A9",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/grossesse-&-maternit%C3%A9",
+          "status": 301,
+          "location": "/en/parcours-de-soins/grossesse-&-maternite"
+        },
+        {
+          "path": "/en/parcours-de-soins/grossesse-&-maternite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/grossesse-&-maternite"
+    },
+    {
+      "path": "/en/parcours-de-soins/grossesse-&-maternite",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/grossesse-&-maternite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/grossesse-&-maternite"
+    },
+    {
+      "path": "/en/parcours-de-soins/kin%C3%A9sith%C3%A9rapie-&-avc",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/kin%C3%A9sith%C3%A9rapie-&-avc",
+          "status": 301,
+          "location": "/en/parcours-de-soins/kinesitherapie-&-avc"
+        },
+        {
+          "path": "/en/parcours-de-soins/kinesitherapie-&-avc",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/kinesitherapie-&-avc"
+    },
+    {
+      "path": "/en/parcours-de-soins/kinesitherapie-&-avc",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/kinesitherapie-&-avc",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/kinesitherapie-&-avc"
+    },
+    {
+      "path": "/en/parcours-de-soins/la-maladie-d-alzheimer",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/la-maladie-d-alzheimer",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/la-maladie-d-alzheimer"
+    },
+    {
+      "path": "/en/parcours-de-soins/la-maladie-d'Alzheimer",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/la-maladie-d'Alzheimer",
+          "status": 301,
+          "location": "/en/parcours-de-soins/la-maladie-d-alzheimer"
+        },
+        {
+          "path": "/en/parcours-de-soins/la-maladie-d-alzheimer",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/la-maladie-d-alzheimer"
+    },
+    {
+      "path": "/en/parcours-de-soins/la-maladie-d%27Alzheimer",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/la-maladie-d%27Alzheimer",
+          "status": 301,
+          "location": "/en/parcours-de-soins/la-maladie-d-alzheimer"
+        },
+        {
+          "path": "/en/parcours-de-soins/la-maladie-d-alzheimer",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/la-maladie-d-alzheimer"
+    },
+    {
+      "path": "/en/parcours-de-soins/la-maladie-d%E2%80%99Alzheimer",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/la-maladie-d%E2%80%99Alzheimer",
+          "status": 301,
+          "location": "/en/parcours-de-soins/la-maladie-d-alzheimer"
+        },
+        {
+          "path": "/en/parcours-de-soins/la-maladie-d-alzheimer",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/la-maladie-d-alzheimer"
+    },
+    {
+      "path": "/en/parcours-de-soins/le-vertige-positionnel",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/le-vertige-positionnel",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/le-vertige-positionnel"
+    },
+    {
+      "path": "/en/parcours-de-soins/les-troubles-de-l-apprentissage",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/les-troubles-de-l-apprentissage",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/les-troubles-de-l-apprentissage"
+    },
+    {
+      "path": "/en/parcours-de-soins/les-troubles-de-l'apprentissage",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/les-troubles-de-l'apprentissage",
+          "status": 301,
+          "location": "/en/parcours-de-soins/les-troubles-de-l-apprentissage"
+        },
+        {
+          "path": "/en/parcours-de-soins/les-troubles-de-l-apprentissage",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/les-troubles-de-l-apprentissage"
+    },
+    {
+      "path": "/en/parcours-de-soins/les-troubles-de-l%27apprentissage",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/les-troubles-de-l%27apprentissage",
+          "status": 301,
+          "location": "/en/parcours-de-soins/les-troubles-de-l-apprentissage"
+        },
+        {
+          "path": "/en/parcours-de-soins/les-troubles-de-l-apprentissage",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/les-troubles-de-l-apprentissage"
+    },
+    {
+      "path": "/en/parcours-de-soins/sant%C3%A9-holistique",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/sant%C3%A9-holistique",
+          "status": 301,
+          "location": "/en/parcours-de-soins/sante-holistique"
+        },
+        {
+          "path": "/en/parcours-de-soins/sante-holistique",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/sante-holistique"
+    },
+    {
+      "path": "/en/parcours-de-soins/sante-holistique",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/sante-holistique",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/sante-holistique"
+    },
+    {
+      "path": "/en/parcours-de-soins/tecar-th%C3%A9rapie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/tecar-th%C3%A9rapie",
+          "status": 301,
+          "location": "/en/parcours-de-soins/tecar-therapie"
+        },
+        {
+          "path": "/en/parcours-de-soins/tecar-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/tecar-therapie"
+    },
+    {
+      "path": "/en/parcours-de-soins/tecar-therapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/parcours-de-soins/tecar-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/parcours-de-soins/tecar-therapie"
+    },
+    {
+      "path": "/en/pratiques",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques"
+    },
+    {
+      "path": "/en/pratiques/art-martial-th%C3%A9rapie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/art-martial-th%C3%A9rapie",
+          "status": 301,
+          "location": "/en/pratiques/art-martial-therapie"
+        },
+        {
+          "path": "/en/pratiques/art-martial-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/art-martial-therapie"
+    },
+    {
+      "path": "/en/pratiques/art-martial-therapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/art-martial-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/art-martial-therapie"
+    },
+    {
+      "path": "/en/pratiques/coaching-sportif",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/coaching-sportif",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/coaching-sportif"
+    },
+    {
+      "path": "/en/pratiques/cupping-therapy-hijama",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/cupping-therapy-hijama",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/cupping-therapy-hijama"
+    },
+    {
+      "path": "/en/pratiques/infirmerie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/infirmerie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/infirmerie"
+    },
+    {
+      "path": "/en/pratiques/kin%C3%A9sith%C3%A9rapie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/kin%C3%A9sith%C3%A9rapie",
+          "status": 301,
+          "location": "/en/pratiques/kinesitherapie"
+        },
+        {
+          "path": "/en/pratiques/kinesitherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/kinesitherapie"
+    },
+    {
+      "path": "/en/pratiques/kinesitherapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/kinesitherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/kinesitherapie"
+    },
+    {
+      "path": "/en/pratiques/m%C3%A9ditation",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/m%C3%A9ditation",
+          "status": 301,
+          "location": "/en/pratiques/meditation"
+        },
+        {
+          "path": "/en/pratiques/meditation",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/meditation"
+    },
+    {
+      "path": "/en/pratiques/massoth%C3%A9rapie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/massoth%C3%A9rapie",
+          "status": 301,
+          "location": "/en/pratiques/massotherapie"
+        },
+        {
+          "path": "/en/pratiques/massotherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/massotherapie"
+    },
+    {
+      "path": "/en/pratiques/massotherapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/massotherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/massotherapie"
+    },
+    {
+      "path": "/en/pratiques/meditation",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/meditation",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/meditation"
+    },
+    {
+      "path": "/en/pratiques/naturopathie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/naturopathie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/naturopathie"
+    },
+    {
+      "path": "/en/pratiques/neuropsychologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/neuropsychologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/neuropsychologie"
+    },
+    {
+      "path": "/en/pratiques/nutrition",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/nutrition",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/nutrition"
+    },
+    {
+      "path": "/en/pratiques/orthophonie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/orthophonie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/orthophonie"
+    },
+    {
+      "path": "/en/pratiques/ost%C3%A9opathie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/ost%C3%A9opathie",
+          "status": 301,
+          "location": "/en/pratiques/osteopathie"
+        },
+        {
+          "path": "/en/pratiques/osteopathie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/osteopathie"
+    },
+    {
+      "path": "/en/pratiques/osteopathie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/osteopathie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/osteopathie"
+    },
+    {
+      "path": "/en/pratiques/psychologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/psychologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/psychologie"
+    },
+    {
+      "path": "/en/pratiques/psychologie-clinique",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/psychologie-clinique",
+          "status": 301,
+          "location": "/en/pratiques/psychologie"
+        },
+        {
+          "path": "/en/pratiques/psychologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/psychologie"
+    },
+    {
+      "path": "/en/pratiques/psychomotricit%C3%A9",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/psychomotricit%C3%A9",
+          "status": 301,
+          "location": "/en/pratiques/psychomotricite"
+        },
+        {
+          "path": "/en/pratiques/psychomotricite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/psychomotricite"
+    },
+    {
+      "path": "/en/pratiques/psychomotricite",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/psychomotricite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/psychomotricite"
+    },
+    {
+      "path": "/en/pratiques/psychoth%C3%A9rapie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/psychoth%C3%A9rapie",
+          "status": 301,
+          "location": "/en/pratiques/psychotherapie"
+        },
+        {
+          "path": "/en/pratiques/psychotherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/psychotherapie"
+    },
+    {
+      "path": "/en/pratiques/psychotherapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/psychotherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/psychotherapie"
+    },
+    {
+      "path": "/en/pratiques/sexologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/sexologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/sexologie"
+    },
+    {
+      "path": "/en/pratiques/sono-th%C3%A9rapie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/sono-th%C3%A9rapie",
+          "status": 301,
+          "location": "/en/pratiques/sono-therapie"
+        },
+        {
+          "path": "/en/pratiques/sono-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/sono-therapie"
+    },
+    {
+      "path": "/en/pratiques/sono-therapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/sono-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/sono-therapie"
+    },
+    {
+      "path": "/en/pratiques/sophrologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/sophrologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/sophrologie"
+    },
+    {
+      "path": "/en/pratiques/therapies-complementaires",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/therapies-complementaires",
+          "status": 301,
+          "location": "/en/pratiques"
+        },
+        {
+          "path": "/en/pratiques",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques"
+    },
+    {
+      "path": "/en/pratiques/yoga",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/pratiques/yoga",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques/yoga"
+    },
+    {
+      "path": "/en/privacy-policy",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/privacy-policy",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/privacy-policy"
+    },
+    {
+      "path": "/en/professional",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional",
+          "status": 301,
+          "location": "/en/search/all"
+        },
+        {
+          "path": "/en/search/all",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/all"
+    },
+    {
+      "path": "/en/professional/aida-ilias",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/aida-ilias",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/aida-ilias"
+    },
+    {
+      "path": "/en/professional/amer-hdidou",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/amer-hdidou",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/amer-hdidou"
+    },
+    {
+      "path": "/en/professional/amine-bennani",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/amine-bennani",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/amine-bennani"
+    },
+    {
+      "path": "/en/professional/amira-naji",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/amira-naji",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/amira-naji"
+    },
+    {
+      "path": "/en/professional/anass-medbouh",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/anass-medbouh",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/anass-medbouh"
+    },
+    {
+      "path": "/en/professional/dr-amal-benali/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/en/professional/dr-amal-benali/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/en/professional/fadhel",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/fadhel",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/fadhel"
+    },
+    {
+      "path": "/en/professional/fatima-zahra-alami/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/en/professional/fatima-zahra-alami/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/en/professional/flavia-gendre",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/flavia-gendre",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/flavia-gendre"
+    },
+    {
+      "path": "/en/professional/ghita-el-moubariky",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/ghita-el-moubariky",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/ghita-el-moubariky"
+    },
+    {
+      "path": "/en/professional/ghizlane-moukafih",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/ghizlane-moukafih",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/ghizlane-moukafih"
+    },
+    {
+      "path": "/en/professional/jamal-pro",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/jamal-pro",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/jamal-pro"
+    },
+    {
+      "path": "/en/professional/khalid-ouazzani/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/en/professional/khalid-ouazzani/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/en/professional/khaoula-chah",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/khaoula-chah",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/khaoula-chah"
+    },
+    {
+      "path": "/en/professional/khaoula-essamadi",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/khaoula-essamadi",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/khaoula-essamadi"
+    },
+    {
+      "path": "/en/professional/marouane-el-khattab",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/marouane-el-khattab",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/marouane-el-khattab"
+    },
+    {
+      "path": "/en/professional/mehdi-irzi/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/en/professional/mehdi-irzi/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/en/professional/mehdi-sebti",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/mehdi-sebti",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/mehdi-sebti"
+    },
+    {
+      "path": "/en/professional/mohammed-wachoo",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/mohammed-wachoo",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/mohammed-wachoo"
+    },
+    {
+      "path": "/en/professional/nadia-tazi/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/en/professional/nadia-tazi/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/en/professional/nadine-kita",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/nadine-kita",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/nadine-kita"
+    },
+    {
+      "path": "/en/professional/nadine-kita/booking",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/nadine-kita/booking",
+          "status": 301,
+          "location": "/en/professional/nadine-kita"
+        },
+        {
+          "path": "/en/professional/nadine-kita",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/nadine-kita"
+    },
+    {
+      "path": "/en/professional/najat-berrada/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/en/professional/najat-berrada/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/en/professional/nour-bentounsi",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/nour-bentounsi",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/nour-bentounsi"
+    },
+    {
+      "path": "/en/professional/omar-tazi/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/en/professional/omar-tazi/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/en/professional/rayan-santana",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/rayan-santana",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/rayan-santana"
+    },
+    {
+      "path": "/en/professional/rose-mavoungou",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/rose-mavoungou",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/rose-mavoungou"
+    },
+    {
+      "path": "/en/professional/sara-mansouri/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/en/professional/sara-mansouri/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/en/professional/thomas-0778-224759-sabrou",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/thomas-0778-224759-sabrou",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/thomas-0778-224759-sabrou"
+    },
+    {
+      "path": "/en/professional/wissal-tabit",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/wissal-tabit",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/wissal-tabit"
+    },
+    {
+      "path": "/en/professional/yassine-el-amrani/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/en/professional/yassine-el-amrani/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/en/professional/zhor-bencheqroun",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/professional/zhor-bencheqroun",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/professional/zhor-bencheqroun"
+    },
+    {
+      "path": "/en/seance-de-groupe",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/seance-de-groupe",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe"
+    },
+    {
+      "path": "/en/seance-de-groupe/breathwork",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/seance-de-groupe/breathwork",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe/breathwork"
+    },
+    {
+      "path": "/en/seance-de-groupe/jiu-jitsu-bresilien",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/seance-de-groupe/jiu-jitsu-bresilien",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe/jiu-jitsu-bresilien"
+    },
+    {
+      "path": "/en/seance-de-groupe/nutrition",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/seance-de-groupe/nutrition",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe/nutrition"
+    },
+    {
+      "path": "/en/seance-de-groupe/pilates-et-posture",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/seance-de-groupe/pilates-et-posture",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe/pilates-et-posture"
+    },
+    {
+      "path": "/en/seance-de-groupe/sophrologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/seance-de-groupe/sophrologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe/sophrologie"
+    },
+    {
+      "path": "/en/seance-de-groupe/yoga-prenatal",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/seance-de-groupe/yoga-prenatal",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/seance-de-groupe/yoga-prenatal"
+    },
+    {
+      "path": "/en/search/all",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/all",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/all"
+    },
+    {
+      "path": "/en/search/all/all",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/all/all",
+          "status": 301,
+          "location": "/en/search/all"
+        },
+        {
+          "path": "/en/search/all",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/all"
+    },
+    {
+      "path": "/en/search/art-martial-therapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/art-martial-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/art-martial-therapie"
+    },
+    {
+      "path": "/en/search/coaching-sportif",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/coaching-sportif",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/coaching-sportif"
+    },
+    {
+      "path": "/en/search/cupping-therapy-hijama",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/cupping-therapy-hijama",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/cupping-therapy-hijama"
+    },
+    {
+      "path": "/en/search/infirmerie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/infirmerie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/infirmerie"
+    },
+    {
+      "path": "/en/search/jiu-jitsu",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/jiu-jitsu",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/jiu-jitsu"
+    },
+    {
+      "path": "/en/search/kinesitherapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/kinesitherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/kinesitherapie"
+    },
+    {
+      "path": "/en/search/massotherapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/massotherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/massotherapie"
+    },
+    {
+      "path": "/en/search/meditation",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/meditation",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/meditation"
+    },
+    {
+      "path": "/en/search/naturopathie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/naturopathie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/naturopathie"
+    },
+    {
+      "path": "/en/search/neuropsychologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/neuropsychologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/neuropsychologie"
+    },
+    {
+      "path": "/en/search/nutrition",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/nutrition",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/nutrition"
+    },
+    {
+      "path": "/en/search/orthophonie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/orthophonie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/orthophonie"
+    },
+    {
+      "path": "/en/search/osteopathie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/osteopathie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/osteopathie"
+    },
+    {
+      "path": "/en/search/psychologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/psychologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/psychologie"
+    },
+    {
+      "path": "/en/search/psychomotricite",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/psychomotricite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/psychomotricite"
+    },
+    {
+      "path": "/en/search/psychotherapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/psychotherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/psychotherapie"
+    },
+    {
+      "path": "/en/search/sexologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/sexologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/sexologie"
+    },
+    {
+      "path": "/en/search/sono-therapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/sono-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/sono-therapie"
+    },
+    {
+      "path": "/en/search/sophrologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/sophrologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/sophrologie"
+    },
+    {
+      "path": "/en/search/yoga",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/search/yoga",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/yoga"
+    },
+    {
+      "path": "/en/soins",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/soins",
+          "status": 301,
+          "location": "/en/pratiques"
+        },
+        {
+          "path": "/en/pratiques",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/pratiques"
+    },
+    {
+      "path": "/en/soins-a-domicile",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/soins-a-domicile",
+          "status": 301,
+          "location": "/soins-a-domicile"
+        },
+        {
+          "path": "/soins-a-domicile",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/soins-a-domicile"
+    },
+    {
+      "path": "/en/solutions/entreprises",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/solutions/entreprises",
+          "status": 301,
+          "location": "/en/corporate"
+        },
+        {
+          "path": "/en/corporate",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/corporate"
+    },
+    {
+      "path": "/en/specialistes",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/specialistes",
+          "status": 301,
+          "location": "/en/search/all"
+        },
+        {
+          "path": "/en/search/all",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/search/all"
+    },
+    {
+      "path": "/en/terms-and-conditions",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/terms-and-conditions",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/terms-and-conditions"
+    },
+    {
+      "path": "/en/user/sign-in",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/user/sign-in",
+          "status": 301,
+          "location": "/en/login"
+        },
+        {
+          "path": "/en/login",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/login"
+    },
+    {
+      "path": "/en/user/sign-up",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/en/user/sign-up",
+          "status": 301,
+          "location": "/en/signup"
+        },
+        {
+          "path": "/en/signup",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/en/signup"
+    },
+    {
+      "path": "/evenements",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/evenements",
+          "status": 301,
+          "location": "/seance-de-groupe"
+        },
+        {
+          "path": "/seance-de-groupe",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/seance-de-groupe"
+    },
+    {
+      "path": "/faq",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/faq",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/faq"
+    },
+    {
+      "path": "/for-entreprise",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/for-entreprise",
+          "status": 301,
+          "location": "/corporate"
+        },
+        {
+          "path": "/corporate",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/corporate"
+    },
+    {
+      "path": "/fr",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/fr",
+          "status": 301,
+          "location": "/"
+        },
+        {
+          "path": "/",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com"
+    },
+    {
+      "path": "/maux-troubles",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/maux-troubles",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/maux-troubles"
+    },
+    {
+      "path": "/maux-troubles/douleurs-du-dos-lombalgies-troubles-du-dos",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/maux-troubles/douleurs-du-dos-lombalgies-troubles-du-dos",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/maux-troubles/douleurs-du-dos-lombalgies-troubles-du-dos"
+    },
+    {
+      "path": "/maux-troubles/dyslexie-dyspraxie-dysorthographie-solutions-pour-troubles-dys-scolarite",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/maux-troubles/dyslexie-dyspraxie-dysorthographie-solutions-pour-troubles-dys-scolarite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/maux-troubles/dyslexie-dyspraxie-dysorthographie-solutions-pour-troubles-dys-scolarite"
+    },
+    {
+      "path": "/maux-troubles/maux-de-tete-cephalees-migraines",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/maux-troubles/maux-de-tete-cephalees-migraines",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/maux-troubles/maux-de-tete-cephalees-migraines"
+    },
+    {
+      "path": "/maux-troubles/stress-anxiete-sante-mentale",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/maux-troubles/stress-anxiete-sante-mentale",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/maux-troubles/stress-anxiete-sante-mentale"
+    },
+    {
+      "path": "/maux-troubles/troubles-digestifs-inconforts-digestifs-ballonnements-transit-intestin-irritable",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/maux-troubles/troubles-digestifs-inconforts-digestifs-ballonnements-transit-intestin-irritable",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/maux-troubles/troubles-digestifs-inconforts-digestifs-ballonnements-transit-intestin-irritable"
+    },
+    {
+      "path": "/maux-troubles/troubles-du-sommeil-fatigue-chronique-insomnie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/maux-troubles/troubles-du-sommeil-fatigue-chronique-insomnie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/maux-troubles/troubles-du-sommeil-fatigue-chronique-insomnie"
+    },
+    {
+      "path": "/maux-troubles/troubles-musculosquelettiques-articulaires-musculaires",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/maux-troubles/troubles-musculosquelettiques-articulaires-musculaires",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/maux-troubles/troubles-musculosquelettiques-articulaires-musculaires"
+    },
+    {
+      "path": "/maux-troubles/troubles-neurocognitifs-demence-vieillissement",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/maux-troubles/troubles-neurocognitifs-demence-vieillissement",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/maux-troubles/troubles-neurocognitifs-demence-vieillissement"
+    },
+    {
+      "path": "/parcours-de-soins",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins"
+    },
+    {
+      "path": "/parcours-de-soins/grossesse-&-maternit%C3%A9",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/grossesse-&-maternit%C3%A9",
+          "status": 301,
+          "location": "/parcours-de-soins/grossesse-&-maternite"
+        },
+        {
+          "path": "/parcours-de-soins/grossesse-&-maternite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/grossesse-&-maternite"
+    },
+    {
+      "path": "/parcours-de-soins/grossesse-&-maternite",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/grossesse-&-maternite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/grossesse-&-maternite"
+    },
+    {
+      "path": "/parcours-de-soins/kin%C3%A9sith%C3%A9rapie-&-avc",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/kin%C3%A9sith%C3%A9rapie-&-avc",
+          "status": 301,
+          "location": "/parcours-de-soins/kinesitherapie-&-avc"
+        },
+        {
+          "path": "/parcours-de-soins/kinesitherapie-&-avc",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/kinesitherapie-&-avc"
+    },
+    {
+      "path": "/parcours-de-soins/kinesitherapie-&-avc",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/kinesitherapie-&-avc",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/kinesitherapie-&-avc"
+    },
+    {
+      "path": "/parcours-de-soins/la-maladie-d-alzheimer",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/la-maladie-d-alzheimer",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/la-maladie-d-alzheimer"
+    },
+    {
+      "path": "/parcours-de-soins/la-maladie-d'Alzheimer",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/la-maladie-d'Alzheimer",
+          "status": 301,
+          "location": "/parcours-de-soins/la-maladie-d-alzheimer"
+        },
+        {
+          "path": "/parcours-de-soins/la-maladie-d-alzheimer",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/la-maladie-d-alzheimer"
+    },
+    {
+      "path": "/parcours-de-soins/la-maladie-d%27Alzheimer",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/la-maladie-d%27Alzheimer",
+          "status": 301,
+          "location": "/parcours-de-soins/la-maladie-d-alzheimer"
+        },
+        {
+          "path": "/parcours-de-soins/la-maladie-d-alzheimer",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/la-maladie-d-alzheimer"
+    },
+    {
+      "path": "/parcours-de-soins/la-maladie-d%E2%80%99Alzheimer",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/la-maladie-d%E2%80%99Alzheimer",
+          "status": 301,
+          "location": "/parcours-de-soins/la-maladie-d-alzheimer"
+        },
+        {
+          "path": "/parcours-de-soins/la-maladie-d-alzheimer",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/la-maladie-d-alzheimer"
+    },
+    {
+      "path": "/parcours-de-soins/le-vertige-positionnel",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/le-vertige-positionnel",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/le-vertige-positionnel"
+    },
+    {
+      "path": "/parcours-de-soins/les-troubles-de-l-apprentissage",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/les-troubles-de-l-apprentissage",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/les-troubles-de-l-apprentissage"
+    },
+    {
+      "path": "/parcours-de-soins/les-troubles-de-l'apprentissage",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/les-troubles-de-l'apprentissage",
+          "status": 301,
+          "location": "/parcours-de-soins/les-troubles-de-l-apprentissage"
+        },
+        {
+          "path": "/parcours-de-soins/les-troubles-de-l-apprentissage",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/les-troubles-de-l-apprentissage"
+    },
+    {
+      "path": "/parcours-de-soins/les-troubles-de-l%27apprentissage",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/les-troubles-de-l%27apprentissage",
+          "status": 301,
+          "location": "/parcours-de-soins/les-troubles-de-l-apprentissage"
+        },
+        {
+          "path": "/parcours-de-soins/les-troubles-de-l-apprentissage",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/les-troubles-de-l-apprentissage"
+    },
+    {
+      "path": "/parcours-de-soins/sant%C3%A9-holistique",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/sant%C3%A9-holistique",
+          "status": 301,
+          "location": "/parcours-de-soins/sante-holistique"
+        },
+        {
+          "path": "/parcours-de-soins/sante-holistique",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/sante-holistique"
+    },
+    {
+      "path": "/parcours-de-soins/sante-holistique",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/sante-holistique",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/sante-holistique"
+    },
+    {
+      "path": "/parcours-de-soins/tecar-th%C3%A9rapie",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/tecar-th%C3%A9rapie",
+          "status": 301,
+          "location": "/parcours-de-soins/tecar-therapie"
+        },
+        {
+          "path": "/parcours-de-soins/tecar-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/tecar-therapie"
+    },
+    {
+      "path": "/parcours-de-soins/tecar-therapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/parcours-de-soins/tecar-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/parcours-de-soins/tecar-therapie"
+    },
+    {
+      "path": "/pratiques",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques"
+    },
+    {
+      "path": "/pratiques/art-martial-th%C3%A9rapie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/art-martial-th%C3%A9rapie",
+          "status": 301,
+          "location": "/pratiques/art-martial-therapie"
+        },
+        {
+          "path": "/pratiques/art-martial-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/art-martial-therapie"
+    },
+    {
+      "path": "/pratiques/art-martial-therapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/art-martial-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/art-martial-therapie"
+    },
+    {
+      "path": "/pratiques/coaching-sportif",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/coaching-sportif",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/coaching-sportif"
+    },
+    {
+      "path": "/pratiques/cupping-therapy-hijama",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/cupping-therapy-hijama",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/cupping-therapy-hijama"
+    },
+    {
+      "path": "/pratiques/infirmerie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/infirmerie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/infirmerie"
+    },
+    {
+      "path": "/pratiques/kin%C3%A9sith%C3%A9rapie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/kin%C3%A9sith%C3%A9rapie",
+          "status": 301,
+          "location": "/pratiques/kinesitherapie"
+        },
+        {
+          "path": "/pratiques/kinesitherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/kinesitherapie"
+    },
+    {
+      "path": "/pratiques/kinesitherapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/kinesitherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/kinesitherapie"
+    },
+    {
+      "path": "/pratiques/m%C3%A9ditation",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/m%C3%A9ditation",
+          "status": 301,
+          "location": "/pratiques/meditation"
+        },
+        {
+          "path": "/pratiques/meditation",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/meditation"
+    },
+    {
+      "path": "/pratiques/massoth%C3%A9rapie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/massoth%C3%A9rapie",
+          "status": 301,
+          "location": "/pratiques/massotherapie"
+        },
+        {
+          "path": "/pratiques/massotherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/massotherapie"
+    },
+    {
+      "path": "/pratiques/massotherapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/massotherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/massotherapie"
+    },
+    {
+      "path": "/pratiques/meditation",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/meditation",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/meditation"
+    },
+    {
+      "path": "/pratiques/naturopathie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/naturopathie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/naturopathie"
+    },
+    {
+      "path": "/pratiques/neuropsychologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/neuropsychologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/neuropsychologie"
+    },
+    {
+      "path": "/pratiques/nutrition",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/nutrition",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/nutrition"
+    },
+    {
+      "path": "/pratiques/orthophonie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/orthophonie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/orthophonie"
+    },
+    {
+      "path": "/pratiques/ost%C3%A9opathie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/ost%C3%A9opathie",
+          "status": 301,
+          "location": "/pratiques/osteopathie"
+        },
+        {
+          "path": "/pratiques/osteopathie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/osteopathie"
+    },
+    {
+      "path": "/pratiques/osteopathie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/osteopathie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/osteopathie"
+    },
+    {
+      "path": "/pratiques/psychologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/psychologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/psychologie"
+    },
+    {
+      "path": "/pratiques/psychologie-clinique",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/psychologie-clinique",
+          "status": 301,
+          "location": "/pratiques/psychologie"
+        },
+        {
+          "path": "/pratiques/psychologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/psychologie"
+    },
+    {
+      "path": "/pratiques/psychomotricit%C3%A9",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/psychomotricit%C3%A9",
+          "status": 301,
+          "location": "/pratiques/psychomotricite"
+        },
+        {
+          "path": "/pratiques/psychomotricite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/psychomotricite"
+    },
+    {
+      "path": "/pratiques/psychomotricite",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/psychomotricite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/psychomotricite"
+    },
+    {
+      "path": "/pratiques/psychoth%C3%A9rapie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/psychoth%C3%A9rapie",
+          "status": 301,
+          "location": "/pratiques/psychotherapie"
+        },
+        {
+          "path": "/pratiques/psychotherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/psychotherapie"
+    },
+    {
+      "path": "/pratiques/psychotherapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/psychotherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/psychotherapie"
+    },
+    {
+      "path": "/pratiques/sexologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/sexologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/sexologie"
+    },
+    {
+      "path": "/pratiques/sono-th%C3%A9rapie",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/sono-th%C3%A9rapie",
+          "status": 301,
+          "location": "/pratiques/sono-therapie"
+        },
+        {
+          "path": "/pratiques/sono-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/sono-therapie"
+    },
+    {
+      "path": "/pratiques/sono-therapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/sono-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/sono-therapie"
+    },
+    {
+      "path": "/pratiques/sophrologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/sophrologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/sophrologie"
+    },
+    {
+      "path": "/pratiques/therapies-complementaires",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/therapies-complementaires",
+          "status": 301,
+          "location": "/pratiques"
+        },
+        {
+          "path": "/pratiques",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques"
+    },
+    {
+      "path": "/pratiques/yoga",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/pratiques/yoga",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques/yoga"
+    },
+    {
+      "path": "/privacy-policy",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/privacy-policy",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/privacy-policy"
+    },
+    {
+      "path": "/professional",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional",
+          "status": 301,
+          "location": "/search/all"
+        },
+        {
+          "path": "/search/all",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/all"
+    },
+    {
+      "path": "/professional/aida-ilias",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/aida-ilias",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/aida-ilias"
+    },
+    {
+      "path": "/professional/amer-hdidou",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/amer-hdidou",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/amer-hdidou"
+    },
+    {
+      "path": "/professional/amine-bennani",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/amine-bennani",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/amine-bennani"
+    },
+    {
+      "path": "/professional/amira-naji",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/amira-naji",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/amira-naji"
+    },
+    {
+      "path": "/professional/anass-medbouh",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/anass-medbouh",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/anass-medbouh"
+    },
+    {
+      "path": "/professional/dr-amal-benali/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/professional/dr-amal-benali/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/professional/fadhel",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/fadhel",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/fadhel"
+    },
+    {
+      "path": "/professional/fatima-zahra-alami/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/professional/fatima-zahra-alami/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/professional/flavia-gendre",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/flavia-gendre",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/flavia-gendre"
+    },
+    {
+      "path": "/professional/ghita-el-moubariky",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/ghita-el-moubariky",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/ghita-el-moubariky"
+    },
+    {
+      "path": "/professional/ghizlane-moukafih",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/ghizlane-moukafih",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/ghizlane-moukafih"
+    },
+    {
+      "path": "/professional/jamal-pro",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/jamal-pro",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/jamal-pro"
+    },
+    {
+      "path": "/professional/khalid-ouazzani/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/professional/khalid-ouazzani/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/professional/khaoula-chah",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/khaoula-chah",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/khaoula-chah"
+    },
+    {
+      "path": "/professional/khaoula-essamadi",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/khaoula-essamadi",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/khaoula-essamadi"
+    },
+    {
+      "path": "/professional/marouane-el-khattab",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/marouane-el-khattab",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/marouane-el-khattab"
+    },
+    {
+      "path": "/professional/mehdi-irzi/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/professional/mehdi-irzi/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/professional/mehdi-sebti",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/mehdi-sebti",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/mehdi-sebti"
+    },
+    {
+      "path": "/professional/mohammed-wachoo",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/mohammed-wachoo",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/mohammed-wachoo"
+    },
+    {
+      "path": "/professional/nadia-tazi/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/professional/nadia-tazi/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/professional/nadine-kita",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/nadine-kita",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/nadine-kita"
+    },
+    {
+      "path": "/professional/nadine-kita/booking",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/nadine-kita/booking",
+          "status": 301,
+          "location": "/professional/nadine-kita"
+        },
+        {
+          "path": "/professional/nadine-kita",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/nadine-kita"
+    },
+    {
+      "path": "/professional/najat-berrada/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/professional/najat-berrada/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/professional/nour-bentounsi",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/nour-bentounsi",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/nour-bentounsi"
+    },
+    {
+      "path": "/professional/omar-tazi/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/professional/omar-tazi/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/professional/rayan-santana",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/rayan-santana",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/rayan-santana"
+    },
+    {
+      "path": "/professional/rose-mavoungou",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/rose-mavoungou",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/rose-mavoungou"
+    },
+    {
+      "path": "/professional/sara-mansouri/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/professional/sara-mansouri/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/professional/thomas-0778-224759-sabrou",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/thomas-0778-224759-sabrou",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/thomas-0778-224759-sabrou"
+    },
+    {
+      "path": "/professional/wissal-tabit",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/wissal-tabit",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/wissal-tabit"
+    },
+    {
+      "path": "/professional/yassine-el-amrani/booking",
+      "sources": [
+        "retired demo booking alias: expected direct 404"
+      ],
+      "expectedStatus": 404,
+      "hops": [
+        {
+          "path": "/professional/yassine-el-amrani/booking",
+          "status": 404,
+          "location": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "path": "/professional/zhor-bencheqroun",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/professional/zhor-bencheqroun",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/professional/zhor-bencheqroun"
+    },
+    {
+      "path": "/seance-de-groupe",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/seance-de-groupe",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/seance-de-groupe"
+    },
+    {
+      "path": "/seance-de-groupe/breathwork",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/seance-de-groupe/breathwork",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/seance-de-groupe/breathwork"
+    },
+    {
+      "path": "/seance-de-groupe/jiu-jitsu-bresilien",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/seance-de-groupe/jiu-jitsu-bresilien",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/seance-de-groupe/jiu-jitsu-bresilien"
+    },
+    {
+      "path": "/seance-de-groupe/nutrition",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/seance-de-groupe/nutrition",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/seance-de-groupe/nutrition"
+    },
+    {
+      "path": "/seance-de-groupe/pilates-et-posture",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/seance-de-groupe/pilates-et-posture",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/seance-de-groupe/pilates-et-posture"
+    },
+    {
+      "path": "/seance-de-groupe/sophrologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/seance-de-groupe/sophrologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/seance-de-groupe/sophrologie"
+    },
+    {
+      "path": "/seance-de-groupe/yoga-prenatal",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/seance-de-groupe/yoga-prenatal",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/seance-de-groupe/yoga-prenatal"
+    },
+    {
+      "path": "/search/all",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/all",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/all"
+    },
+    {
+      "path": "/search/all/all",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/all/all",
+          "status": 301,
+          "location": "/search/all"
+        },
+        {
+          "path": "/search/all",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/all"
+    },
+    {
+      "path": "/search/art-martial-therapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/art-martial-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/art-martial-therapie"
+    },
+    {
+      "path": "/search/coaching-sportif",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/coaching-sportif",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/coaching-sportif"
+    },
+    {
+      "path": "/search/cupping-therapy-hijama",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/cupping-therapy-hijama",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/cupping-therapy-hijama"
+    },
+    {
+      "path": "/search/infirmerie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/infirmerie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/infirmerie"
+    },
+    {
+      "path": "/search/jiu-jitsu",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/jiu-jitsu",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/jiu-jitsu"
+    },
+    {
+      "path": "/search/kinesitherapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/kinesitherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/kinesitherapie"
+    },
+    {
+      "path": "/search/massotherapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/massotherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/massotherapie"
+    },
+    {
+      "path": "/search/meditation",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/meditation",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/meditation"
+    },
+    {
+      "path": "/search/naturopathie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/naturopathie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/naturopathie"
+    },
+    {
+      "path": "/search/neuropsychologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/neuropsychologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/neuropsychologie"
+    },
+    {
+      "path": "/search/nutrition",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/nutrition",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/nutrition"
+    },
+    {
+      "path": "/search/orthophonie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/orthophonie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/orthophonie"
+    },
+    {
+      "path": "/search/osteopathie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/osteopathie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/osteopathie"
+    },
+    {
+      "path": "/search/psychologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/psychologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/psychologie"
+    },
+    {
+      "path": "/search/psychomotricite",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/psychomotricite",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/psychomotricite"
+    },
+    {
+      "path": "/search/psychotherapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/psychotherapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/psychotherapie"
+    },
+    {
+      "path": "/search/sexologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/sexologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/sexologie"
+    },
+    {
+      "path": "/search/sono-therapie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/sono-therapie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/sono-therapie"
+    },
+    {
+      "path": "/search/sophrologie",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/sophrologie",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/sophrologie"
+    },
+    {
+      "path": "/search/yoga",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/search/yoga",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/yoga"
+    },
+    {
+      "path": "/soins",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/soins",
+          "status": 301,
+          "location": "/pratiques"
+        },
+        {
+          "path": "/pratiques",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/pratiques"
+    },
+    {
+      "path": "/soins-a-domicile",
+      "sources": [
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/soins-a-domicile",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/soins-a-domicile"
+    },
+    {
+      "path": "/solutions/entreprises",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/solutions/entreprises",
+          "status": 301,
+          "location": "/corporate"
+        },
+        {
+          "path": "/corporate",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/corporate"
+    },
+    {
+      "path": "/specialistes",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/specialistes",
+          "status": 301,
+          "location": "/search/all"
+        },
+        {
+          "path": "/search/all",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/search/all"
+    },
+    {
+      "path": "/terms-and-conditions",
+      "sources": [
+        "historical sitemap snapshot: November 12",
+        "current sitemap"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/terms-and-conditions",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/terms-and-conditions"
+    },
+    {
+      "path": "/user/sign-in",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/user/sign-in",
+          "status": 301,
+          "location": "/login"
+        },
+        {
+          "path": "/login",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/login"
+    },
+    {
+      "path": "/user/sign-up",
+      "sources": [
+        "literal configured redirect"
+      ],
+      "expectedStatus": 200,
+      "hops": [
+        {
+          "path": "/user/sign-up",
+          "status": 301,
+          "location": "/signup"
+        },
+        {
+          "path": "/signup",
+          "status": 200,
+          "location": null
+        }
+      ],
+      "issues": [],
+      "h1Count": 1,
+      "canonical": "https://www.wenaya.com/signup"
+    }
+  ],
+  "issues": [],
+  "totals": {
+    "urls": 343,
+    "historical": 20,
+    "currentSitemap": 239,
+    "retiredDemoAliases": 18,
+    "issues": 0
+  }
+}

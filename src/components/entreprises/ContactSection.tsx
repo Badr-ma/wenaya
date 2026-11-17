@@ -12,7 +12,7 @@
 
 import { BUSINESS_INFO } from "@/lib/business-info";
 import { useRef, useEffect, useState } from "react";
-import DataProtectionNotice from "@/components/legal/DataProtectionNotice";
+import RequestPrivacyNotice from "@/components/legal/RequestPrivacyNotice";
 import { trackConversion } from "@/lib/analytics";
 import { gsap } from "gsap";
 import { useLocale } from "@/contexts/LanguageContext";
@@ -346,7 +346,7 @@ export default function ContactSection() {
               </div>
 
               <div>
-                <DataProtectionNotice locale={locale} />
+                <RequestPrivacyNotice locale={locale} purpose="corporate" />
                 <button
                   type="submit"
                   disabled={status === "sending"}

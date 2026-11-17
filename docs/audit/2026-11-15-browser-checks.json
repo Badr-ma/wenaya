@@ -1,0 +1,139 @@
+{
+  "recordedAt": "2026-11-16T09:16:14.652Z",
+  "base": "http://localhost:3000",
+  "source": "Fresh production build, browser DOM observations through CUA",
+  "submissionsPerformed": false,
+  "mobile": [
+    {
+      "path": "/contact-us?type=booking&subject=bilans",
+      "viewport": 390,
+      "documentWidth": 375,
+      "h1": 1,
+      "cnDP": true
+    },
+    {
+      "path": "/en/contact-us?type=booking&subject=bilans",
+      "viewport": 390,
+      "documentWidth": 375,
+      "h1": 1,
+      "cnDP": true
+    },
+    {
+      "path": "/corporate",
+      "viewport": 390,
+      "documentWidth": 375,
+      "h1": 1,
+      "cnDP": true
+    },
+    {
+      "path": "/en/corporate",
+      "viewport": 390,
+      "documentWidth": 375,
+      "h1": 1,
+      "cnDP": true
+    },
+    {
+      "path": "/clinique/wenaya-casablanca",
+      "viewport": 390,
+      "documentWidth": 375,
+      "h1": 1,
+      "cnDP": true
+    },
+    {
+      "path": "/en/clinic/wenaya-casablanca",
+      "viewport": 390,
+      "documentWidth": 375,
+      "h1": 1,
+      "cnDP": true
+    },
+    {
+      "path": "/",
+      "viewport": 390,
+      "documentWidth": 375,
+      "h1": 1,
+      "cnDP": true
+    },
+    {
+      "path": "/en",
+      "viewport": 390,
+      "documentWidth": 375,
+      "h1": 1,
+      "cnDP": true
+    }
+  ],
+  "desktop": [
+    {
+      "path": "/privacy-policy",
+      "viewport": 1280,
+      "documentWidth": 1265,
+      "h1": 1,
+      "cnDP": true
+    },
+    {
+      "path": "/en/privacy-policy",
+      "viewport": 1280,
+      "documentWidth": 1265,
+      "h1": 1,
+      "cnDP": true
+    },
+    {
+      "path": "/corporate",
+      "viewport": 1280,
+      "documentWidth": 1265,
+      "h1": 1,
+      "cnDP": true
+    },
+    {
+      "path": "/en/corporate",
+      "viewport": 1280,
+      "documentWidth": 1265,
+      "h1": 1,
+      "cnDP": true
+    },
+    {
+      "path": "/contact-us?type=booking&subject=bilans",
+      "viewport": 1280,
+      "documentWidth": 1265,
+      "h1": 1,
+      "cnDP": true
+    },
+    {
+      "path": "/en/contact-us?type=booking&subject=bilans",
+      "viewport": 1280,
+      "documentWidth": 1265,
+      "h1": 1,
+      "cnDP": true
+    }
+  ],
+  "consent": {
+    "contactRequired": true,
+    "missingBeforeCheck": true,
+    "missingAfterCheck": false,
+    "fieldsNotSubmitted": true,
+    "corporateRequiredInBothLocales": true
+  },
+  "cookies": {
+    "frenchTextObserved": true,
+    "refusalObserved": true,
+    "analyticsScriptCountAfterRefusal": 0,
+    "realGaPropertyDeliveryTested": false
+  },
+  "consoleErrorsOnFinalDesktopInspection": [],
+  "limits": [
+    "No Lighthouse or field performance score claimed",
+    "No live booking/contact/notification/cancellation/WhatsApp submission",
+    "These results verify the local artifact, not external staging deployment"
+  ],
+  "november16Followup": {
+    "mobileWidth": 390,
+    "documentWidth": 375,
+    "mobileLanguageAccessibleName": "FR — Changer de langue",
+    "posterLoading": "eager",
+    "posterFetchPriority": "high",
+    "sequencePlaybackObserved": true,
+    "offscreenVideoPauseObserved": true,
+    "offscreenHeroBottom": -3234.84,
+    "allFourVideosPaused": true,
+    "formSubmissionsPerformed": false
+  }
+}

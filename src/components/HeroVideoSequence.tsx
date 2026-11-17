@@ -98,10 +98,12 @@ export default function HeroVideoSequence({
   const activeRef = useRef(0);
   const failedRef = useRef<ReadonlySet<number>>(new Set());
   const startedRef = useRef(false);
+  const playbackAllowedRef = useRef(false);
   const reducedRef = useRef(false);
   const advancingRef = useRef(false);
   const pendingRef = useRef<number | null>(null);
   const transitionTimerRef = useRef<number | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     activeRef.current = active;
@@ -117,6 +119,10 @@ export default function HeroVideoSequence({
 
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     let disposed = false;
+    let visible = true;
+    let autoplayReady = false;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const constrainedConnection = connection?.saveData || /^(slow-2g|2g)$/.test(connection?.effectiveType || "");
     reducedRef.current = media.matches;
 
     const failTo = (index: number) => {
@@ -159,12 +165,14 @@ export default function HeroVideoSequence({
     };
 
     const stopAll = () => {
+      playbackAllowedRef.current = false;
       pendingRef.current = null;
       videoRefs.current.forEach((video) => video?.pause());
     };
 
     const start = () => {
-      if (reducedRef.current || document.hidden) return;
+      if (!autoplayReady || !visible || constrainedConnection || reducedRef.current || document.hidden) return;
+      playbackAllowedRef.current = true;
       startedRef.current = true;
       playActive();
     };
@@ -180,32 +188,45 @@ export default function HeroVideoSequence({
       else start();
     };
 
+    const onGesture = () => { autoplayReady = true; start(); };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+      else stopAll();
+    });
+    if (containerRef.current) observer.observe(containerRef.current);
+
     media.addEventListener("change", onMotionChange);
     document.addEventListener("visibilitychange", onVisibilityChange);
     // Safari may reject autoplay in Low Power Mode. A later trusted gesture,
     // bfcache restore or network recovery can retry the same healthy clip.
-    document.addEventListener("pointerup", start);
-    document.addEventListener("keydown", start);
+    document.addEventListener("pointerup", onGesture);
+    document.addEventListener("keydown", onGesture);
     window.addEventListener("pageshow", start);
     window.addEventListener("online", start);
 
     let idleHandle: number | null = null;
     let idleIsTimeout = false;
-    if (!media.matches) {
+    const scheduleIdle = () => {
       if (typeof requestIdleCallback === "function") {
-        idleHandle = requestIdleCallback(start, { timeout: 3000 });
+        idleHandle = requestIdleCallback(() => { autoplayReady = true; start(); }, { timeout: 3000 });
       } else {
         idleIsTimeout = true;
-        idleHandle = window.setTimeout(start, 200);
+        idleHandle = window.setTimeout(() => { autoplayReady = true; start(); }, 200);
       }
-    }
+    };
+    // Let the LCP poster and page controls settle before downloading decorative video.
+    // A trusted gesture can still start the original sequence immediately.
+    const autoplayDelay = window.setTimeout(scheduleIdle, window.matchMedia("(max-width: 767px)").matches ? 6000 : 1500);
 
     return () => {
       disposed = true;
+      observer.disconnect();
+      window.clearTimeout(autoplayDelay);
       media.removeEventListener("change", onMotionChange);
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      document.removeEventListener("pointerup", start);
-      document.removeEventListener("keydown", start);
+      document.removeEventListener("pointerup", onGesture);
+      document.removeEventListener("keydown", onGesture);
       window.removeEventListener("pageshow", start);
       window.removeEventListener("online", start);
       if (idleHandle !== null) {
@@ -225,7 +246,7 @@ export default function HeroVideoSequence({
 
   /* Whenever the active clip changes, play it and release the others. */
   useEffect(() => {
-    if (!startedRef.current || reducedRef.current) return;
+    if (!startedRef.current || !playbackAllowedRef.current || reducedRef.current) return;
     if (failedRef.current.has(active)) return;
 
     const video = videoRefs.current[active];
@@ -270,6 +291,7 @@ export default function HeroVideoSequence({
   }, [active, clipCount, clips]);
 
   const advanceFrom = (index: number) => {
+    if (!playbackAllowedRef.current) return;
     if (advancingRef.current || pendingRef.current !== null || index !== activeRef.current) return;
     const nextIndex = findNextPlayable(index, failedRef.current, clipCount);
     if (nextIndex === index) {
@@ -291,7 +313,7 @@ export default function HeroVideoSequence({
   };
 
   const markStarted = (index: number) => {
-    if (pendingRef.current === index && !document.hidden && !reducedRef.current) {
+    if (pendingRef.current === index && playbackAllowedRef.current && !document.hidden && !reducedRef.current) {
       pendingRef.current = null;
       commitTransition(activeRef.current, index, setPrevious, setActive,
         activeRef, advancingRef, transitionTimerRef);
@@ -305,6 +327,7 @@ export default function HeroVideoSequence({
   };
 
   const handleTimeUpdate = (index: number, video: HTMLVideoElement) => {
+    if (!playbackAllowedRef.current) return;
     if (index !== activeRef.current) return;
     const duration = video.duration;
     if (!Number.isFinite(duration) || duration <= 0) return;
@@ -324,6 +347,7 @@ export default function HeroVideoSequence({
 
   return (
     <div
+      ref={containerRef}
       className={`pointer-events-none ${className}`}
       aria-hidden="true"
       data-hero-video-sequence=""
@@ -369,7 +393,8 @@ export default function HeroVideoSequence({
                 src={clip.poster}
                 alt=""
                 fill
-                priority={index === 0}
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "low"}
                 sizes="100vw"
                 style={{ objectPosition }}
                 className="object-cover"

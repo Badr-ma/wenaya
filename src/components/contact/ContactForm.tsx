@@ -17,7 +17,7 @@
  */
 "use client";
 
-import DataProtectionNotice from "@/components/legal/DataProtectionNotice";
+import RequestPrivacyNotice from "@/components/legal/RequestPrivacyNotice";
 import { trackConversion } from "@/lib/analytics";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -224,7 +224,7 @@ const res = await fetch("/api/contact", {
             />
           </div>
           {error && <p className="text-red-500/80 text-xs text-center" role="alert">{error}</p>}
-          <DataProtectionNotice locale={locale} />
+          <RequestPrivacyNotice locale={locale} purpose="contact" />
           <button type="submit" disabled={loading}
             className="w-full h-11 rounded-xl text-white text-sm font-semibold transition-all duration-300 hover:-translate-y-px disabled:opacity-50 disabled:cursor-not-allowed"
             style={{

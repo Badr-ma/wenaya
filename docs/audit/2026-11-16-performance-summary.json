@@ -1,0 +1,136 @@
+{
+  "measuredAt": "2026-11-16T09:39:20.335Z",
+  "environment": "Local production webpack build on Windows; default Lighthouse mobile simulated throttling, one run per recorded stage.",
+  "limitations": [
+    "Scores vary with host load and are not field or deployed measurements.",
+    "Decorative video is deferred; transfer reduction describes the audit window, not the complete eventual video sequence.",
+    "SEO score includes intentional staging noindex/robots disallow.",
+    "Best-practices score includes the expected unauthenticated /api/auth/me HTTP 401.",
+    "Accessibility 100 covers automated Lighthouse checks on the homepage, not a complete conformance certification.",
+    "Mobile performance remains open: final LCP approximately 4.9 seconds and TBT approximately 1.76 seconds."
+  ],
+  "runs": [
+    {
+      "stage": "baseline",
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-11-16T09:21:17.908Z",
+      "url": "http://localhost:3000/",
+      "formFactor": "mobile",
+      "throttlingMethod": "simulate",
+      "scores": {
+        "performance": 54,
+        "accessibility": 96,
+        "best-practices": 96,
+        "seo": 69
+      },
+      "metrics": {
+        "first-contentful-paint": {
+          "value": 825.70105,
+          "unit": "millisecond"
+        },
+        "largest-contentful-paint": {
+          "value": 4596.00525,
+          "unit": "millisecond"
+        },
+        "total-blocking-time": {
+          "value": 2222.201050000002,
+          "unit": "millisecond"
+        },
+        "cumulative-layout-shift": {
+          "value": 0.01458842800462072,
+          "unit": "unitless"
+        },
+        "total-byte-weight": {
+          "value": 6318919,
+          "unit": "byte"
+        }
+      },
+      "accessibilityFailures": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ],
+      "rawReport": "docs/audit/2026-11-16-home-mobile.report.json",
+      "htmlReport": "docs/audit/2026-11-16-home-mobile.report.html"
+    },
+    {
+      "stage": "intermediate",
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-11-16T09:32:31.394Z",
+      "url": "http://localhost:3000/",
+      "formFactor": "mobile",
+      "throttlingMethod": "simulate",
+      "scores": {
+        "performance": 43,
+        "accessibility": 96,
+        "best-practices": 96,
+        "seo": 69
+      },
+      "metrics": {
+        "first-contentful-paint": {
+          "value": 1194.498,
+          "unit": "millisecond"
+        },
+        "largest-contentful-paint": {
+          "value": 5566.1224999999995,
+          "unit": "millisecond"
+        },
+        "total-blocking-time": {
+          "value": 6486.124500000002,
+          "unit": "millisecond"
+        },
+        "cumulative-layout-shift": {
+          "value": 0.01597716520346403,
+          "unit": "unitless"
+        },
+        "total-byte-weight": {
+          "value": 621516,
+          "unit": "byte"
+        }
+      },
+      "accessibilityFailures": [
+        "color-contrast"
+      ],
+      "rawReport": "docs/audit/2026-11-16-home-mobile-after.report.json",
+      "htmlReport": "docs/audit/2026-11-16-home-mobile-after.report.html"
+    },
+    {
+      "stage": "final",
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-11-16T09:37:52.058Z",
+      "url": "http://localhost:3000/",
+      "formFactor": "mobile",
+      "throttlingMethod": "simulate",
+      "scores": {
+        "performance": 52,
+        "accessibility": 100,
+        "best-practices": 96,
+        "seo": 69
+      },
+      "metrics": {
+        "first-contentful-paint": {
+          "value": 1664.3746,
+          "unit": "millisecond"
+        },
+        "largest-contentful-paint": {
+          "value": 4926.6857,
+          "unit": "millisecond"
+        },
+        "total-blocking-time": {
+          "value": 1758.3745999999978,
+          "unit": "millisecond"
+        },
+        "cumulative-layout-shift": {
+          "value": 0.01597728345779446,
+          "unit": "unitless"
+        },
+        "total-byte-weight": {
+          "value": 621221,
+          "unit": "byte"
+        }
+      },
+      "accessibilityFailures": [],
+      "rawReport": "docs/audit/2026-11-16-home-mobile-final.report.json",
+      "htmlReport": "docs/audit/2026-11-16-home-mobile-final.report.html"
+    }
+  ]
+}

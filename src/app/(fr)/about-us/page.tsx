@@ -17,7 +17,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import APropos from "@/components/about/APropos";
 import Footer from "@/components/Footer";
-import { SITE_URL, OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/site-config";
+import { SITE_URL, OG_DEFAULTS, TWITTER_DEFAULTS, INDEXING_ENABLED } from "@/lib/site-config";
 import { languageAlternates } from "@/lib/hreflang";
 
 const ABOUT_PATH = "/about-us";
@@ -27,8 +27,8 @@ export const metadata: Metadata = {
   description:
     "Découvrez la vision Wenaya : réinventer la manière de prendre soin de sa santé grâce à la prévention, la longévité, la performance, l'accompagnement en entreprise et une IA spécialisée.",
   robots: {
-    index: true,
-    follow: true,
+    index: INDEXING_ENABLED,
+    follow: INDEXING_ENABLED,
     "max-image-preview": "large",
   },
   alternates: {

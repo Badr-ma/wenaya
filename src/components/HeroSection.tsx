@@ -40,6 +40,8 @@ export default function HeroSection({ content }: HeroSectionProps): React.JSX.El
   const trustRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Keep the server-rendered heading visible while mobile hydration settles.
+    if (window.matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)").matches) return;
     const el = sectionRef.current;
     if (!el) return;
 

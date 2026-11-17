@@ -123,7 +123,7 @@ function SectionComponent({
     case "quick-links":
       return <QuickAccessSection content={section.content} images={quickAccessImages} />;
     case "testimonials":
-      return <TestimonialsSection content={section.content} />;
+      return <TestimonialsSection />;
     case "expertise":
       return <ExpertiseSection content={section.content} specialists={experts} />;
     case "pricing":

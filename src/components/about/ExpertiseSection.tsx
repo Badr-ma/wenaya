@@ -41,7 +41,7 @@ export default function ExpertiseSection({ content, specialists = [] }: Expertis
     }, el);
 
     return () => ctx.revert();
-  }, [ready]);
+  }, [ready, sectionRef]);
 
   return (
     <section ref={sectionRef} className="bg-[#F2EFE9] py-20 sm:py-24 px-6 relative">
@@ -50,14 +50,14 @@ export default function ExpertiseSection({ content, specialists = [] }: Expertis
           <div className="max-w-xl text-center">
             <div id="es-badge" className="mb-5 inline-flex items-center gap-2">
               <div className="h-px w-4 bg-[#B88A5A]/40" />
-              <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#B88A5A]">
+              <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#835C35]">
                 {content?.badge ?? t("expertiseSection.badge")}
               </span>
               <div className="h-px w-4 bg-[#B88A5A]/40" />
             </div>
 
             <h2 id="es-title" className="heading-serif text-[40px] sm:text-[50px] lg:text-[60px] leading-[1.02] text-[#0B1220]">
-              <SubtitleSplit text={content?.subtitle ?? t("expertiseSection.subtitle")} bronze={locale === "fr" ? "pour vous accompagner." : "to support you."} darkClass="text-[#0B1220]" />
+              <SubtitleSplit text={content?.subtitle ?? t("expertiseSection.subtitle")} bronze={locale === "fr" ? "pour vous accompagner." : "to support you."} darkClass="text-[#0B1220]" bronzeClass="text-[#835C35]" />
             </h2>
 
             <div id="es-text" className="text-[#2B2F36]/75 text-[13px] sm:text-[14px] lg:text-[15px] leading-relaxed mt-5">
