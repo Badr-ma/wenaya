@@ -107,6 +107,10 @@ export default function BookingPanel({
   const [specialties, setSpecialties] = useState<BookingSpecialty[]>([]);
   const [professionals, setProfessionals] = useState<BookingProfessional[]>([]);
   const [selectedSpecialty, setSelectedSpecialty] = useState<string>("");
+  /** Booking from a professional's own page: the specialty/professional
+      selects are pre-selected AND locked (the patient is already on that
+      professional's page — the choice cannot be changed). */
+  const [pageProfessionalLocked, setPageProfessionalLocked] = useState(false);
   const [bookingCompany, setBookingCompany] = useState("1");
   /** Profile handed over by the lazy fetch; applied during render (see below). */
   const [profileToApply, setProfileToApply] = useState<PatientProfile | null>(null);
@@ -343,6 +347,7 @@ export default function BookingPanel({
         ? loadedProfessionals.find((p) => String(p.id) === String(pageProfessionalId))
         : undefined;
       if (!current) return;
+      setPageProfessionalLocked(true);
 
       /* Prefer the specialty shown on the professional's page, fall back to their first one */
       const label = String(specialist.specialty || "").trim().toLowerCase();
@@ -748,7 +753,8 @@ export default function BookingPanel({
                       id="bk-specialty"
                       value={formData.speciality_id}
                       onChange={(e) => handleGenericChange("speciality_id", e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-white rounded-lg border border-[#0B1220]/[0.06] text-[13px] text-[#0B1220] focus:outline-none focus:border-[#B88A5A]/50 transition-colors"
+                      disabled={pageProfessionalLocked}
+                      className="w-full px-3.5 py-2.5 bg-white rounded-lg border border-[#0B1220]/[0.06] text-[13px] text-[#0B1220] focus:outline-none focus:border-[#B88A5A]/50 transition-colors disabled:bg-[#F2EFE9]/50 disabled:text-[#2B2F36]/30"
                     >
                       <option value="">{t("specialistes.booking.dontKnow")}</option>
                       {specialties.map((specialty) => (
@@ -762,7 +768,7 @@ export default function BookingPanel({
                       id="bk-professional"
                       value={formData.professional_id}
                       onChange={(e) => handleGenericChange("professional_id", e.target.value)}
-                      disabled={!formData.speciality_id}
+                      disabled={pageProfessionalLocked || !formData.speciality_id}
                       className="w-full px-3.5 py-2.5 bg-white rounded-lg border border-[#0B1220]/[0.06] text-[13px] text-[#0B1220] focus:outline-none focus:border-[#B88A5A]/50 transition-colors disabled:bg-[#F2EFE9]/50 disabled:text-[#2B2F36]/30"
                     >
                       <option value="">{t("specialistes.booking.professionalPlaceholder")}</option>
