@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function PersonalInfoPage() {
-  return <PatientProfileForm mode="create" />;
+export default async function PersonalInfoPage({ searchParams }: { searchParams: Promise<{ company?: string; company_id?: string }> }) {
+  const params = await searchParams;
+  const company = params.company || params.company_id || "1";
+  return <PatientProfileForm mode="create" company={company} />;
 }

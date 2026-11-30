@@ -24,7 +24,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   } catch {
     return NextResponse.json({ success: false, type: "invalid-payload" }, { status: 400 });
   }
-  const body = normalizeProfileWrite(payload);
+  const src = payload && typeof payload === "object" && !Array.isArray(payload)
+    ? payload as Record<string, unknown>
+    : {};
+  const companyId = String(src.company ?? request.nextUrl.searchParams.get("company") ?? "1");
+  delete src.company;
+
+  const body = normalizeProfileWrite(src);
   if (!body || !["self", "child"].includes(String(body.profile_type ?? ""))) {
     return NextResponse.json({ success: false, type: "invalid-payload" }, { status: 400 });
   }
@@ -41,7 +47,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     xsrfToken: readXsrfHeaderFromCookie(request),
     body,
     bodyFormat: "json",
-    companyId: "1",
+    companyId,
   });
   const upstream = result.json && typeof result.json === "object" && !Array.isArray(result.json)
     ? result.json as Record<string, unknown>

@@ -23,10 +23,12 @@ function validId(raw: string): string | null {
 export async function GET(request: NextRequest, context: Context): Promise<NextResponse> {
   const id = validId((await context.params).id);
   if (!id) return NextResponse.json({ success: false, type: "invalid-link" }, { status: 400 });
+  const companyId = request.nextUrl.searchParams.get("company") ?? "1";
   const result = await forwardPatientProfileRequest({
     method: "GET",
     path: `/api/v1/getProfile/${id}`,
     cookieHeader: browserCookieHeader(request),
+    companyId,
   });
   const upstream = result.json && typeof result.json === "object" && !Array.isArray(result.json)
     ? result.json as Record<string, unknown>
@@ -52,7 +54,13 @@ export async function PUT(request: NextRequest, context: Context): Promise<NextR
   } catch {
     return NextResponse.json({ success: false, type: "invalid-payload" }, { status: 400 });
   }
-  const body = normalizeProfileWrite(payload);
+  const src = payload && typeof payload === "object" && !Array.isArray(payload)
+    ? payload as Record<string, unknown>
+    : {};
+  const companyId = String(src.company ?? request.nextUrl.searchParams.get("company") ?? "1");
+  delete src.company;
+
+  const body = normalizeProfileWrite(src);
   if (!body || !["self", "child"].includes(String(body.profile_type ?? ""))) {
     return NextResponse.json({ success: false, type: "invalid-payload" }, { status: 400 });
   }
@@ -62,6 +70,7 @@ export async function PUT(request: NextRequest, context: Context): Promise<NextR
     cookieHeader: browserCookieHeader(request),
     xsrfToken: readXsrfHeaderFromCookie(request),
     body,
+    companyId,
   });
   const upstream = result.json && typeof result.json === "object" && !Array.isArray(result.json)
     ? result.json as Record<string, unknown>

@@ -20,6 +20,11 @@ export interface WaitingListPayload {
   booking_date: string;
   booking_time: string;
   notes?: string;
+  birth_date?: string;
+  speciality_id?: string | number | null;
+  professional_id?: string | number | null;
+  motif?: string;
+  company?: string;
 }
 
 const ENDPOINT = "/api/professionals/waiting-list";

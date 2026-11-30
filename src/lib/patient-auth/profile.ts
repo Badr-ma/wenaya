@@ -32,6 +32,9 @@ export interface PatientProfile {
   phone: string;
   gender: string;
   birthDate: string;
+  specialityId?: string;
+  professionalId?: string;
+  motif?: string;
   createdAt: string;
   formattedCreatedAt: string;
   hasLegalGuardian: boolean;
@@ -51,6 +54,9 @@ interface UpstreamProfileEnvelope {
   phone?: string | null;
   gender?: string | null;
   birth_date?: string | null;
+  speciality_id?: string | number | null;
+  professional_id?: string | number | null;
+  motif?: string | null;
   created_at?: string | null;
   formattedCreatedAt?: string | null;
   has_legal_guardian?: boolean | null;
@@ -84,6 +90,9 @@ export function normalizePatientProfile(
     phone: str(envelope?.phone),
     gender: str(envelope?.gender),
     birthDate: str(envelope?.birth_date),
+    specialityId: envelope?.speciality_id ? String(envelope.speciality_id) : undefined,
+    professionalId: envelope?.professional_id ? String(envelope.professional_id) : undefined,
+    motif: envelope?.motif ? str(envelope.motif) : undefined,
     createdAt: str(envelope?.created_at),
     formattedCreatedAt: str(envelope?.formattedCreatedAt),
     hasLegalGuardian: envelope?.has_legal_guardian ?? false,

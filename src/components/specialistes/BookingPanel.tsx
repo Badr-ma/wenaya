@@ -7,6 +7,9 @@ import { useLocale } from "@/contexts/LanguageContext";
 import { h } from "@/lib/href";
 import { normalizeLegacyPrice } from "@/lib/format";
 import type { Specialist, SpecialistService } from "@/lib/specialistes";
+
+type BookingSpecialty = { id: string | number; fr_name?: string; en_name?: string; name?: string };
+type BookingProfessional = { id: string | number; first_name: string; last_name: string; speciality_ids?: (string | number)[]; speciality_id?: string | number };
 import {
   buildMonthAvailability,
   buildMonthGrid,
@@ -31,8 +34,17 @@ type BookingConfirmationData = {
   time: string | null;
   service?: SpecialistService;
   hours: string;
-  formData: { name: string; email: string; phone: string; message: string };
+  formData: { name: string; email: string; phone: string; message: string; birth_date: string; speciality_id: string | null; professional_id: string | null; motif: string };
 };
+
+function specialtyName(specialty: BookingSpecialty, locale: "fr" | "en"): string {
+  if (locale === "en" && specialty.en_name) return specialty.en_name;
+  return specialty.fr_name || specialty.name || "";
+}
+
+function professionalName(pro: BookingProfessional): string {
+  return `${pro.first_name} ${pro.last_name}`.trim();
+}
 
 type BookingPanelProps = {
   isOpen: boolean;
@@ -91,12 +103,16 @@ export default function BookingPanel({
   const [selectedDateIso, setSelectedDateIso] = useState<string | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [selectedService, setSelectedService] = useState<string | null>(null);
-  const [formData, setFormData] = useState({ name: "", email: "", phone: "", message: "" });
+  const [formData, setFormData] = useState({ name: "", email: "", phone: "", message: "", birth_date: "", speciality_id: "", professional_id: "", motif: "" });
+  const [specialties, setSpecialties] = useState<BookingSpecialty[]>([]);
+  const [professionals, setProfessionals] = useState<BookingProfessional[]>([]);
+  const [selectedSpecialty, setSelectedSpecialty] = useState<string>("");
+  const [bookingCompany, setBookingCompany] = useState("1");
   /** Profile handed over by the lazy fetch; applied during render (see below). */
   const [profileToApply, setProfileToApply] = useState<PatientProfile | null>(null);
   /** Contact fields the user has actually typed in (never overwritten by prefill). */
   const [touchedFields, setTouchedFields] = useState<Set<"name" | "email" | "phone">>(new Set());
-  const [errors, setErrors] = useState<{ name?: string; email?: string; phone?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; email?: string; phone?: string; birth_date?: string }>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(false);
@@ -104,6 +120,7 @@ export default function BookingPanel({
   const contentRef = useRef<HTMLDivElement | null>(null);
   /** The patient profile is fetched at most once per mount (first open). */
   const profileRequestedRef = useRef(false);
+  const metadataRequestedRef = useRef(false);
   const [viewMonth, setViewMonth] = useState(() => {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() };
@@ -241,11 +258,20 @@ export default function BookingPanel({
     });
   };
 
-  const validateBooking = (data: { name: string; email: string; phone: string }): { name?: string; email?: string; phone?: string } => {
+  const filteredProfessionals = useMemo(() => {
+    if (!selectedSpecialty) return [];
+    return professionals.filter((pro) =>
+      (pro.speciality_ids || []).map(String).includes(selectedSpecialty) ||
+      String(pro.speciality_id) === selectedSpecialty,
+    );
+  }, [selectedSpecialty, professionals]);
+
+  const validateBooking = (data: { name: string; email: string; phone: string; birth_date: string }): { name?: string; email?: string; phone?: string; birth_date?: string } => {
     const name = data.name.trim();
     const email = data.email.trim();
     const phone = data.phone.trim();
-    const errors: { name?: string; email?: string; phone?: string } = {};
+    const birthDate = data.birth_date.trim();
+    const errors: { name?: string; email?: string; phone?: string; birth_date?: string } = {};
     if (!name) errors.name = t("specialistes.booking.errorNameRequired");
     if (!email) errors.email = t("specialistes.booking.errorEmailRequired");
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = t("specialistes.booking.errorEmailInvalid");
@@ -254,6 +280,7 @@ export default function BookingPanel({
       const digits = phone.replace(/\D/g, "").length;
       if (digits < 8 || digits > 15) errors.phone = t("specialistes.booking.errorPhoneInvalid");
     }
+    if (birthDate && !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) errors.birth_date = t("specialistes.booking.errorBirthDateInvalid") || "Date invalide";
     return errors;
   };
 
@@ -265,6 +292,16 @@ export default function BookingPanel({
       return nextSet;
     });
     const next = { ...formData, [key]: value };
+    setFormData(next);
+    if (submitAttempted) setErrors(validateBooking(next));
+  };
+
+  const handleGenericChange = (key: "birth_date" | "speciality_id" | "professional_id" | "motif", value: string) => {
+    const next = { ...formData, [key]: value };
+    if (key === "speciality_id") {
+      next.professional_id = "";
+      setSelectedSpecialty(value);
+    }
     setFormData(next);
     if (submitAttempted) setErrors(validateBooking(next));
   };
@@ -283,6 +320,21 @@ export default function BookingPanel({
     });
   }, [isOpen]);
 
+  // Load specialties/professionals for the booking form dropdowns.
+  useEffect(() => {
+    if (!isOpen || metadataRequestedRef.current) return;
+    metadataRequestedRef.current = true;
+    const company = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("company") || "1" : "1";
+    setBookingCompany(company);
+    Promise.all([
+      fetch(`/api/patient/specialties?company=${encodeURIComponent(company)}`).then((r) => r.json()),
+      fetch(`/api/patient/professionals?company=${encodeURIComponent(company)}`).then((r) => r.json()),
+    ]).then(([specialtiesResult, professionalsResult]) => {
+      if (Array.isArray(specialtiesResult.data)) setSpecialties(specialtiesResult.data);
+      if (Array.isArray(professionalsResult.data)) setProfessionals(professionalsResult.data);
+    }).catch(() => { /* ignore */ });
+  }, [isOpen]);
+
   // Apply the fetched profile during render (React's documented "adjust state
   // during render" pattern, same as the seed block above — keeps setState out
   // of the effect body per react-hooks/set-state-in-effect). `formData` read
@@ -297,7 +349,14 @@ export default function BookingPanel({
     if (!formData.name && !touchedFields.has("name") && p.fullName) next.name = p.fullName;
     if (!formData.email && !touchedFields.has("email") && p.email) next.email = p.email;
     if (!formData.phone && !touchedFields.has("phone") && p.phone) next.phone = p.phone;
-    if (next.name !== formData.name || next.email !== formData.email || next.phone !== formData.phone) {
+    if (!formData.birth_date && p.birthDate) next.birth_date = p.birthDate;
+    if (!formData.speciality_id && p.specialityId) {
+      next.speciality_id = p.specialityId;
+      setSelectedSpecialty(p.specialityId);
+    }
+    if (!formData.professional_id && p.professionalId) next.professional_id = p.professionalId;
+    if (!formData.motif && p.motif) next.motif = p.motif;
+    if (next.name !== formData.name || next.email !== formData.email || next.phone !== formData.phone || next.birth_date !== formData.birth_date || next.speciality_id !== formData.speciality_id || next.professional_id !== formData.professional_id || next.motif !== formData.motif) {
       setFormData(next);
       if (submitAttempted) setErrors(validateBooking(next));
     }
@@ -309,7 +368,7 @@ export default function BookingPanel({
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
       setSubmitAttempted(true);
-      const firstInvalid = (["name", "email", "phone"] as const).find((k) => errs[k]);
+      const firstInvalid = (["name", "email", "phone", "birth_date"] as const).find((k) => errs[k]);
       if (firstInvalid) document.getElementById(`bk-${firstInvalid}`)?.focus();
       return;
     }
@@ -328,6 +387,10 @@ export default function BookingPanel({
         email: formData.email.trim(),
         phone: formData.phone.trim(),
         message: formData.message.trim(),
+        birth_date: formData.birth_date.trim(),
+        speciality_id: formData.speciality_id || null,
+        professional_id: formData.professional_id === "unknown" ? null : formData.professional_id || null,
+        motif: formData.motif.trim(),
       },
     };
 
@@ -361,6 +424,11 @@ export default function BookingPanel({
         booking_date: selectedDay?.iso ?? "",
         booking_time: selectedSlot ?? "",
         notes: notesParts.join("\n"),
+        birth_date: formData.birth_date.trim() || undefined,
+        speciality_id: formData.speciality_id || null,
+        professional_id: formData.professional_id === "unknown" ? null : formData.professional_id || null,
+        motif: formData.motif.trim() || undefined,
+        company: bookingCompany,
       });
 
       if (!result.ok) {
@@ -631,6 +699,62 @@ export default function BookingPanel({
                       placeholder={t("specialistes.booking.messagePlaceholder")}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-white rounded-lg border border-[#0B1220]/[0.06] text-[13px] text-[#0B1220] placeholder:text-[#2B2F36]/20 focus:outline-none focus:border-[#B88A5A]/50 transition-colors resize-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="bk-birth_date" className="block text-[11px] text-[#2B2F36]/35 mb-1">{t("specialistes.booking.birthDateLabel")}</label>
+                    <input
+                      id="bk-birth_date"
+                      type="date"
+                      value={formData.birth_date}
+                      onChange={(e) => handleGenericChange("birth_date", e.target.value)}
+                      aria-invalid={errors.birth_date ? true : undefined}
+                      aria-describedby={errors.birth_date ? "bk-birth_date-error" : undefined}
+                      className={`w-full px-3.5 py-2.5 bg-white rounded-lg border text-[13px] text-[#0B1220] placeholder:text-[#2B2F36]/20 focus:outline-none transition-colors ${errors.birth_date ? "border-red-400/70 focus:border-red-400" : "border-[#0B1220]/[0.06] focus:border-[#B88A5A]/50"}`}
+                    />
+                    {errors.birth_date && (
+                      <p id="bk-birth_date-error" role="alert" className="text-[11px] text-red-500/80 mt-1">{errors.birth_date}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label htmlFor="bk-specialty" className="block text-[11px] text-[#2B2F36]/35 mb-1">{t("specialistes.booking.specialtyLabel")}</label>
+                    <select
+                      id="bk-specialty"
+                      value={formData.speciality_id}
+                      onChange={(e) => handleGenericChange("speciality_id", e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-white rounded-lg border border-[#0B1220]/[0.06] text-[13px] text-[#0B1220] focus:outline-none focus:border-[#B88A5A]/50 transition-colors"
+                    >
+                      <option value="">{t("specialistes.booking.dontKnow")}</option>
+                      {specialties.map((specialty) => (
+                        <option key={specialty.id} value={String(specialty.id)}>{specialtyName(specialty, locale)}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="bk-professional" className="block text-[11px] text-[#2B2F36]/35 mb-1">{t("specialistes.booking.professionalLabel")}</label>
+                    <select
+                      id="bk-professional"
+                      value={formData.professional_id}
+                      onChange={(e) => handleGenericChange("professional_id", e.target.value)}
+                      disabled={!formData.speciality_id}
+                      className="w-full px-3.5 py-2.5 bg-white rounded-lg border border-[#0B1220]/[0.06] text-[13px] text-[#0B1220] focus:outline-none focus:border-[#B88A5A]/50 transition-colors disabled:bg-[#F2EFE9]/50 disabled:text-[#2B2F36]/30"
+                    >
+                      <option value="">{t("specialistes.booking.professionalPlaceholder")}</option>
+                      <option value="unknown">{t("specialistes.booking.dontKnow")}</option>
+                      {filteredProfessionals.map((pro) => (
+                        <option key={pro.id} value={String(pro.id)}>{professionalName(pro)}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="bk-motif" className="block text-[11px] text-[#2B2F36]/35 mb-1">{t("specialistes.booking.motifLabel")}</label>
+                    <textarea
+                      id="bk-motif"
+                      rows={3}
+                      placeholder={t("specialistes.booking.motifPlaceholder")}
+                      value={formData.motif}
+                      onChange={(e) => handleGenericChange("motif", e.target.value)}
                       className="w-full px-3.5 py-2.5 bg-white rounded-lg border border-[#0B1220]/[0.06] text-[13px] text-[#0B1220] placeholder:text-[#2B2F36]/20 focus:outline-none focus:border-[#B88A5A]/50 transition-colors resize-none"
                     />
                   </div>

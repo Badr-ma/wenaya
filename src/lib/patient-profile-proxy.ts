@@ -108,7 +108,8 @@ export function normalizeMedicalProfile(value: unknown): Record<string, unknown>
     : undefined;
   const keys = [
     "id", "first_name", "last_name", "email", "phone_number", "country_code",
-    "emergencyPhone", "birth_date", "gender", "source_id", "other", "informations",
+    "emergencyPhone", "birth_date", "gender", "source_id", "speciality_id", "professional_id", "motif",
+    "other", "informations",
     "has_legal_guardian", "profile_type",
   ];
   const profile: Record<string, unknown> = {};
@@ -135,7 +136,8 @@ export function normalizeProfileWrite(value: unknown): Record<string, unknown> |
   const src = value as Record<string, unknown>;
   const stringKeys = [
     "first_name", "last_name", "email", "phone_number", "country_code", "emergencyPhone",
-    "birth_date", "gender", "source_id", "type", "informations", "password",
+    "birth_date", "gender", "source_id", "speciality_id", "professional_id", "motif",
+    "type", "informations", "password",
     "parent_first_name", "parent_last_name", "parent_phone_number", "parent_email",
     "companyName", "profile_type",
   ];
