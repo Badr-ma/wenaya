@@ -321,6 +321,9 @@ export default function BookingPanel({
   }, [isOpen]);
 
   // Load specialties/professionals for the booking form dropdowns.
+  // Booking from a professional's own page: pre-select that professional and
+  // their specialty (the patient is already on the professional's page, so
+  // asking them to pick is redundant) — the selects stay fully editable.
   useEffect(() => {
     if (!isOpen || metadataRequestedRef.current) return;
     metadataRequestedRef.current = true;
@@ -330,10 +333,32 @@ export default function BookingPanel({
       fetch(`/api/patient/specialties?company=${encodeURIComponent(company)}`).then((r) => r.json()),
       fetch(`/api/patient/professionals?company=${encodeURIComponent(company)}`).then((r) => r.json()),
     ]).then(([specialtiesResult, professionalsResult]) => {
-      if (Array.isArray(specialtiesResult.data)) setSpecialties(specialtiesResult.data);
-      if (Array.isArray(professionalsResult.data)) setProfessionals(professionalsResult.data);
+      const loadedSpecialties: BookingSpecialty[] = Array.isArray(specialtiesResult.data) ? specialtiesResult.data : [];
+      const loadedProfessionals: BookingProfessional[] = Array.isArray(professionalsResult.data) ? professionalsResult.data : [];
+      if (loadedSpecialties.length) setSpecialties(loadedSpecialties);
+      if (loadedProfessionals.length) setProfessionals(loadedProfessionals);
+
+      const pageProfessionalId = apiConfig?.professionalId;
+      const current = pageProfessionalId
+        ? loadedProfessionals.find((p) => String(p.id) === String(pageProfessionalId))
+        : undefined;
+      if (!current) return;
+
+      /* Prefer the specialty shown on the professional's page, fall back to their first one */
+      const label = String(specialist.specialty || "").trim().toLowerCase();
+      const matched = label
+        ? loadedSpecialties.find((s) => String(s.fr_name || "").trim().toLowerCase() === label || String(s.en_name || "").trim().toLowerCase() === label)
+        : undefined;
+      const preferredSpecialty = matched?.id ?? (current.speciality_ids || [])[0] ?? current.speciality_id ?? null;
+
+      if (preferredSpecialty) setSelectedSpecialty(String(preferredSpecialty));
+      setFormData((prev) => ({
+        ...prev,
+        speciality_id: preferredSpecialty ? String(preferredSpecialty) : prev.speciality_id,
+        professional_id: String(current.id),
+      }));
     }).catch(() => { /* ignore */ });
-  }, [isOpen]);
+  }, [isOpen, apiConfig, specialist.specialty]);
 
   // Apply the fetched profile during render (React's documented "adjust state
   // during render" pattern, same as the seed block above — keeps setState out
