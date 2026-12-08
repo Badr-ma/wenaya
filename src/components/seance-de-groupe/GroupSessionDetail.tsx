@@ -121,9 +121,9 @@ export default function GroupSessionDetail({
               </p>
 
               {liveWithPanel ? (
-                /* Dominant editorial 4/5 image below the intro (panel variant) */
+                /* Live group cover below the intro */
                 <div className="relative mt-10 sm:mt-12">
-                  <div className="relative aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] rounded-[28px] overflow-hidden">
+                  <div className={`relative overflow-hidden rounded-[28px] ${session.live ? "aspect-video" : "aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5]"}`}>
                     <Image
                       src={session.image}
                       alt={session.title}
@@ -157,6 +157,8 @@ export default function GroupSessionDetail({
               <div className="mt-2 lg:sticky lg:top-9">
                 <BookingPanel
                   slots={session.live.slots}
+                  workshopSchedule={session.live.workshop?.sessions}
+                  workshopRegistrationOpen={session.live.workshop?.registrationOpen}
                   locale={locale}
                   sessionId={session.live.programId}
                   sessionTitle={session.title}
@@ -207,7 +209,7 @@ export default function GroupSessionDetail({
               </div>
             ) : (
               <div className="relative">
-                <div className="relative aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] rounded-[28px] overflow-hidden">
+                <div className={`relative overflow-hidden rounded-[28px] ${session.live ? "aspect-video" : "aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5]"}`}>
                   <Image
                     src={session.image}
                     alt={session.title}
@@ -265,7 +267,7 @@ export default function GroupSessionDetail({
       </section>
       {/* ── Visual band · Navy (full-width image, different crop) ── */}
       <section className="relative overflow-hidden bg-[#0B1220]">
-        <div className="relative aspect-[16/10] sm:aspect-[21/9] lg:aspect-[2.4/1]">
+        <div className={`relative ${session.live ? "aspect-video" : "aspect-[16/10] sm:aspect-[21/9] lg:aspect-[2.4/1]"}`}>
           <Image
             src={session.image}
             alt=""

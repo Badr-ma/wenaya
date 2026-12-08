@@ -205,6 +205,9 @@ function isTodayOrFuture(date: string | null): boolean {
 }
 
 function hasActiveSlot(program: ApiGroupProgram): boolean {
+  if (program.format === "workshop") {
+    return program.event_status === "active" && Boolean(program.sessions?.length);
+  }
   return program.children.some(
     (child) => child.event_status === "active" && isTodayOrFuture(child.event_date)
   );
@@ -282,6 +285,27 @@ function coachDisplay(
 
 /** Assemble the verified `GroupSessionLiveFacts` block for a programme. */
 function computeLiveFacts(program: ApiGroupProgram): GroupSessionLiveFacts {
+  if (program.format === "workshop" && program.sessions?.length) {
+    const first = program.sessions[0];
+    const organizers = (program.organizers ?? []).map(person => [person.first_name, person.last_name].filter(Boolean).join(" ")).filter(Boolean);
+    return {
+      programId: program.id,
+      programTitle: program.title ?? "",
+      coach: organizers.join(", ") || null,
+      coachAvatar: null,
+      price: program.price,
+      priceFirstUse: null,
+      durationMinutes: null,
+      nextCapacity: program.capacity,
+      nextParticipants: program.nbr_of_participants,
+      nextDate: first.date,
+      nextTime: first.start_time,
+      slotCount: program.sessions.length,
+      slots: [{ id: program.id, date: first.date, time: first.start_time, capacity: program.capacity, price: program.price }],
+      workshop: { sessions: program.sessions, registrationOpen: program.registration_open !== false },
+    };
+  }
+
   const next = findNextSlot(program);
   const coach = coachDisplay(program);
   return {
@@ -334,6 +358,7 @@ function slugifyToken(value: string): string {
 function programSlug(program: ApiGroupProgram): string {
   const explicit = LIVE_PROGRAM_SLUGS[program.id];
   if (explicit) return explicit;
+  if (program.format === "workshop" && program.event_slug) return program.event_slug;
   const titlePart = slugifyToken(program.title ?? "");
   return titlePart ? `${titlePart}-${program.id}` : `program-${program.id}`;
 }
@@ -396,7 +421,7 @@ function normalizeProgram(program: ApiGroupProgram, locale: GroupSessionLocale):
       firstActiveChild?.logo?.trim() ||
       (FALLBACK_IMAGES[identity] ?? DEFAULT_FALLBACK_IMAGE),
     accent: "#B88A5A",
-    typeLabel: labels.typeGeneric,
+    typeLabel: program.format === "workshop" ? (locale === "fr" ? "Atelier" : "Workshop") : labels.typeGeneric,
     location,
     bookingHref,
     live: computeLiveFacts(program),
@@ -501,11 +526,11 @@ export async function resolveDetailSession(
   if (editorial) return editorial;
 
   const programId = liveProgramIdBySlug(slug);
-  if (programId === null) return undefined;
+
 
   try {
     const programs = await fetchGroupPrograms(options);
-    const program = programs.find((p) => p.id === programId);
+    const program = programs.find((p) => programSlug(p) === slug || (programId === p.id && p.format !== "workshop"));
     return program ? normalizeProgram(program, locale) ?? undefined : undefined;
   } catch (error) {
     console.warn("[group-sessions-active] detail feed unavailable for live slug");

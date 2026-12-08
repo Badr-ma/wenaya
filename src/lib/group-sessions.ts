@@ -82,6 +82,10 @@ export interface GroupSession {
  * capacity semantics were never confirmed against the booking backend.
  */
 export interface GroupSessionLiveFacts {
+  workshop?: {
+    sessions: import("./group-sessions-api").WorkshopSession[];
+    registrationOpen: boolean;
+  };
   /** Backend programme id (numeric) — stable identity, never `event_slug`. */
   programId: number;
   /** Backend programme title, verbatim (e.g. "Jiu Jitsu Kids (7-12 ans)"). */

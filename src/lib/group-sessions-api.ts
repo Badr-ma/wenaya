@@ -76,7 +76,20 @@ export interface ApiGroupProgramChild {
   duration: string | null;
 }
 
+export interface WorkshopSession {
+  id: number;
+  date: string;
+  start_time: string;
+  end_time: string;
+}
+
 export interface ApiGroupProgram extends ApiGroupProgramChild {
+  format?: "workshop";
+  sessions?: WorkshopSession[];
+  organizers?: ApiGroupProfessional[];
+  company_id?: number;
+  timezone?: string;
+  registration_open?: boolean;
   logo: string | null;
   professional?: ApiGroupProfessional | null;
   company?: ApiGroupCompany | null;
@@ -184,7 +197,27 @@ function toProgram(value: Record<string, unknown>): ApiGroupProgram | null {
     };
   };
 
+  const isWorkshop = value.format === "workshop";
+  const sessions: WorkshopSession[] = isWorkshop && Array.isArray(value.sessions)
+    ? value.sessions.flatMap((entry): WorkshopSession[] => {
+        if (!entry || typeof entry !== "object") return [];
+        const session = entry as Record<string, unknown>;
+        const id = toIntOrNull(session.id);
+        if (id === null || typeof session.date !== "string"
+          || typeof session.start_time !== "string" || typeof session.end_time !== "string") return [];
+        return [{ id, date: session.date, start_time: session.start_time, end_time: session.end_time }];
+      })
+    : [];
+
   return {
+    ...(isWorkshop ? {
+      format: "workshop" as const,
+      sessions,
+      organizers: Array.isArray(value.organizers) ? value.organizers.filter(person => person && typeof person === "object") as ApiGroupProfessional[] : [],
+      company_id: toIntOrNull(value.company_id) ?? undefined,
+      timezone: typeof value.timezone === "string" ? value.timezone : undefined,
+      registration_open: typeof value.registration_open === "boolean" ? value.registration_open : undefined,
+    } : {}),
     id,
     title: typeof value.title === "string" ? value.title : null,
     description: typeof value.description === "string" ? value.description : null,
@@ -196,7 +229,7 @@ function toProgram(value: Record<string, unknown>): ApiGroupProgram | null {
     event_date: typeof value.event_date === "string" ? value.event_date : null,
     event_time: typeof value.event_time === "string" ? value.event_time : null,
     event_status: typeof value.event_status === "string" ? value.event_status : null,
-    price: typeof value.price === "string" ? value.price : null,
+    price: typeof value.price === "string" || typeof value.price === "number" ? String(value.price) : null,
     firstUseprice: typeof value.firstUseprice === "string" ? value.firstUseprice : null,
     duration: typeof value.duration === "string" ? value.duration : null,
     logo: typeof value.logo === "string" ? value.logo : null,

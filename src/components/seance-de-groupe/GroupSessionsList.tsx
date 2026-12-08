@@ -74,7 +74,7 @@ export default function GroupSessionsList({
               className="group h-full rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88A5A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2EFE9]"
               style={{ background: "#0B1220", border: "1px solid rgba(11,18,32,0.08)" }}
             >
-              <div className="relative w-full aspect-[16/10] overflow-hidden">
+              <div className={`relative w-full overflow-hidden ${s.live ? "aspect-video" : "aspect-[16/10]"}`}>
                 <Image
                   src={s.image}
                   alt={s.title}

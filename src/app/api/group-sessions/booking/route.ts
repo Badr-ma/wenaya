@@ -50,7 +50,8 @@ import { mapUpstreamJoinFailure } from "@/lib/group-session-booking-reason";
  *     (`getAppointmentGroupFilterAttributes`) enumerates the dated active slots,
  *     not the parent programmes.
  * `sessionId` is still sent by the client and still used to prove that `slotId`
- * really belongs to that programme (a tampered pair is rejected below).
+ * really belongs to that programme (a tampered pair is rejected below). For a
+ * workshop, the programme itself is the bookable unit, so both IDs match.
  *
  * TIMESTAMPS. `joined_at` is Unix time in SECONDS (`Math.floor(Date.now()/1000)`),
  * the PHP/Laravel convention behind the documented `<unix>` placeholder (Carbon's
@@ -69,8 +70,7 @@ import { mapUpstreamJoinFailure } from "@/lib/group-session-booking-reason";
  * backend contract is verified.
  *
  * CSRF. The join is an authenticated Laravel POST, so the patient's session
- * cookie is forwarded and the `company: 1` header the backend expects is owned
- * here. Per `API_DOCUMENTATION (1).md` §3 (axios `withXSRFToken: true`, and
+ * cookie is forwarded and the practice is resolved from the group feed. Per `API_DOCUMENTATION (1).md` §3 (axios `withXSRFToken: true`, and
  * "always call `GET /sanctum/csrf-cookie` before the FIRST POST of a session —
  * the interceptor only rescues you on 419"), the browser's own `XSRF-TOKEN`
  * cookie is read with `readXsrfHeaderFromCookie` and forwarded as
@@ -145,7 +145,7 @@ function validate(body: Record<string, unknown>): { fields: string[]; value: Val
 
 /** Outcome of checking the requested slot against the live feed. */
 type SlotResolution =
-  | { kind: "ok"; date: string; time: string }
+  | { kind: "ok"; date: string; time: string; companyId: number }
   | { kind: "feed-unavailable" }
   | { kind: "not-found" };
 
@@ -164,20 +164,22 @@ type SlotResolution =
 async function resolveLiveSlot(sessionId: number, slotId: number): Promise<SlotResolution> {
   let programs: ApiGroupProgram[];
   try {
-    programs = await fetchGroupPrograms();
+    programs = await fetchGroupPrograms({ fresh: true });
   } catch {
     return { kind: "feed-unavailable" };
   }
   const program = programs.find((p) => p.id === sessionId);
   if (!program) return { kind: "not-found" };
-  const child = program.children.find((c) => c.id === slotId);
+  const child = program.format === "workshop"
+    ? (sessionId === slotId && program.sessions?.length && program.registration_open !== false ? program : null)
+    : program.children.find((c) => c.id === slotId);
   if (!child) return { kind: "not-found" };
   // Only a live, still-active slot can receive a registration.
   if (child.event_status !== "active") return { kind: "not-found" };
   const date = child.event_date ?? "";
   const time = (child.event_time ?? "").slice(0, 5);
   if (!ISO_DATE_RE.test(date) || !TIME_RE.test(time)) return { kind: "not-found" };
-  return { kind: "ok", date, time };
+  return { kind: "ok", date, time, companyId: program.company_id ?? program.company?.id ?? 1 };
 }
 
 /** Which network attempt produced an upstream answer. */
@@ -305,7 +307,8 @@ function logJoinFailure(details: {
 async function postJoin(
   cookieHeader: string | undefined,
   xsrfHeader: string | null,
-  payload: unknown
+  payload: unknown,
+  companyId: number
 ): Promise<JoinOutcome> {
   let cookie = cookieHeader;
   let xsrf = xsrfHeader;
@@ -330,7 +333,7 @@ async function postJoin(
           "Content-Type": "application/json",
           "X-Requested-With": "XMLHttpRequest",
           "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
-          company: "1",
+          company: String(companyId),
           ...(cookie ? { Cookie: cookie } : {}),
           ...(xsrf ? { "X-XSRF-TOKEN": xsrf } : {}),
         },
@@ -468,7 +471,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   let join: JoinOutcome;
   try {
-    join = await postJoin(cookieHeader, xsrfHeader, payload);
+    join = await postJoin(cookieHeader, xsrfHeader, payload, slot.companyId);
   } catch (error) {
     // Unexpected failure inside the join helper: the write may already have
     // reached the upstream, so this is ambiguous rather than a clean refusal

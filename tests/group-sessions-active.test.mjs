@@ -25,7 +25,7 @@ import assert from "node:assert/strict";
 
 process.env.WENAYA_API_URL = "https://api.test";
 
-const { getActiveGroupSessions } = await import("@/lib/group-sessions-active");
+const { getActiveGroupSessions, resolveDetailSession } = await import("@/lib/group-sessions-active");
 
 // ─── Date helpers (durable across calendar dates) ───────────────────────
 
@@ -286,4 +286,44 @@ test("malformed numeric entities are left literal instead of throwing", async (t
     description.includes("&#xD800;"),
     "surrogate code point preserved literally"
   );
+});
+
+test("Jiu Jitsu Kids keeps the established URL and recurring slot IDs", async (t) => {
+  stubFetch(t, paginator([program({ children: [child({ id: 81 }), child({ id: 82, event_date: isoOffset(31) })] })]));
+  const session = await resolveDetailSession("jiu-jitsu-kids", "fr");
+  assert.equal(session.path, "/seance-de-groupe/jiu-jitsu-kids");
+  assert.deepEqual(session.live.slots.map(slot => slot.id), [81, 82]);
+});
+
+test("a multi-day workshop has one reservable group ID and keeps each session's hours", async (t) => {
+  const sessions = [
+    { id: 301, date: FUTURE, start_time: "09:00:00", end_time: "12:00:00" },
+    { id: 302, date: isoOffset(31), start_time: "09:00:00", end_time: "17:00:00" },
+    { id: 303, date: isoOffset(32), start_time: "15:30:00", end_time: "17:00:00" },
+  ];
+  stubFetch(t, paginator([program({
+    id: 511, format: "workshop", event_slug: "comprendre-les-cerveaux-neuro-divergents",
+    event_time: "09:00:00", price: 8000, sessions, registration_open: true,
+    organizers: [{ first_name: "Amal", last_name: "A" }, { first_name: "Samir", last_name: "S" }],
+  })]));
+  const result = await resolveDetailSession("comprendre-les-cerveaux-neuro-divergents", "fr");
+  assert.equal(result.path, "/seance-de-groupe/comprendre-les-cerveaux-neuro-divergents");
+  assert.deepEqual(result.live.workshop.sessions, sessions);
+  assert.equal(result.live.price, "8000");
+  assert.equal(result.live.coach, "Amal A, Samir S");
+  assert.deepEqual(result.live.slots.map(slot => slot.id), [511]);
+});
+
+test("a workshop fixture also resolves on the existing Jiu Jitsu Kids page", async (t) => {
+  const schedule = [
+    { id: 1, date: FUTURE, start_time: "09:00", end_time: "17:00" },
+    { id: 2, date: isoOffset(31), start_time: "09:00", end_time: "17:00" },
+    { id: 3, date: isoOffset(32), start_time: "09:00", end_time: "17:00" },
+  ];
+  stubFetch(t, paginator([program({ format: "workshop", sessions: schedule, price: "8000", registration_open: false })]));
+  const session = await resolveDetailSession("jiu-jitsu-kids", "fr");
+  assert.equal(session.path, "/seance-de-groupe/jiu-jitsu-kids");
+  assert.deepEqual(session.live.workshop.sessions, schedule);
+  assert.equal(session.live.workshop.registrationOpen, false);
+  assert.deepEqual(session.live.slots.map(slot => slot.id), [269]);
 });
