@@ -29,6 +29,7 @@ import HomecareFaq from "@/components/domicile/Faq";
 import HomecareContact from "@/components/domicile/Contact";
 import Footer from "@/components/Footer";
 import { SITE_URL, OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/site-config";
+import { BUSINESS_INFO } from "@/lib/business-info";
 
 export const metadata: Metadata = {
   title: "Soins à domicile — Garde malade & infirmier à domicile à Casablanca",
@@ -39,16 +40,16 @@ export const metadata: Metadata = {
   },
   openGraph: {
     ...OG_DEFAULTS,
-    title: "Garde malade & infirmier à domicile à Casablanca – 24h/24 | Wenaya",
+    title: "Garde malade & infirmier à domicile à Casablanca | Wenaya",
     description:
-      "Prise en charge coordonnée, humaine et sécurisée pour vos proches au domicile à Casablanca.",
+      "Prise en charge coordonnée et humaine pour vos proches à domicile à Casablanca.",
     url: `${SITE_URL}/soins-a-domicile`,
   },
   twitter: {
     ...TWITTER_DEFAULTS,
-    title: "Garde malade & infirmier à domicile à Casablanca – 24h/24 | Wenaya",
+    title: "Garde malade & infirmier à domicile à Casablanca | Wenaya",
     description:
-      "Prise en charge coordonnée, humaine et sécurisée pour vos proches au domicile à Casablanca.",
+      "Prise en charge coordonnée et humaine pour vos proches à domicile à Casablanca.",
   },
 };
 
@@ -64,11 +65,12 @@ const structuredData = {
       "parentOrganization": { "@id": `${SITE_URL}/#organization` },
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "88 Rue De Jabal Azourki",
-        "addressLocality": "Casablanca",
+        "streetAddress": BUSINESS_INFO.street,
+        "addressLocality": BUSINESS_INFO.city,
+        "postalCode": BUSINESS_INFO.postalCode,
         "addressCountry": "MA",
       },
-      "telephone": "+212666124035",
+      "telephone": BUSINESS_INFO.phone,
       "areaServed": "Casablanca, Maroc",
     },
   ],

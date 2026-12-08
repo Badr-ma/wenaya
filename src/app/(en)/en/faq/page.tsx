@@ -60,7 +60,7 @@ const faqJsonLd = {
       name: "How is the collected data protected?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Wenaya strictly complies with applicable regulations (GDPR, Moroccan Law 09-08). All health data is encrypted, stored on secure servers in Morocco and accessible only to authorized practitioners. You may consult our privacy policy for more details.",
+        text: "For information about collected data, processing purposes and your rights, please consult Wenaya's privacy policy.",
       },
     },
     {
@@ -92,7 +92,7 @@ const faqJsonLd = {
       name: "Do you offer online consultations?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Yes, Wenaya offers teleconsultations in psychology, nutrition and wellness follow-up. These consultations take place on a secure platform, accessible from your patient portal. Physiotherapy and osteopathy consultations require physical presence.",
+        text: "Yes, Wenaya offers teleconsultations in psychology, nutrition and wellness follow-up. Contact the team for information about available arrangements. Physiotherapy and osteopathy consultations require physical presence.",
       },
     },
   ],

@@ -4,13 +4,14 @@
  * (e.g. `jiu-jitsu-kids`, `group-training`) render on-demand from the backend
  * active feed with matching SEO (canonical + hreflang + Service offers).
  * Resolution is editorial-first (deterministic), then live; unknown slugs
- * render proper 404 via notFound(). ISR revalidate 600s mirrors the Data-Cache.
+ * render proper 404 via notFound(). ISR revalidate 20s mirrors the Data-Cache.
  */
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import GroupSessionDetail from "@/components/seance-de-groupe/GroupSessionDetail";
+import GroupSessionUnavailable from "@/components/seance-de-groupe/GroupSessionUnavailable";
 import Footer from "@/components/Footer";
 import {
   getAllGroupSessionSlugs,
@@ -26,7 +27,7 @@ import {
 } from "@/lib/group-sessions-active";
 import { SITE_URL, OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/site-config";
 
-export const revalidate = 600;
+export const revalidate = 20;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -73,6 +74,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function GroupSessionDetailFrPage({ params }: Props) {
   const { slug } = await params;
   const session = await resolveDetailSession(slug, "fr");
+  if (session === null) {
+    const path = `/seance-de-groupe/${slug}`;
+    return <GroupSessionUnavailable locale="fr" retryHref={path} listingHref="/seance-de-groupe" />;
+  }
   if (!session) notFound();
 
   const related = session.live

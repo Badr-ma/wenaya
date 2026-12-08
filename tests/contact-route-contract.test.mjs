@@ -1,3 +1,4 @@
+import { mockHttp } from "./helpers/mock-http.mjs";
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,7 +24,7 @@ const request = body => new Request('http://localhost/api/contact', { method: 'P
 const visitor = { firstName: 'Synthetic', lastName: 'Visitor', email: 'synthetic@example.test', message: 'Local mocked contract test; never transmitted.' };
 
 function mockUpstream(t, handler) {
-  t.mock.method(globalThis, 'fetch', async (input, init) => {
+  mockHttp(t, async (input, init) => {
     const url = new URL(String(input));
     assert.equal(url.hostname, 'contact.example.test', 'tests must never call a real backend');
     return handler(url.pathname, init);
@@ -87,6 +88,6 @@ test('corporate request reseeds CSRF once on 419 and keeps company and service f
   assert.equal(requests[1].body.businessName, 'Synthetic Company');
   assert.equal(requests[1].body.companySize, '<50');
   assert.equal(requests[1].body.interestedLevel, 'programme-annuel');
-  assert.equal(requests[1].headers['X-XSRF-TOKEN'], 'token-2');
-  assert.match(requests[1].headers.Cookie, /we_session=synthetic-2/);
+  assert.equal(requests[1].headers.get("X-XSRF-TOKEN"), 'token-2');
+  assert.match(requests[1].headers.get("Cookie"), /we_session=synthetic-2/);
 });

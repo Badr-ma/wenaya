@@ -56,6 +56,8 @@ export interface WenayaApiRequestOptions {
   timeoutMs?: number;
   /** Next.js Data Cache revalidation window in seconds, when set. */
   revalidate?: number;
+  /** Opt this request out of the Next.js Data Cache. */
+  cache?: RequestCache;
   /** Extra headers merged over the default `Accept: application/json`. */
   headers?: HeadersInit;
   /** External abort signal (e.g. from a caller's AbortController). */
@@ -141,7 +143,9 @@ export async function wenayaApiGet<T = unknown>(
     headers: buildFetchHeaders(options.headers),
     signal: controller.signal,
   };
-  if (options.revalidate != null) {
+  if (options.cache) {
+    init.cache = options.cache;
+  } else if (options.revalidate != null) {
     init.next = { revalidate: options.revalidate };
   }
 

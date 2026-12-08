@@ -133,7 +133,7 @@ export default function HomecareHero(): React.JSX.Element {
             </h1>
 
             <p className="dc-sub dc-fade mt-6 sm:mt-7 max-w-[560px] text-white/80 text-base sm:text-lg leading-relaxed">
-              Prise en charge coordonnée, humaine et sécurisée pour vos proches au
+              Prise en charge coordonnée et humaine pour vos proches au
               domicile à Casablanca.
             </p>
 

@@ -60,9 +60,9 @@ export default function HeroSection({ content }: HeroSectionProps): React.JSX.El
   }, []);
 
   const stats = [
-    { value: locale === "fr" ? "Évaluer" : "Assess", label: t("hero.stats.therapeutes") },
-    { value: locale === "fr" ? "Accompagner" : "Support", label: t("hero.stats.patients") },
-    { value: locale === "fr" ? "Suivre" : "Follow up", label: t("hero.stats.satisfaction") },
+    { value: t("hero.stats.therapeutesValue"), label: t("hero.stats.therapeutes") },
+    { value: t("hero.stats.patientsValue"), label: t("hero.stats.patients") },
+    { value: t("hero.stats.satisfactionValue"), label: t("hero.stats.satisfaction") },
   ];
 
   return (
@@ -176,7 +176,7 @@ export default function HeroSection({ content }: HeroSectionProps): React.JSX.El
           style={{ borderTop: "1px solid rgba(255,255,255,0.16)" }}
         >
           {stats.map((s, i) => (
-            <div key={i} className="flex flex-col gap-1.5">
+            <div key={i} className="flex flex-col items-center gap-1.5 text-center">
               <div
                 className="font-heading font-bold text-[22px] tracking-tight text-white"
                 style={{ textShadow: "0 1px 12px rgba(6,10,22,0.6)" }}

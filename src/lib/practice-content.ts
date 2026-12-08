@@ -159,8 +159,8 @@ export const practicesContent: Record<string, PracticeContent> = {
     "en": "Cupping Therapy – Hijama"
   },
   "summaries": {
-    "fr": "La Hijama ou cupping thérapie soulage douleurs, inflammation et stress grâce à des ventouses pour améliorer circulation et bien-être général.",
-    "en": "Hijama, or cupping therapy, uses cups to relieve pain, inflammation and stress, supporting circulation and general well-being."
+    "fr": "La Hijama, ou cupping therapy, est une pratique utilisant des ventouses. Son déroulement, ses limites et ses risques éventuels doivent être discutés avec un professionnel avant toute séance.",
+    "en": "Hijama, or cupping therapy, is a practice that uses cups. Discuss its procedure, limitations and potential risks with a professional before any session."
   },
   "hasGenuineEn": true,
   "image": "/pratiques/cupping-therapy-hijama.jpg",

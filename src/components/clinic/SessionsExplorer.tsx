@@ -30,9 +30,11 @@
  */
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import type { GroupSession, GroupSessionLocale } from "@/lib/group-sessions";
+import { useLiveGroupSessions } from "@/hooks/useLiveGroupSessions";
 
 export interface SessionItem {
   slug: string;
@@ -52,7 +54,10 @@ export interface SessionItem {
 }
 
 interface SessionsExplorerProps {
-  sessions: SessionItem[];
+  initialSessions: GroupSession[];
+  locale: GroupSessionLocale;
+  initialLoadError?: boolean;
+  emptyMessage: string;
   /** "Découvrir la séance" / "Explore session" — visible detail link label. */
   ctaDetail: string;
   /** "Réserver" / "Book Now" — visible primary action label. */
@@ -80,7 +85,10 @@ const PANEL_WIDTH =
   "w-[85vw] md:w-[calc((100%_-_24px)/2)] lg:w-[calc((100%_-_48px)/3)]";
 
 export default function SessionsExplorer({
-  sessions,
+  initialSessions,
+  locale,
+  initialLoadError = false,
+  emptyMessage,
   ctaDetail,
   bookNow,
   bookNowAria,
@@ -89,6 +97,20 @@ export default function SessionsExplorer({
   prevLabel,
   nextLabel,
 }: SessionsExplorerProps): React.JSX.Element {
+  const { sessions: liveSessions } = useLiveGroupSessions(initialSessions, locale, initialLoadError);
+  const sessions: SessionItem[] = liveSessions.map((session) => {
+    const hasBookingPanel = Boolean(session.live && session.live.slots.length > 0);
+    return {
+      slug: session.slug,
+      title: session.title,
+      type: session.typeLabel,
+      summary: session.description,
+      location: session.location.title,
+      image: session.image,
+      href: session.path,
+      bookingHref: hasBookingPanel ? `${session.path}#booking` : session.path,
+    };
+  });
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const activeIdxRef = useRef(0);
@@ -104,6 +126,24 @@ export default function SessionsExplorer({
     winBlur: () => void;
   } | null>(null);
   const suppressClickRef = useRef(false);
+
+  useEffect(() => {
+    if (activeIdxRef.current < sessions.length) return;
+    const nextIndex = 0;
+    activeIdxRef.current = nextIndex;
+    setActiveIdx(nextIndex);
+    trackRef.current?.scrollTo({ left: 0, behavior: "auto" });
+  }, [sessions.length]);
+
+  if (sessions.length === 0) {
+    return (
+      <div className="py-12 sm:py-14">
+        <p className="max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#2B2F36]/60">
+          {emptyMessage}
+        </p>
+      </div>
+    );
+  }
 
   const reduceMotion = (): boolean =>
     typeof window !== "undefined" &&

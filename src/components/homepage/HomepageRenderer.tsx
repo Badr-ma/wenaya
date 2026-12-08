@@ -5,6 +5,8 @@ import { useMemo, useEffect, useCallback, useReducer, useRef } from "react";
 import { usePathname } from "next/navigation";
 import type { HomepageConfig, HomepageSection, BlogContent } from "@/lib/homepage-types";
 import type { Specialist } from "@/lib/specialistes";
+import type { GmbClubReview } from "@/lib/gmb-club-reviews";
+import type { GroupSession } from "@/lib/group-sessions";
 import { SECTION_META } from "@/lib/homepage-types";
 import SectionBreak from "@/components/SectionBreak";
 import {
@@ -21,6 +23,7 @@ const TestimonialsSection = dynamic(() => import("@/components/TestimonialsSecti
 const Footer = dynamic(() => import("@/components/Footer"), { ssr: true });
 const ExpertiseSection = dynamic(() => import("@/components/about/ExpertiseSection"), { ssr: true });
 const BlogSection = dynamic(() => import("@/components/blog/BlogSection"), { ssr: true });
+const CoursAteliers = dynamic(() => import("@/components/CoursAteliers"), { ssr: true });
 
 function Spacer() {
   return <div className="h-4 sm:h-6" />;
@@ -36,10 +39,20 @@ export default function HomepageRenderer({
   config,
   experts,
   quickAccessImages,
+  reviews,
+  reviewCount,
+  rating,
+  groupSessions = [],
+  groupSessionsLoadError = false,
 }: {
   config: HomepageConfig;
   experts?: Specialist[];
   quickAccessImages?: (string | null)[];
+  reviews?: GmbClubReview[];
+  reviewCount?: number;
+  rating?: number;
+  groupSessions?: GroupSession[];
+  groupSessionsLoadError?: boolean;
 }) {
   const sections = useMemo(() => {
     return [...config.sections]
@@ -48,7 +61,8 @@ export default function HomepageRenderer({
   }, [config]);
 
   const contentSections = useMemo(() => sections.filter((s) => s.type !== "footer"), [sections]);
-  const footerSections = useMemo(() => sections.filter((s) => s.type === "footer"), [sections]);
+  const footerSections = useMemo(() => sections.filter((s) => s.type === "footer").slice(0, 1), [sections]);
+  const hasConfiguredSessionsSection = contentSections.some((section) => section.type === "cours-ateliers");
 
   // Rendered order: content sections then footer sections (matches prior
   // behavior so theme break continuity runs across the two groups).
@@ -84,7 +98,16 @@ export default function HomepageRenderer({
     <span key={section.id}>
       {separator}
       <SectionWrapper section={section}>
-        <SectionComponent section={section} experts={experts} quickAccessImages={quickAccessImages} />
+        <SectionComponent
+          section={section}
+          experts={experts}
+          quickAccessImages={quickAccessImages}
+          reviews={reviews}
+          reviewCount={reviewCount}
+          rating={rating}
+          groupSessions={groupSessions}
+          groupSessionsLoadError={groupSessionsLoadError}
+        />
       </SectionWrapper>
     </span>
   );
@@ -93,8 +116,15 @@ export default function HomepageRenderer({
     <div className="flex flex-col min-h-screen">
       <main>
         {contentSections.map((section, i) => renderSection(section, separators[i]))}
+        {!hasConfiguredSessionsSection && (
+          <div data-section-bg="dark">
+            <CoursAteliers initialSessions={groupSessions} initialLoadError={groupSessionsLoadError} />
+          </div>
+        )}
       </main>
-      {footerSections.map((section, i) => renderSection(section, separators[contentSections.length + i]))}
+      {footerSections[0]
+        ? renderSection(footerSections[0], separators[contentSections.length])
+        : <div data-section-bg="dark"><Footer /></div>}
     </div>
   );
 }
@@ -103,10 +133,20 @@ function SectionComponent({
   section,
   experts,
   quickAccessImages,
+  reviews,
+  reviewCount,
+  rating,
+  groupSessions,
+  groupSessionsLoadError,
 }: {
   section: HomepageSection;
   experts?: Specialist[];
   quickAccessImages?: (string | null)[];
+  reviews?: GmbClubReview[];
+  reviewCount?: number;
+  rating?: number;
+  groupSessions: GroupSession[];
+  groupSessionsLoadError: boolean;
 }) {
   switch (section.type) {
     case "hero":
@@ -123,7 +163,7 @@ function SectionComponent({
     case "quick-links":
       return <QuickAccessSection content={section.content} images={quickAccessImages} />;
     case "testimonials":
-      return <TestimonialsSection />;
+      return <TestimonialsSection reviews={reviews} reviewCount={reviewCount} rating={rating} />;
     case "expertise":
       return <ExpertiseSection content={section.content} specialists={experts} />;
     case "pricing":
@@ -132,10 +172,13 @@ function SectionComponent({
       // render of this section is suppressed.
       return null;
     case "cours-ateliers":
-      // Removed from public homepage structure. Component, i18n, types,
-      // CMS schema and editor support are all kept intact — only the public
-      // render of this section is suppressed.
-      return null;
+      return (
+        <CoursAteliers
+          content={section.content}
+          initialSessions={groupSessions}
+          initialLoadError={groupSessionsLoadError}
+        />
+      );
     case "footer":
       return <Footer content={section.content} />;
     case "blog":

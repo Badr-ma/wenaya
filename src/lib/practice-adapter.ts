@@ -180,7 +180,9 @@ export function normalizeApiSpeciality(api: ApiSpeciality, locale: string): Prat
     title,
     description,
     image,
-    category: content.category,
+    // The listing category belongs to the API record. Local taxonomy labels
+    // must not overwrite backend-owned business data.
+    category: api.category?.trim() ?? "",
     article,
     liveId: api.id,
     sourceUrl: content.sourceUrl,

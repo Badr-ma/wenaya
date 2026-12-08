@@ -56,7 +56,7 @@
 
 import type { GroupSession, GroupSessionLocale, GroupSessionLiveFacts, LiveGroupSessionSlot } from "./group-sessions";
 import { getGroupSessionBySlug, getGroupSessionForBooking, getGroupSessionLabels } from "./group-sessions";
-import { fetchGroupPrograms } from "./group-sessions-api";
+import { fetchGroupPrograms, type GroupSessionsFetchOptions } from "./group-sessions-api";
 import type { ApiGroupProgram, ApiGroupProgramChild } from "./group-sessions-api";
 import { shouldPropagateApiFailure } from "./api/retry";
 import { isApiSessionService } from "./session-identity";
@@ -432,10 +432,11 @@ export interface ActiveGroupSessionsResult {
 
 /** Resolve the feed while preserving the distinction between API failure and valid empty data. */
 export async function getActiveGroupSessionsResult(
-  locale: GroupSessionLocale = "fr"
+  locale: GroupSessionLocale = "fr",
+  options: GroupSessionsFetchOptions = {},
 ): Promise<ActiveGroupSessionsResult> {
   try {
-    const programs = await fetchGroupPrograms();
+    const programs = await fetchGroupPrograms(options);
     const mapped = programs
       .map((program) => normalizeProgram(program, locale))
       .filter((session): session is GroupSession => session !== null);
@@ -493,8 +494,9 @@ export async function resolveRequestedSession(
  */
 export async function resolveDetailSession(
   slug: string,
-  locale: GroupSessionLocale = "fr"
-): Promise<GroupSession | undefined> {
+  locale: GroupSessionLocale = "fr",
+  options: GroupSessionsFetchOptions = {},
+): Promise<GroupSession | undefined | null> {
   const editorial = getGroupSessionBySlug(slug, locale);
   if (editorial) return editorial;
 
@@ -502,12 +504,17 @@ export async function resolveDetailSession(
   if (programId === null) return undefined;
 
   try {
-    const programs = await fetchGroupPrograms();
+    const programs = await fetchGroupPrograms(options);
     const program = programs.find((p) => p.id === programId);
     return program ? normalizeProgram(program, locale) ?? undefined : undefined;
   } catch (error) {
     console.warn("[group-sessions-active] detail feed unavailable for live slug");
     if (shouldPropagateApiFailure()) throw error;
+    // In development, distinguish an upstream outage from a confirmed missing
+    // or cancelled program. The route can show a retry state instead of a 404.
+    if (process.env.NODE_ENV === "development" && process.env.NEXT_PHASE !== "phase-production-build") {
+      return null;
+    }
     return undefined;
   }
 }

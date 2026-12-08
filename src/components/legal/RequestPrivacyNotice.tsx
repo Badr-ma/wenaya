@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { h } from "@/lib/href";
-import DataProtectionNotice from "./DataProtectionNotice";
 
 /** Consent is specific to replying to this request; never subscribes the visitor to marketing. */
 export default function RequestPrivacyNotice({ locale, purpose }: {
@@ -27,7 +26,6 @@ export default function RequestPrivacyNotice({ locale, purpose }: {
           </Link>.
         </span>
       </label>
-      <DataProtectionNotice locale={locale} />
     </div>
   );
 }

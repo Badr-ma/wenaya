@@ -19,7 +19,9 @@ import assert from "node:assert/strict";
 process.env.WENAYA_API_URL = "https://api.test";
 
 const { fetchProfessionals } = await import("@/lib/professionals-api");
-const { fetchGroupProgramsPage } = await import("@/lib/group-sessions-api");
+const { fetchGroupPrograms, fetchGroupProgramsPage, GROUP_SESSIONS_API_REVALIDATE } = await import("@/lib/group-sessions-api");
+const { getActiveGroupSessionsResult } = await import("@/lib/group-sessions-active");
+const { createGroupSessionsFeedResponse } = await import("@/lib/group-sessions-feed-response");
 const { RETRY_DELAY_MS } = await import("@/lib/api/retry");
 
 assert.equal(RETRY_DELAY_MS, 1_000);
@@ -65,12 +67,20 @@ function http(status) {
   return new Response(JSON.stringify({ message: "error" }), { status });
 }
 
+function groupSessionsNoDataFound() {
+  return new Response(JSON.stringify({ error: true, message: "no_data_found" }), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
 /** Install a scripted fetch stub; returns { calls, urls } filled as the test runs. */
 function stubFetch(t, script) {
-  const state = { calls: 0, urls: [] };
-  const impl = async (url) => {
+  const state = { calls: 0, urls: [], options: [] };
+  const impl = async (url, options) => {
     state.calls += 1;
     state.urls.push(String(url));
+    state.options.push(options);
     const action = script[state.calls - 1];
     if (!action) throw new Error(`fetch stub exhausted at call ${state.calls}`);
     return action();
@@ -148,6 +158,37 @@ test("professionals: 404 → 1 call only (4xx not retried)", async (t) => {
 // group-sessions-api — fetchGroupProgramsPage
 // ---------------------------------------------------------------------------
 
+test("group-sessions: feed cache revalidates within the live-update window", async (t) => {
+  const state = stubFetch(t, [() => groupSessionsOk([])]);
+  await fetchGroupProgramsPage(1);
+  assert.equal(GROUP_SESSIONS_API_REVALIDATE, 20);
+  assert.equal(state.options[0].next.revalidate, 20);
+});
+
+test("group-sessions: live feed reads bypass the Data Cache", async (t) => {
+  const state = stubFetch(t, [() => groupSessionsOk([])]);
+  await fetchGroupProgramsPage(1, { fresh: true });
+  assert.equal(state.options[0].cache, "no-store");
+  assert.equal(state.options[0].next, undefined);
+});
+
+test("group-sessions: fresh polling failure does not add an immediate retry", async (t) => {
+  const state = stubFetch(t, [() => http(503)]);
+  await assert.rejects(fetchGroupProgramsPage(1, { fresh: true }), /HTTP 503/);
+  assert.equal(state.calls, 1);
+});
+
+test("group-sessions: simultaneous fresh feed reads share one upstream walk", async (t) => {
+  const state = stubFetch(t, [() => groupSessionsOk([])]);
+  const [first, second] = await Promise.all([
+    fetchGroupPrograms({ fresh: true }),
+    fetchGroupPrograms({ fresh: true }),
+  ]);
+  assert.deepEqual(first, []);
+  assert.deepEqual(second, []);
+  assert.equal(state.calls, 1);
+});
+
 test("group-sessions: transient 500 then 200 → 2 fetch calls, paginator parsed, ~1s backoff", async (t) => {
   const program = {
     id: 922,
@@ -211,6 +252,55 @@ test("group-sessions: valid empty paginator → 1 call, data.data === [] (NOT an
   assert.deepEqual(res.data.data, []);
   assert.equal(res.data.total, 0);
   assert.equal(state.calls, 1);
+});
+
+test("group-sessions: exact HTTP 200 no_data_found envelope normalizes to an empty paginator", async (t) => {
+  const state = stubFetch(t, [() => groupSessionsNoDataFound()]);
+  const res = await fetchGroupProgramsPage(1);
+
+  assert.equal(res.error, false);
+  assert.deepEqual(res.data.data, []);
+  assert.equal(res.data.total, 0);
+  assert.equal(res.data.current_page, 1);
+  assert.equal(state.calls, 1);
+});
+
+test("group-sessions feed response returns HTTP 200 and empty sessions for a normalized empty result", async () => {
+  const response = createGroupSessionsFeedResponse({ sessions: [], loadError: false });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { sessions: [] });
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+});
+
+test("group-sessions BFF result is successful after no_data_found normalization", async (t) => {
+  const state = stubFetch(t, [() => groupSessionsNoDataFound()]);
+  const result = await getActiveGroupSessionsResult("fr");
+  const response = createGroupSessionsFeedResponse(result);
+
+  assert.deepEqual(result, { sessions: [], loadError: false });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { sessions: [] });
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.equal(state.calls, 1);
+});
+
+test("group-sessions: a different HTTP 200 error envelope remains a failure", async (t) => {
+  const state = stubFetch(t, [() => new Response(
+    JSON.stringify({ error: true, message: "access_denied" }),
+    { status: 200, headers: { "Content-Type": "application/json" } },
+  )]);
+
+  await assert.rejects(fetchGroupProgramsPage(1), /Unexpected Wenaya group-sessions API payload/);
+  assert.equal(state.calls, 1);
+});
+
+test("group-sessions feed response still returns HTTP 503 for a backend failure", async () => {
+  const response = createGroupSessionsFeedResponse({ sessions: [], loadError: true });
+
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "Group sessions are temporarily unavailable" });
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
 });
 
 test("group-sessions: envelope shape-invalid (missing paginator) → 1 call only (no retry)", async (t) => {

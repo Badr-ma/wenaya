@@ -9,6 +9,7 @@ import { useRef, useEffect, useCallback, type ReactNode } from "react";
 import { gsap } from "gsap";
 import { useLocale } from "@/contexts/LanguageContext";
 import { useIntersectionDeferred } from "@/hooks/useDeferredSetup";
+import type { GmbClubReview } from "@/lib/gmb-club-reviews";
 
 type TestimonialItem = {
   type: "testimonial";
@@ -28,12 +29,15 @@ type GridItem = TestimonialItem | AwardItem;
 function TestimonialCard({ item }: { item: TestimonialItem }): React.JSX.Element {
   return (
     <div
-      className="bg-white rounded-2xl border border-[rgba(184,138,90,0.1)] p-6 sm:p-8 transition-all duration-500 hover:border-[rgba(184,138,90,0.25)] hover:shadow-md hover:-translate-y-0.5"
+      className="min-w-0 rounded-[22px] border border-[rgba(184,138,90,0.1)] bg-white p-6 sm:p-8 lg:p-10 transition-all duration-500 hover:border-[rgba(184,138,90,0.25)] hover:shadow-md hover:-translate-y-0.5"
     >
-      <p className="text-[#2B2F36] text-[15px] leading-relaxed">
-        {item.quote}
+      <div className="mb-3 text-[#B88A5A] text-2xl leading-none tracking-[0.12em]" aria-label={`${item.rating} out of 5 stars`}>
+        {"★".repeat(Math.round(item.rating))}
+      </div>
+      <p className="line-clamp-5 text-[#0B1220] text-[14px] lg:text-[15px] leading-relaxed break-words">
+        “{item.quote}”
       </p>
-      <p className="text-[#0B1220] text-[14px] font-semibold mt-4">{item.name}</p>
+      <p className="text-[#0B1220] text-[14px] lg:text-[15px] font-semibold mt-4 break-words">{item.name}</p>
     </div>
   );
 }
@@ -41,13 +45,12 @@ function TestimonialCard({ item }: { item: TestimonialItem }): React.JSX.Element
 function AwardCard({ item }: { item: AwardItem }): React.JSX.Element {
   return (
     <div
-      className="rounded-2xl bg-[#ECE7DD] flex flex-col items-center justify-center p-6 sm:p-8 transition-all duration-400 group cursor-pointer"
-      style={{ minHeight: "170px" }}
+      className="min-h-[140px] min-w-0 rounded-[22px] bg-[#ECE7DD] flex flex-col items-center justify-center p-6 sm:p-8 lg:p-10 transition-all duration-400 group"
     >
-      <span className="text-[#0B1220] font-heading font-bold text-2xl text-center leading-tight transition-all duration-300 group-hover:text-[#B88A5A]">
+      <span className="text-[#0B1220] font-heading font-bold text-2xl sm:text-[30px] text-center leading-tight transition-all duration-300 group-hover:text-[#B88A5A]">
         {item.title}
       </span>
-      <span className="text-[#2B2F36] text-sm text-center mt-2 max-w-[22ch] leading-relaxed transition-all duration-300 group-hover:text-[#2B2F36]/80">
+      <span className="text-[#2B2F36] text-[14px] lg:text-[15px] text-center mt-2 max-w-[25ch] leading-relaxed transition-all duration-300 group-hover:text-[#2B2F36]/80">
         {item.subtitle}
       </span>
     </div>
@@ -55,26 +58,35 @@ function AwardCard({ item }: { item: AwardItem }): React.JSX.Element {
 }
 
 function GridCell({ children, className }: { children: ReactNode; className?: string }): React.JSX.Element {
-  return <div className={`flex-1 flex flex-col gap-6 ${className ?? ""}`}>{children}</div>;
+  return <div className={`flex-1 min-w-0 flex flex-col gap-6 ${className ?? ""}`}>{children}</div>;
 }
 
-/** Approved process copy cannot be replaced by legacy CMS testimonials or proof claims. */
-export default function TestimonialsSection(): React.JSX.Element {
-  const { t } = useLocale();
+export default function TestimonialsSection({ reviews = [], reviewCount, rating }: { reviews?: GmbClubReview[]; reviewCount?: number; rating?: number }): React.JSX.Element | null {
+  const { t, tRaw, locale } = useLocale();
+  const fallbackReviews = tRaw<GmbClubReview[]>("testimonialsSection.fallbackReviews") ?? [];
+  const fallbackReviewCount = tRaw<number>("testimonialsSection.fallbackReviewCount") ?? 148;
   const { elRef: sectionRef, ready } = useIntersectionDeferred();
   const headingRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
 
-  const items: GridItem[] = [
-    { type: "testimonial", quote: t("testimonialsSection.testimonial1.quote"), name: t("testimonialsSection.testimonial1.name"), rating: 5 },
-    { type: "award", title: t("testimonialsSection.award1.stat"), subtitle: t("testimonialsSection.award1.label") },
-    { type: "testimonial", quote: t("testimonialsSection.testimonial2.quote"), name: t("testimonialsSection.testimonial2.name"), rating: 5 },
-    { type: "award", title: t("testimonialsSection.award2.stat"), subtitle: t("testimonialsSection.award2.label") },
-    { type: "testimonial", quote: t("testimonialsSection.testimonial3.quote"), name: t("testimonialsSection.testimonial3.name"), rating: 5 },
-    { type: "award", title: t("testimonialsSection.award3.stat"), subtitle: t("testimonialsSection.award3.label") },
-    { type: "testimonial", quote: t("testimonialsSection.testimonial4.quote"), name: t("testimonialsSection.testimonial4.name"), rating: 5 },
-    { type: "award", title: t("testimonialsSection.award4.stat"), subtitle: t("testimonialsSection.award4.label") },
+  const sourceReviews = reviews.length > 0 ? reviews : fallbackReviews;
+  const displayedReviews = sourceReviews.slice(0, 4).map((review) => ({
+        type: "testimonial" as const,
+        quote: review.quote,
+        name: review.name,
+        rating: review.rating,
+      }));
+  const reviewCountLabel = `+${new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-US").format(reviewCount ?? fallbackReviewCount)}`;
+  const formattedRating = rating == null
+    ? null
+    : new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rating);
+  const columns: GridItem[][] = [
+    [displayedReviews[0], { type: "award", title: t("testimonialsSection.award1.stat"), subtitle: formattedRating ? `${t("testimonialsSection.award1.label")} · ${formattedRating} ★ Google Maps` : t("testimonialsSection.award1.label") }].filter(Boolean) as GridItem[],
+    [{ type: "award", title: reviewCountLabel, subtitle: t("testimonialsSection.award2.label") }, displayedReviews[1]].filter(Boolean) as GridItem[],
+    [displayedReviews[2], { type: "award", title: t("testimonialsSection.award3.stat"), subtitle: t("testimonialsSection.award3.label") }],
+    [{ type: "award", title: t("testimonialsSection.award4.stat"), subtitle: t("testimonialsSection.award4.label") }, displayedReviews[3]].filter(Boolean) as GridItem[],
   ];
+  const items = columns.flat();
 
   useEffect(() => {
     if (!ready || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -96,19 +108,21 @@ export default function TestimonialsSection(): React.JSX.Element {
 
   const setRef = useCallback((i: number) => (el: HTMLDivElement | null) => { cardsRef.current[i] = el; }, []);
 
+  if (sourceReviews.length === 0 && reviewCount == null && rating == null) return null;
+
   return (
     <section ref={sectionRef} className="bg-[#F2EFE9] noise accent-top relative py-12 sm:py-24 px-6" id="avis-google">
       <div className="max-w-7xl mx-auto">
-        <div ref={headingRef} className="flex flex-col items-center text-center mb-8 sm:mb-16 lg:mb-24">
+        <div ref={headingRef} className="flex flex-col items-center text-center mb-12 sm:mb-16 lg:mb-20">
           <div className="mb-5 inline-flex items-center gap-2">
             <div className="h-px w-4 bg-[#B88A5A]/40" />
-            <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#B88A5A]">
+            <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#B88A5A]">
               {t("testimonialsSection.eyebrow")}
             </span>
             <div className="h-px w-4 bg-[#B88A5A]/40" />
           </div>
-          <h2 className="heading-serif text-[40px] sm:text-[50px] lg:text-[60px] leading-[1.02] text-[#0B1220]">
-            {t("testimonialsSection.heading1")}{" "}
+          <h2 className="heading-serif text-[34px] sm:text-[44px] lg:text-[56px] leading-[1.04] text-[#0B1220]">
+            {t("testimonialsSection.heading1")} {" "}
             <span style={{
               background: "linear-gradient(135deg, #B88A5A 0%, #C99B68 100%)",
               WebkitBackgroundClip: "text",
@@ -117,31 +131,25 @@ export default function TestimonialsSection(): React.JSX.Element {
               {t("testimonialsSection.heading2")}
             </span>
           </h2>
-          <p className="text-[#2B2F36]/55 text-[13px] sm:text-[14px] lg:text-[15px] mt-4 max-w-lg leading-relaxed">
+          <p className="text-[#2B2F36]/70 text-[13px] sm:text-[14px] mt-4 max-w-lg leading-relaxed">
             {t("testimonialsSection.sub")}
           </p>
         </div>
 
-        <div className="hidden lg:flex gap-6 items-start">
-          <GridCell>
-            <div ref={setRef(0)}><TestimonialCard item={items[0] as TestimonialItem} /></div>
-            <div ref={setRef(1)}><AwardCard item={items[1] as AwardItem} /></div>
-          </GridCell>
-          <GridCell className="mt-16">
-            <div ref={setRef(3)}><AwardCard item={items[3] as AwardItem} /></div>
-            <div ref={setRef(2)}><TestimonialCard item={items[2] as TestimonialItem} /></div>
-          </GridCell>
-          <GridCell>
-            <div ref={setRef(4)}><TestimonialCard item={items[4] as TestimonialItem} /></div>
-            <div ref={setRef(5)}><AwardCard item={items[5] as AwardItem} /></div>
-          </GridCell>
-          <GridCell className="mt-24">
-            <div ref={setRef(7)}><AwardCard item={items[7] as AwardItem} /></div>
-            <div ref={setRef(6)}><TestimonialCard item={items[6] as TestimonialItem} /></div>
-          </GridCell>
+        <div className="hidden xl:flex w-full gap-6 items-start">
+          {columns.map((column, columnIndex) => (
+            <GridCell key={columnIndex} className={columnIndex === 1 ? "mt-20" : columnIndex === 3 ? "mt-[120px]" : undefined}>
+              {column.map((item, itemIndex) => {
+                const index = columns.slice(0, columnIndex).reduce((total, prior) => total + prior.length, 0) + itemIndex;
+                return <div key={`${item.type}-${index}`} ref={setRef(index)}>
+                  {item.type === "testimonial" ? <TestimonialCard item={item} /> : <AwardCard item={item} />}
+                </div>;
+              })}
+            </GridCell>
+          ))}
         </div>
 
-        <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="xl:hidden grid grid-cols-1 md:grid-cols-2 gap-6">
           {items.map((item, i) => (
             <div key={i} ref={setRef(i)}>
               {item.type === "testimonial" ? <TestimonialCard item={item} /> : <AwardCard item={item} />}

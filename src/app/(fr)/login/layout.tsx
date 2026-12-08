@@ -1,3 +1,4 @@
+import LegalFooter from "@/components/legal/LegalFooter";
 /**
  * Login Layout — provides SEO metadata for the /login page.
  * Sets robots noindex to keep the login page out of search results.
@@ -31,5 +32,10 @@ export const metadata: Metadata = {
 };
 
 export default function LoginLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      {children}
+      <LegalFooter locale="fr" />
+    </>
+  );
 }

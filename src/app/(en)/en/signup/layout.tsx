@@ -1,3 +1,4 @@
+import LegalFooter from "@/components/legal/LegalFooter";
 /**
  * English Signup Layout — provides SEO metadata for the /en/signup page.
  * Sets robots noindex to keep the signup page out of search results.
@@ -30,5 +31,10 @@ export const metadata: Metadata = {
 };
 
 export default function SignupLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      {children}
+      <LegalFooter locale="en" />
+    </>
+  );
 }

@@ -9,11 +9,11 @@
  * session names and their links are present in the initial HTML (SEO intact).
  */
 import Link from "next/link";
-import { getActiveGroupSessions } from "@/lib/group-sessions-active";
+import { getActiveGroupSessionsResult } from "@/lib/group-sessions-active";
 import { type GroupSessionLocale } from "@/lib/group-sessions";
 import { groupSessionsHref, type HrefLocale } from "@/lib/href";
 import { getTranslations } from "@/i18n";
-import SessionsExplorer, { type SessionItem } from "./SessionsExplorer";
+import SessionsExplorer from "./SessionsExplorer";
 
 export default async function ClinicCourses({
   locale,
@@ -23,25 +23,7 @@ export default async function ClinicCourses({
   lang: string;
 }): Promise<React.JSX.Element> {
   const { t } = getTranslations(lang);
-  const all = await getActiveGroupSessions(locale as GroupSessionLocale);
-
-  const items: SessionItem[] = all.map((s) => {
-    // Live programmes render the interactive booking panel (`id="booking"`) on
-    // their detail page, so "Book Now" deep-links straight to it. Editorial
-    // sessions have no panel: "Book Now" opens the detail page itself, whose
-    // hero / CTA hand off to the session-preserving booking flow.
-    const hasBookingPanel = Boolean(s.live && s.live.slots.length > 0);
-    return {
-      slug: s.slug,
-      title: s.title,
-      type: s.typeLabel,
-      summary: s.description,
-      location: s.location.title,
-      image: s.image,
-      href: s.path,
-      bookingHref: hasBookingPanel ? `${s.path}#booking` : s.path,
-    };
-  });
+  const { sessions, loadError } = await getActiveGroupSessionsResult(locale as GroupSessionLocale);
 
   return (
     <section className="relative bg-[#F2EFE9] px-6 sm:px-10">
@@ -80,24 +62,19 @@ export default async function ClinicCourses({
           </Link>
         </div>
 
-        {items.length === 0 ? (
-          <div className="py-12 sm:py-14">
-            <p className="max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#2B2F36]/60">
-              {t("clinic.courses.empty")}
-            </p>
-          </div>
-        ) : (
-          <SessionsExplorer
-            sessions={items}
-            ctaDetail={t("clinic.courses.ctaDetail")}
-            bookNow={t("clinic.courses.bookNow")}
-            bookNowAria={t("clinic.courses.bookNowAria")}
-            exploreAria={t("clinic.courses.exploreAria")}
-            galleryLabel={t("clinic.courses.galleryLabel")}
-            prevLabel={t("clinic.courses.prev")}
-            nextLabel={t("clinic.courses.next")}
-          />
-        )}
+        <SessionsExplorer
+          initialSessions={sessions}
+          locale={locale as GroupSessionLocale}
+          initialLoadError={loadError}
+          emptyMessage={t("clinic.courses.empty")}
+          ctaDetail={t("clinic.courses.ctaDetail")}
+          bookNow={t("clinic.courses.bookNow")}
+          bookNowAria={t("clinic.courses.bookNowAria")}
+          exploreAria={t("clinic.courses.exploreAria")}
+          galleryLabel={t("clinic.courses.galleryLabel")}
+          prevLabel={t("clinic.courses.prev")}
+          nextLabel={t("clinic.courses.next")}
+        />
       </div>
     </section>
   );

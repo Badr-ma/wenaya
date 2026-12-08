@@ -1,3 +1,4 @@
+import LegalFooter from "@/components/legal/LegalFooter";
 /**
  * English Compte Layout — SEO metadata for the /en/compte patient account page.
  * Seam mirror of the EN login layout: robots noindex (account seam stays out
@@ -36,5 +37,10 @@ export const metadata: Metadata = {
 };
 
 export default function CompteLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      {children}
+      <LegalFooter locale="en" />
+    </>
+  );
 }

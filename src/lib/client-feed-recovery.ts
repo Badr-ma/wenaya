@@ -27,8 +27,9 @@ export function isPaginatedPracticesPayload(value: unknown): value is PaginatedP
 export async function fetchClientFeedPayload<T>(
   url: string,
   isPayload: (value: unknown) => value is T,
+  signal?: AbortSignal,
 ): Promise<T> {
-  const response = await httpRequest(url, { cache: "no-store" });
+  const response = await httpRequest(url, { cache: "no-store", signal });
   if (!response.ok) throw new Error(`Feed request failed (${response.status})`);
 
   const payload: unknown = await response.json();

@@ -10,6 +10,9 @@ import { getActiveGroupSessionsResult } from "@/lib/group-sessions-active";
 import { SITE_URL, OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/site-config";
 import fr from "@/i18n/fr";
 
+/** Keep server-rendered listing and ItemList JSON-LD aligned with the feed cache. */
+export const revalidate = 20;
+
 const alternateLanguages = {
   "fr-MA": `${SITE_URL}/seance-de-groupe`,
   "en-MA": `${SITE_URL}/en/seance-de-groupe`,

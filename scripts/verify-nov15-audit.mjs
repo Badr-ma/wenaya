@@ -1,3 +1,4 @@
+import { httpRequest } from "../src/lib/http-request.ts";
 import fs from 'node:fs/promises';
 
 const base = new URL(process.argv[2] || 'http://localhost:3000');
@@ -11,7 +12,7 @@ function check(name, pass, evidence) {
   if (!pass) report.issues.push({ name, evidence });
 }
 async function read(path) {
-  const response = await fetch(new URL(path, base), { redirect: 'manual', signal: AbortSignal.timeout(45000) });
+  const response = await httpRequest(new URL(path, base), { redirect: 'manual', signal: AbortSignal.timeout(45000) });
   const html = await response.text();
   const body = strip(html);
   return { response, html, body, text: decode(body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')) };

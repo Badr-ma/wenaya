@@ -1,3 +1,4 @@
+import LegalFooter from "@/components/legal/LegalFooter";
 /**
  * Global 404 page — rendered when a requested URL doesn't match any route.
  * Required because the site uses multiple root layouts (route groups), so
@@ -53,6 +54,7 @@ export default function GlobalNotFound(): React.JSX.Element {
             </Link>
           </div>
         </main>
+        <LegalFooter locale="fr" />
       </body>
     </html>
   );

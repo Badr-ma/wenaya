@@ -1,3 +1,4 @@
+import { mockHttp } from "./helpers/mock-http.mjs";
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getLiveProfessionalBySlug } from '@/lib/professionals-detail';
@@ -10,7 +11,7 @@ test('approved API services retain their prices, including 1 MAD, without rewrit
     { id: 126, name: 'Bilan Neuropsychologie', price: 1000, duration: 90, type: 'practice' },
   ];
   let reviewsUrl;
-  t.mock.method(globalThis, 'fetch', async (input) => {
+  mockHttp(t, async (input) => {
     const url = String(input);
     if (url.includes('getProfessionalBySlug')) return Response.json({ error: false, data: {
       user: { id: 42, first_name: 'Test', last_name: 'Professional', slug: 'test-professional', username: 'RawUserName' },

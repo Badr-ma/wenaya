@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Group Session Detail — editorial, image-led design for /seance-de-groupe/[slug] and
  * /en/seance-de-groupe/[slug]. Server component; all copy arrives pre-resolved from the
@@ -24,8 +26,11 @@
  */
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import BookingPanel from "@/components/seance-de-groupe/BookingPanel";
 import type { GroupSession, GroupSessionDetailLabels, GroupSessionLocale } from "@/lib/group-sessions";
+import { useLiveGroupSessions } from "@/hooks/useLiveGroupSessions";
 
 interface GroupSessionDetailProps {
   session: GroupSession;
@@ -46,12 +51,31 @@ const arrowIcon = (
 );
 
 export default function GroupSessionDetail({
-  session,
+  session: initialSession,
   related,
   labels,
   listingHref,
   locale = "fr",
 }: GroupSessionDetailProps): React.JSX.Element {
+  const router = useRouter();
+  const { sessions, status } = useLiveGroupSessions(
+    initialSession.live ? [initialSession] : [],
+    locale,
+    false,
+    Boolean(initialSession.live),
+  );
+  const session = initialSession.live
+    ? sessions.find((item) => item.id === initialSession.id)
+    : initialSession;
+
+  useEffect(() => {
+    if (initialSession.live && status === "ready" && !session) {
+      router.replace(listingHref);
+    }
+  }, [initialSession.live, listingHref, router, session, status]);
+
+  if (!session) return <div aria-live="polite" className="min-h-[60vh]" />;
+
   /** Live programme with selectable slots → panel-in-hero variant (no info band / navy CTA). */
   const liveWithPanel = Boolean(session.live && session.live.slots.length > 0);
   const infoItems: { label: string; value: string; sub: string }[] =

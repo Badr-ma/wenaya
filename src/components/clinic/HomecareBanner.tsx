@@ -35,7 +35,7 @@ export default function ClinicHomecareBanner(): React.JSX.Element {
               className="heading-serif text-[#0B1220] leading-[1.08]"
               style={{ fontSize: "clamp(1.7rem, 3vw, 2.6rem)" }}
             >
-              Une prise en charge coordonnée, humaine et sécurisée pour vos
+              Une prise en charge coordonnée et humaine pour vos
               proches
             </h2>
             <p className="mt-5 text-[#0B1220]/70 text-base lg:text-lg leading-relaxed max-w-xl">

@@ -38,7 +38,8 @@
  */
 "use client";
 
-import DataProtectionNotice from "@/components/legal/DataProtectionNotice";
+import Link from "next/link";
+import { getTranslations } from "@/i18n";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
@@ -642,7 +643,9 @@ export default function BookingPanel({
                   </svg>
                 </span>
                 <p className="text-[11px] text-[#2B2F36]/40 text-center">{labels.payOnlineNote}</p>
-                <DataProtectionNotice locale={locale} />
+                <Link href={h(locale, "/privacy-policy")} className="text-sm underline underline-offset-4">
+                  {getTranslations(locale).t("footer.privacyPolicy")}
+                </Link>
               </div>
             </>
           )}

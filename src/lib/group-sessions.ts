@@ -131,6 +131,8 @@ export interface LiveGroupSessionSlot {
 
 export interface GroupSessionDetailLabels {
   back: string;
+  unavailableTitle: string;
+  unavailableMessage: string;
   bookCta: string;
   bookingNote: string;
   typeWeekly: string;
@@ -373,6 +375,8 @@ export function getGroupSessionLabels(locale: GroupSessionLocale = "fr"): GroupS
   const detail = bundle(locale).seanceDeGroupe?.detail ?? {};
   return {
     back: detail.back ?? "/seance-de-groupe",
+    unavailableTitle: detail.unavailableTitle ?? "Session temporarily unavailable",
+    unavailableMessage: detail.unavailableMessage ?? "Session details and available slots could not be loaded. Please try again.",
     bookCta: detail.bookCta ?? "Book a spot",
     bookingNote: detail.bookingNote ?? "",
     typeWeekly: detail.typeWeekly ?? "",

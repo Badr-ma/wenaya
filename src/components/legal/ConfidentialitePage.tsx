@@ -8,7 +8,6 @@
 
 import { useLocale } from "@/contexts/LanguageContext";
 import Footer from "@/components/Footer";
-import DataProtectionNotice from "./DataProtectionNotice";
 import { getPrivacySections } from "@/lib/privacy-policy";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -21,7 +20,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function ConfidentialitePage() {
-  const { t, tRaw, locale } = useLocale();
+  const { t, tRaw } = useLocale();
   const sections = tRaw<string[]>("confidentialite.sections") || [];
   const content = tRaw<Record<string, string>>("confidentialite.content") || {};
   const lastUpdate = t("confidentialite.lastUpdate");
@@ -48,7 +47,6 @@ export default function ConfidentialitePage() {
           </h1>
 
           <div className="space-y-8 text-[#2B2F36]/70 text-sm leading-relaxed">
-            <DataProtectionNotice locale={locale} />
             {getPrivacySections(sections, content).map((section) => (
               <Section key={section.key} title={section.title}>
                 {section.body}

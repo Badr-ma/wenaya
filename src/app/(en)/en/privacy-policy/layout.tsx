@@ -9,7 +9,7 @@ import { languageAlternates } from "@/lib/hreflang";
 export const metadata: Metadata = {
   title: { absolute: "Privacy Policy — Wenaya" },
   description:
-    "Privacy policy of Wenaya Clinic Casablanca. Personal data protection, cookies, patient rights — compliant with GDPR and Moroccan Law 09-08.",
+    "Wenaya Clinic Casablanca privacy policy: information about personal data, cookies and user rights.",
   alternates: {
     canonical: `${SITE_URL}/en/privacy-policy`,
     languages: languageAlternates("/privacy-policy"),
@@ -19,14 +19,14 @@ export const metadata: Metadata = {
     locale: "en_MA",
     title: "Privacy Policy — Wenaya",
     description:
-      "Personal data protection at Wenaya. Privacy policy compliant with GDPR and Moroccan Law 09-08.",
+      "Information about personal data, cookies and user rights at Wenaya.",
     url: `${SITE_URL}/en/privacy-policy`,
   },
   twitter: {
     ...TWITTER_DEFAULTS,
     title: "Privacy Policy — Wenaya",
     description:
-      "Personal data protection at Wenaya. Privacy policy compliant with GDPR and Moroccan Law 09-08.",
+      "Information about personal data, cookies and user rights at Wenaya.",
   },
 };
 

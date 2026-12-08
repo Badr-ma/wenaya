@@ -1,3 +1,4 @@
+import LegalFooter from "@/components/legal/LegalFooter";
 /**
  * Programmes Page — listing of Wenaya's 4 labelled corporate programmes
  * (Leadership 360°, PCM, L'Art des Priorités, People Model Canvas).
@@ -169,6 +170,7 @@ export default function ProgrammesPage({ locale = "fr" }: { locale?: HrefLocale 
           </div>
         </div>
       </div>
+      <LegalFooter locale={locale} />
     </div>
   );
 }

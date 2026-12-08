@@ -63,9 +63,12 @@ const fr = {
     cta: "Trouver mon parcours",
     ctaSecondary: "Prendre rendez-vous",
     stats: {
-      therapeutes: "expertises complémentaires",
-      patients: "parcours personnalisés",
-      satisfaction: "suivi coordonné",
+      therapeutesValue: "35",
+      patientsValue: "+2 000",
+      satisfactionValue: "99%",
+      therapeutes: "thérapeutes certifiés",
+      patients: "patients accompagnés",
+      satisfaction: "de nos patients recommandent leur praticien",
     },
   },
   howItWorks: {
@@ -213,41 +216,32 @@ const fr = {
     ],
   },
   testimonialsSection: {
-  "eyebrow": "VOTRE PARCOURS",
-  "heading1": "Comprendre vos besoins.",
-  "heading2": "Avancer ensemble.",
-  "sub": "Des étapes adaptées à votre situation, en lien avec les professionnels concernés.",
-  "testimonial1": {
-    "quote": "Un premier échange permet de préciser votre demande et les prochaines étapes.",
-    "name": "Comprendre"
-  },
+  "eyebrow": "TÉMOIGNAGES & PREUVES",
+  "heading1": "Des parcours réels.",
+  "heading2": "Des résultats vécus.",
+  "sub": "Chaque parcours Wenaya est différent. Les témoignages et indicateurs présentés ici doivent refléter uniquement des expériences réelles, vérifiées et autorisées.",
+  "fallbackReviewCount": 148,
+  "fallbackReviews": [
+    { "quote": "Je suis venue pour des douleurs chroniques au dos et l'équipe de kinésithérapie et d'ostéopathie de Wenaya Clinic Casablanca m'a redonné une qualité de vie que je n'espérais plus. Le suivi coordonné entre praticiens fait toute la différence.", "name": "Fatima Z.", "rating": 5 },
+    { "quote": "Mon enfant a été suivi en psychomotricité et orthophonie chez Wenaya. Les progrès en quelques mois ont dépassé nos attentes. Une équipe pluridisciplinaire remarquable à Casablanca pour la prise en charge des troubles de l'apprentissage.", "name": "Karim B.", "rating": 5 },
+    { "quote": "Je consulte en psychologie et nutrition chez Wenaya depuis six mois. L'approche globale qui lie santé mentale et alimentation est exactement ce dont j'avais besoin. Les locaux sont modernes et l'accueil est chaleureux au centre de Casablanca.", "name": "Nadia R.", "rating": 5 },
+    { "quote": "Les séances d'ostéopathie avec Khalid Ouazzani m'ont soulagé d'une lombalgie chronique qui durait depuis deux ans. La qualité des soins et l'écoute sont exceptionnelles. Wenaya est bien plus qu'un simple cabinet : c'est un véritable centre de santé intégré.", "name": "Youssef L.", "rating": 5 }
+  ],
   "award1": {
-    "stat": "Évaluer",
-    "label": "faire le point sur vos besoins"
-  },
-  "testimonial2": {
-    "quote": "Les bilans sont proposés selon votre situation et les indications du professionnel.",
-    "name": "Évaluer"
+    "stat": "99%",
+    "label": "de nos patients recommandent Wenaya Clinic à leur entourage"
   },
   "award2": {
-    "stat": "Orienter",
-    "label": "choisir un professionnel adapté"
-  },
-  "testimonial3": {
-    "quote": "Le parcours associe les expertises utiles selon vos objectifs et les recommandations des professionnels.",
-    "name": "Accompagner"
+    "stat": "Avis Google",
+    "label": "avis 5 étoiles — la confiance de nos patients"
   },
   "award3": {
-    "stat": "Coordonner",
-    "label": "mettre les expertises en lien"
-  },
-  "testimonial4": {
-    "quote": "Le suivi permet de discuter de votre évolution et d’ajuster l’accompagnement si nécessaire.",
-    "name": "Suivre"
+    "stat": "9 spécialités",
+    "label": "kinésithérapie, ostéopathie, psychologie, nutrition, orthophonie et plus en un seul lieu"
   },
   "award4": {
-    "stat": "Échanger",
-    "label": "contactez notre équipe pour les disponibilités"
+    "stat": "6j/7",
+    "label": "du lundi au samedi, de 9h à 19h à Casablanca"
   }
 },
   pricing: {
@@ -351,6 +345,8 @@ const fr = {
     },
   },
   footer: {
+    cndpNotice: "Protection des données personnelles — Références CNDP : D 342/2020 et D 343/2020 · Loi n° 09-08",
+    privacyPolicy: "Politique de confidentialité",
     desc: "Centre de santé pluridisciplinaire à Casablanca — Kinésithérapie, ostéopathie, psychologie, neuropsychologie, nutrition, orthophonie, naturopathie, psychomotricité et thérapies complémentaires. Soins physiques et santé mentale pour toute la famille.",
     navigation: {
       title: "Navigation",
@@ -640,8 +636,8 @@ const fr = {
           desc: "Déjeuner, soirée ou week-end, sans perte de productivité.",
         },
         {
-          title: "Anonyme et confidentiel",
-          desc: "Espace privé par collaborateur, données anonymisées et sécurisées.",
+          title: "Modalités de confidentialité",
+          desc: "Modalités d'accès et de confidentialité à définir avec l'organisation.",
         },
         {
           title: "À la carte ou en programme",
@@ -653,7 +649,7 @@ const fr = {
         },
         {
           title: "Reporting d'impact",
-          desc: "Indicateurs anonymisés et bilans trimestriels pour mesurer le ROI.",
+          desc: "Indicateurs et modalités de suivi à convenir avec l'organisation.",
         },
         {
           title: "Support dédié",
@@ -697,7 +693,7 @@ const fr = {
       steps: [
         {
           title: "Audit des besoins",
-          desc: "Diagnostic confidentiel via questionnaire anonyme et entretien RH.",
+          desc: "Échange avec l'organisation pour préciser les besoins et les priorités.",
         },
         {
           title: "Plan personnalisé",
@@ -709,7 +705,7 @@ const fr = {
         },
         {
           title: "Suivi et reporting",
-          desc: "Indicateurs anonymisés, bilan trimestriel et ajustement du plan.",
+          desc: "Modalités de suivi et d'ajustement définies avec l'organisation.",
         },
       ],
       boardBadge: "Notre comité d'experts",
@@ -727,7 +723,7 @@ const fr = {
         stat: "Prévention & suivi",
         desc: "Un programme complet de prévention santé qui combine bilans individuels, ateliers collectifs et suivi digital pour soutenir la prévention et le suivi.",
         longDesc:
-          "Chaque collaborateur reçoit un bilan initial confidentiel (physique, mental, nutritionnel), puis une feuille de route personnalisée mêlant séances individuelles, ateliers collectifs et suivi digital — avec des indicateurs RH anonymisés chaque trimestre.",
+          "Le contenu, les modalités de suivi et les indicateurs sont définis avec l'organisation selon le programme retenu.",
         link: "En savoir plus",
       },
       valueProps: [
@@ -749,20 +745,20 @@ const fr = {
 ],
       stats: [
   {
-    "number": "Écouter",
-    "label": "comprendre vos besoins"
+    "number": "35+",
+    "label": "thérapeutes certifiés"
   },
   {
-    "number": "Évaluer",
-    "label": "définir les priorités"
+    "number": "+2 000",
+    "label": "collaborateurs accompagnés"
   },
   {
-    "number": "Accompagner",
-    "label": "adapter le parcours"
+    "number": "96%",
+    "label": "taux de satisfaction"
   },
   {
-    "number": "Suivre",
-    "label": "ajuster dans le temps"
+    "number": "7",
+    "label": "années d'expérience"
   }
 ],
       comparison: {
@@ -995,30 +991,30 @@ const fr = {
     },
     yolo: {
       tag: "YOLO — You Only Live Once",
-      title: "Un programme unique au Maroc",
+      title: "Un programme de prévention en entreprise",
       subtitle:
         "YOLO est un programme de prévention et d'accompagnement conçu pour les entreprises qui veulent aller plus loin.",
       pitch:
-        "Un parcours immersif qui combine bilans individuels, ateliers collectifs, suivi digital et accompagnement personnalisé pour transformer durablement la santé de vos collaborateurs.",
+        "Un parcours qui peut associer bilans individuels, ateliers collectifs, suivi digital et accompagnement selon le programme convenu avec votre organisation.",
       collab: {
         title: "Pour les collaborateurs",
         items: [
-          "Bilan santé complet confidentiel",
-          "Accès à des ateliers bien-être chaque mois",
-          "Suivi personnalisé avec un thérapeute référent",
-          "Plateforme digitale avec ressources et défis",
-          "Consultations en présentiel et téléconsultation",
-          "Programme de parrainage bien-être",
-          "Communauté YOLO exclusive",
+          "Bilan initial selon le programme convenu",
+          "Ateliers selon le calendrier défini avec l'organisation",
+          "Modalités de suivi précisées avant le démarrage",
+          "Ressources proposées selon le programme retenu",
+          "Formats présentiels ou à distance selon les services disponibles",
+          "Actions collectives si elles sont prévues au programme",
+          "Contenu et modalités précisés dans la proposition",
         ],
       },
       rh: {
         title: "Pour les RH",
         items: [
-          "Tableau de bord anonymisé avec indicateurs clés",
-          "Alertes et recommandations proactives",
-          "Bilans trimestriels d'impact",
-          "Comité de pilotage santé dédié",
+          "Modalités de reporting définies avec l'organisation",
+          "Indicateurs convenus avant le démarrage",
+          "Fréquence de suivi précisée dans la proposition",
+          "Coordination selon le périmètre retenu",
         ],
       },
       securite: {
@@ -1115,12 +1111,12 @@ const fr = {
         {
           title: "Présentation du programme entreprise",
           desc: "Notre vision et notre méthode.",
-          link: "https://www.wenaya.com/downloads/wenaya-presentation-entreprise.pdf",
+          link: "/downloads/wenaya-presentation-entreprise.pdf",
         },
         {
           title: "Livre Blanc",
           desc: "Le coût du mal-être au travail.",
-          link: "https://www.wenaya.com/downloads/wenaya-livre-blanc-cout-mal-etre.pdf",
+          link: "/downloads/wenaya-livre-blanc-cout-mal-etre.pdf",
         },
       ],
     },
@@ -1340,7 +1336,7 @@ const fr = {
     },
     q6: {
       q: "Proposez-vous des consultations en ligne ?",
-      a: "Oui, Wenaya propose des téléconsultations en psychologie, nutrition et suivi bien-être. Ces consultations se déroulent sur une plateforme sécurisée, accessible depuis votre espace patient. Les consultations en kinésithérapie et ostéopathie nécessitent une présence physique.",
+      a: "Oui, Wenaya propose des téléconsultations en psychologie, nutrition et suivi bien-être. Contactez l'équipe pour connaître les modalités disponibles. Les consultations en kinésithérapie et ostéopathie nécessitent une présence physique.",
     },
     q7: {
       q: "Comment se déroule une première consultation ?",
@@ -1356,7 +1352,7 @@ const fr = {
     },
     q10: {
       q: "Comment s'articule l'intervention avec mon SIRH existant ?",
-      a: "Wenaya s'intègre en complément de vos outils RH existants. Nous fournissons des rapports agrégés anonymisés qui peuvent être exportés vers vos systèmes. Aucune donnée individuelle de santé n'est partagée avec l'employeur. L'intégration technique est simple et rapide.",
+      a: "Les modalités de partage d'informations et d'intégration dépendent du programme défini avec l'organisation. Consultez notre politique de confidentialité et les conditions du programme pour connaître les règles applicables.",
     },
     q11: {
       q: "Pouvez-vous intervenir hors Casablanca ?",
@@ -1742,6 +1738,8 @@ const fr = {
     },
     detail: {
       back: "Retour aux séances de groupe",
+      unavailableTitle: "Cette séance est momentanément indisponible.",
+      unavailableMessage: "Les détails et les créneaux de réservation n'ont pas pu être chargés. Réessayez dans un instant.",
       bookCta: "Réserver une place",
       bookingNote:
         "Appelez-nous ou écrivez-nous pour connaître les créneaux disponibles et le déroulé des séances.",

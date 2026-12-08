@@ -21,13 +21,13 @@ import CorporateHeroVideo from "./corporate-hero/CorporateHeroVideo";
 import { useLocale } from "@/contexts/LanguageContext";
 
 const STAT_ORDER = [
-  // stat 0: 35+ Ã¢â‚¬â€ five-column grid column 1 (left)
+  // first metric — five-column grid column 1 (left)
   "order-1 lg:order-none lg:col-start-1 lg:row-start-1",
-  // stat 1: +2 000 Ã¢â‚¬â€ column 2 (left), right-aligned on mobile
+  // second metric — column 2 (left), right-aligned on mobile
   "order-1 lg:order-none lg:col-start-2 lg:row-start-1",
-  // stat 2: 96% Ã¢â‚¬â€ column 4 (right of the centred logo)
+  // third metric — column 4 (right of the centred logo)
   "order-3 lg:order-none lg:col-start-4 lg:row-start-1",
-  // stat 3: 7 Ã¢â‚¬â€ column 5 (right), right-aligned on mobile
+  // fourth metric — column 5 (right), right-aligned on mobile
   "order-3 lg:order-none lg:col-start-5 lg:row-start-1",
 ];
 

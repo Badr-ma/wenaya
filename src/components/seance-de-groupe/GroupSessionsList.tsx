@@ -10,20 +10,11 @@
  */
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale } from "@/contexts/LanguageContext";
 import type { GroupSession } from "@/lib/group-sessions";
-import { fetchClientFeedPayload, shouldRecoverInitialFeed } from "@/lib/client-feed-recovery";
-
-interface GroupSessionsPayload {
-  sessions: GroupSession[];
-}
-
-function isGroupSessionsPayload(value: unknown): value is GroupSessionsPayload {
-  return !!value && typeof value === "object" && Array.isArray((value as { sessions?: unknown }).sessions);
-}
+import { useLiveGroupSessions } from "@/hooks/useLiveGroupSessions";
 
 export default function GroupSessionsList({
   sessions: initialSessions,
@@ -33,37 +24,11 @@ export default function GroupSessionsList({
   initialLoadError?: boolean;
 }): React.JSX.Element {
   const { t, locale } = useLocale();
-  const [sessions, setSessions] = useState(initialSessions);
-  const [status, setStatus] = useState<"ready" | "loading" | "error">(
-    shouldRecoverInitialFeed(initialSessions.length, initialLoadError) ? "loading" : "ready"
+  const { sessions, status, refresh: reloadSessions } = useLiveGroupSessions(
+    initialSessions,
+    locale,
+    initialLoadError,
   );
-  const requestIdRef = useRef(0);
-
-  const reloadSessions = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-    setStatus("loading");
-    try {
-      const payload = await fetchClientFeedPayload(
-        `/api/seance-de-groupe?locale=${locale}`,
-        isGroupSessionsPayload,
-      );
-      if (requestId === requestIdRef.current) {
-        setSessions(payload.sessions);
-        setStatus("ready");
-      }
-    } catch {
-      if (requestId === requestIdRef.current) setStatus("error");
-    }
-  }, [locale]);
-
-  useEffect(() => {
-    const shouldRecover = shouldRecoverInitialFeed(initialSessions.length, initialLoadError);
-    const timer = shouldRecover ? window.setTimeout(() => void reloadSessions(), 0) : undefined;
-    return () => {
-      if (timer !== undefined) window.clearTimeout(timer);
-      requestIdRef.current += 1;
-    };
-  }, [initialLoadError, initialSessions.length, reloadSessions]);
 
   return (
     <section className="relative bg-[#F2EFE9] px-6 pb-4 sm:pb-6">
@@ -106,7 +71,7 @@ export default function GroupSessionsList({
             <Link
               key={s.id}
               href={s.path}
-              className="group rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88A5A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2EFE9]"
+              className="group h-full rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88A5A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2EFE9]"
               style={{ background: "#0B1220", border: "1px solid rgba(11,18,32,0.08)" }}
             >
               <div className="relative w-full aspect-[16/10] overflow-hidden">
@@ -119,8 +84,8 @@ export default function GroupSessionsList({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0B1220]/80 via-[#0B1220]/10 to-transparent" />
               </div>
-              <div className="flex-1 px-5 py-4">
-                <h3 className="font-heading font-semibold text-white text-[15px] leading-snug">
+              <div className="h-[120px] shrink-0 overflow-hidden px-5 py-4">
+                <h3 className="font-heading font-semibold text-white text-[15px] leading-snug line-clamp-2">
                   {s.title}
                 </h3>
                 <p className="text-white/60 text-[12.5px] leading-relaxed mt-1.5 line-clamp-2">{s.description}</p>

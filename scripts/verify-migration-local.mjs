@@ -1,3 +1,4 @@
+import { httpRequest } from "../src/lib/http-request.ts";
 import fs from 'node:fs/promises';
 
 const base = new URL(process.argv[2] || 'http://localhost:3000');
@@ -19,7 +20,7 @@ const config = await fs.readFile('next.config.ts', 'utf8');
 for (const match of config.matchAll(/source:\s*"([^"]+)"\s*,\s*destination:\s*"([^"]+)"\s*,\s*statusCode:\s*301/g)) {
   if (!match[1].includes(':') && !match[1].includes('(')) add(match[1], 'literal configured redirect');
 }
-const sitemapResponse = await fetch(new URL('/sitemap.xml', base));
+const sitemapResponse = await httpRequest(new URL('/sitemap.xml', base));
 if (!sitemapResponse.ok) throw new Error(`Sitemap HTTP ${sitemapResponse.status}`);
 for (const match of (await sitemapResponse.text()).matchAll(/<loc>([^<]+)<\/loc>/g)) add(match[1], 'current sitemap');
 // These removed demo-profile aliases have no live equivalent; preserve an honest
@@ -39,7 +40,7 @@ async function worker() {
     try {
       let current = new URL(path, base);
       for (let hop = 0; hop < 5; hop++) {
-        const response = await fetch(current, { redirect: 'manual', signal: AbortSignal.timeout(60000) });
+        const response = await httpRequest(current, { redirect: 'manual', signal: AbortSignal.timeout(60000) });
         const html = await response.text();
         const location = response.headers.get('location');
         row.hops.push({ path: current.pathname + current.search, status: response.status, location });

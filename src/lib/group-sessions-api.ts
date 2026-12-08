@@ -28,8 +28,13 @@ import { withTransientRetry, RETRY_DELAY_MS } from "./api/retry";
 
 export const GROUP_SESSIONS_API_ENDPOINT = "/api/v1/getAppointmentsGroupsWithPagination";
 
-/** Data Cache revalidation window for the active feed (10 minutes). */
-export const GROUP_SESSIONS_API_REVALIDATE = 600;
+/** Data Cache revalidation window for the active feed (20 seconds). */
+export const GROUP_SESSIONS_API_REVALIDATE = 20;
+
+export interface GroupSessionsFetchOptions {
+  /** Bypass Next's Data Cache for the live browser-refresh endpoint. */
+  fresh?: boolean;
+}
 
 /** Runaway guard when paging through the entire dataset. */
 const MAX_FETCH_PAGES = 50;
@@ -105,6 +110,28 @@ function isValidResponse(value: unknown): value is ApiGroupProgramsResponse {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
   return v.error === false && isValidPaginator(v.data);
+}
+
+/** The backend's documented empty-feed signal is an HTTP 200 envelope. */
+function isNoDataFoundResponse(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const v = value as Record<string, unknown>;
+  return v.error === true && v.message === "no_data_found";
+}
+
+function emptyProgramsResponse(page: number): ApiGroupProgramsResponse {
+  return {
+    error: false,
+    message: "",
+    data: {
+      current_page: page,
+      last_page: page,
+      per_page: 0,
+      total: 0,
+      data: [],
+      links: [],
+    },
+  };
 }
 
 /**
@@ -190,7 +217,10 @@ function toProgram(value: Record<string, unknown>): ApiGroupProgram | null {
  * once after `RETRY_DELAY_MS` (2 attempts total); shape-validation failures
  * are NOT retried — they indicate a contract change, not a blip.
  */
-export async function fetchGroupProgramsPage(rawPage: number): Promise<ApiGroupProgramsResponse> {
+export async function fetchGroupProgramsPage(
+  rawPage: number,
+  options: GroupSessionsFetchOptions = {},
+): Promise<ApiGroupProgramsResponse> {
   const page = Math.max(1, Math.trunc(rawPage) || 1);
 
   // Only the transport call is retried; payload-shape validation below is
@@ -199,10 +229,17 @@ export async function fetchGroupProgramsPage(rawPage: number): Promise<ApiGroupP
     () =>
       wenayaApiGet<unknown>(GROUP_SESSIONS_API_ENDPOINT, {
         query: { page },
-        revalidate: GROUP_SESSIONS_API_REVALIDATE,
+        ...(options.fresh
+          ? { cache: "no-store" as const }
+          : { revalidate: GROUP_SESSIONS_API_REVALIDATE }),
       }),
-    { delayMs: RETRY_DELAY_MS }
+    { delayMs: RETRY_DELAY_MS, attempts: options.fresh ? 1 : undefined }
   );
+
+  // `wenayaApiGet` has already rejected non-2xx statuses. Only this exact
+  // backend envelope means the public feed is empty; other error envelopes
+  // and malformed payloads still fail validation below.
+  if (isNoDataFoundResponse(json)) return emptyProgramsResponse(page);
 
   if (!isValidResponse(json)) {
     throw new Error("Unexpected Wenaya group-sessions API payload");
@@ -215,12 +252,32 @@ export async function fetchGroupProgramsPage(rawPage: number): Promise<ApiGroupP
  * backend reports the end (current_page >= last_page). Each program embeds
  * its active children — no further request needed for the listing.
  */
-export async function fetchGroupPrograms(): Promise<ApiGroupProgram[]> {
+let freshProgramsInFlight: Promise<ApiGroupProgram[]> | undefined;
+
+export async function fetchGroupPrograms(
+  options: GroupSessionsFetchOptions = {},
+): Promise<ApiGroupProgram[]> {
+  if (options.fresh && freshProgramsInFlight) return freshProgramsInFlight;
+
+  const request = fetchGroupProgramsUnshared(options);
+  if (!options.fresh) return request;
+
+  freshProgramsInFlight = request;
+  try {
+    return await request;
+  } finally {
+    if (freshProgramsInFlight === request) freshProgramsInFlight = undefined;
+  }
+}
+
+async function fetchGroupProgramsUnshared(
+  options: GroupSessionsFetchOptions,
+): Promise<ApiGroupProgram[]> {
   const programs: ApiGroupProgram[] = [];
   let page = 1;
 
   while (page <= MAX_FETCH_PAGES) {
-    const res = await fetchGroupProgramsPage(page);
+    const res = await fetchGroupProgramsPage(page, options);
     for (const raw of res.data.data) {
       const program = toProgram(raw as unknown as Record<string, unknown>);
       if (program) programs.push(program);

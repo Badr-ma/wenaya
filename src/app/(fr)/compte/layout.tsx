@@ -1,3 +1,4 @@
+import LegalFooter from "@/components/legal/LegalFooter";
 /**
  * Compte Layout (FR) — SEO metadata for the /compte patient-account page.
  * Mirrors the login layout seam: canonical `/compte`, noindex/noFollow,
@@ -34,5 +35,10 @@ export const metadata: Metadata = {
 };
 
 export default function CompteLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      {children}
+      <LegalFooter locale="fr" />
+    </>
+  );
 }

@@ -38,6 +38,10 @@ import { getHomepageSpecialists } from "@/lib/professionals";
 import { shouldPropagateApiFailure } from "@/lib/api/retry";
 import HomepageRenderer from "@/components/homepage/HomepageRenderer";
 import { getQuickAccessImages } from "@/lib/practice-images";
+import { getGmbClubReviews } from "@/lib/gmb-club-reviews";
+import { getClinicStats } from "@/lib/clinic-stats-api";
+import { getActiveGroupSessionsResult } from "@/lib/group-sessions-active";
+import type { GroupSession } from "@/lib/group-sessions";
 import type { HomepageConfig } from "@/lib/homepage-types";
 
 /** Homepage WebPage schema — ties the homepage to the Organization and WebSite entities from the root layout */
@@ -60,6 +64,7 @@ const TestimonialsSection = dynamic(() => import("@/components/TestimonialsSecti
 const Footer = dynamic(() => import("@/components/Footer"), { ssr: true });
 const BlogSection = dynamic(() => import("@/components/blog/BlogSection"), { ssr: true });
 const ExpertiseSection = dynamic(() => import("@/components/about/ExpertiseSection"), { ssr: true });
+const CoursAteliers = dynamic(() => import("@/components/CoursAteliers"), { ssr: true });
 
 async function getHomeConfig(): Promise<HomepageConfig | null> {
   try {
@@ -75,6 +80,18 @@ export default async function Home() {
   const published = await getHomeConfig();
   const experts = await getHomepageSpecialists();
   const quickAccessImages = await getQuickAccessImages("fr");
+  const reviews = await getGmbClubReviews();
+  const clinicStats = await getClinicStats();
+  let groupSessions: GroupSession[] = [];
+  let groupSessionsLoadError = false;
+  try {
+    const result = await getActiveGroupSessionsResult("fr");
+    groupSessions = result.sessions;
+    groupSessionsLoadError = result.loadError;
+  } catch {
+    console.warn("[homepage] group sessions temporarily unavailable");
+    groupSessionsLoadError = true;
+  }
 
   if (published && published.sections.length > 0) {
     return (
@@ -83,7 +100,16 @@ export default async function Home() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageJsonLd) }}
         />
-        <HomepageRenderer config={published} experts={experts} quickAccessImages={quickAccessImages} />
+        <HomepageRenderer
+          config={published}
+          experts={experts}
+          quickAccessImages={quickAccessImages}
+          reviews={reviews}
+          reviewCount={clinicStats?.reviewCount}
+          rating={clinicStats?.rating}
+          groupSessions={groupSessions}
+          groupSessionsLoadError={groupSessionsLoadError}
+        />
       </ErrorBoundary>
     );
   }
@@ -114,7 +140,8 @@ export default async function Home() {
           <div data-section-bg="light"><Biomarkers /></div>
           <div data-section-bg="light"><QuickAccessSection images={quickAccessImages} /></div>
           <div data-section-bg="light"><ExpertiseSection specialists={experts} /></div>
-          <div data-section-bg="light"><TestimonialsSection /></div>
+          <CoursAteliers initialSessions={groupSessions} initialLoadError={groupSessionsLoadError} />
+          <div data-section-bg="light"><TestimonialsSection reviews={reviews} reviewCount={clinicStats?.reviewCount} rating={clinicStats?.rating} /></div>
           <div data-section-bg="light"><BlogSection posts={posts} initialLoadError={blogLoadError} /></div>
         </main>
         <div data-section-bg="dark"><Footer /></div>

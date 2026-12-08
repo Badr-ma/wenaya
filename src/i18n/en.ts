@@ -63,9 +63,12 @@ const en: Translations = {
     cta: "Find my path",
     ctaSecondary: "Book an appointment",
     stats: {
-      therapeutes: "complementary expertise",
-      patients: "personalized pathways",
-      satisfaction: "coordinated follow-up",
+      therapeutesValue: "35",
+      patientsValue: "+2,000",
+      satisfactionValue: "99%",
+      therapeutes: "certified therapists",
+      patients: "patients supported",
+      satisfaction: "of our users recommend their practitioner",
     },
   },
   howItWorks: {
@@ -212,41 +215,32 @@ const en: Translations = {
     ],
   },
   testimonialsSection: {
-  "eyebrow": "YOUR PATHWAY",
-  "heading1": "Understand your needs.",
-  "heading2": "Move forward together.",
-  "sub": "Steps adapted to your situation, with the professionals involved.",
-  "testimonial1": {
-    "quote": "An initial conversation helps clarify your needs and the next steps.",
-    "name": "Understand"
-  },
+  "eyebrow": "TESTIMONIALS & PROOF",
+  "heading1": "Real journeys.",
+  "heading2": "Lived results.",
+  "sub": "Every Wenaya journey is different. The testimonials and indicators presented here must reflect only real, verified and authorized experiences.",
+  "fallbackReviewCount": 148,
+  "fallbackReviews": [
+    { "quote": "I came for chronic back pain and the physiotherapy and osteopathy team at Wenaya Clinic Casablanca gave me back a quality of life I had lost hope for. The coordinated follow-up between practitioners makes all the difference.", "name": "Fatima Z.", "rating": 5 },
+    { "quote": "My child received psychomotor and speech therapy at Wenaya. The progress in just a few months exceeded our expectations. A remarkable multidisciplinary team in Casablanca for learning disorder support.", "name": "Karim B.", "rating": 5 },
+    { "quote": "I’ve been seeing a psychologist and nutritionist at Wenaya for six months. The holistic approach linking mental health and nutrition is exactly what I needed. The facilities are modern and the welcome is warm in central Casablanca.", "name": "Nadia R.", "rating": 5 },
+    { "quote": "Osteopathy sessions with Khalid Ouazzani relieved me of chronic lower back pain that had lasted two years. The quality of care and listening are exceptional. Wenaya is much more than a practice: it is a true integrated health center.", "name": "Youssef L.", "rating": 5 }
+  ],
   "award1": {
-    "stat": "Assess",
-    "label": "review your needs"
-  },
-  "testimonial2": {
-    "quote": "Assessments are proposed according to your situation and the professional’s indications.",
-    "name": "Assess"
+    "stat": "99%",
+    "label": "of our users recommend their practitioner"
   },
   "award2": {
-    "stat": "Guide",
-    "label": "choose an appropriate professional"
-  },
-  "testimonial3": {
-    "quote": "Your pathway brings together relevant expertise based on your goals and professional recommendations.",
-    "name": "Support"
+    "stat": "Google reviews",
+    "label": "5-star reviews — the trust of our patients"
   },
   "award3": {
-    "stat": "Coordinate",
-    "label": "connect complementary expertise"
-  },
-  "testimonial4": {
-    "quote": "Follow-up provides an opportunity to discuss progress and adjust support where needed.",
-    "name": "Follow up"
+    "stat": "9 specialties",
+    "label": "physiotherapy, osteopathy, psychology, nutrition, speech therapy and more in one place"
   },
   "award4": {
-    "stat": "Talk",
-    "label": "contact our team for availability"
+    "stat": "6/7",
+    "label": "Monday to Saturday, 9am to 7pm in Casablanca"
   }
 },
   pricing: {
@@ -353,6 +347,8 @@ const en: Translations = {
     },
   },
   footer: {
+    cndpNotice: "Personal data protection — CNDP references: D 342/2020 and D 343/2020 · Law No. 09-08",
+    privacyPolicy: "Privacy policy",
     desc: "Multidisciplinary health center in Casablanca — Physiotherapy, osteopathy, psychology, neuropsychology, nutrition, speech therapy, naturopathy, psychomotricity and complementary therapies. Physical care and mental health for the whole family.",
     navigation: {
       title: "Navigation",
@@ -640,8 +636,8 @@ const en: Translations = {
           desc: "Lunch breaks, evenings or weekends, without lost productivity.",
         },
         {
-          title: "Anonymous and confidential",
-          desc: "A private space per employee; anonymized, secure data.",
+          title: "Confidentiality arrangements",
+          desc: "Access and confidentiality arrangements to be agreed with the organization.",
         },
         {
           title: "A la carte or program",
@@ -653,7 +649,7 @@ const en: Translations = {
         },
         {
           title: "Impact reporting",
-          desc: "Anonymized indicators and quarterly reports to measure ROI.",
+          desc: "Indicators and follow-up arrangements to be agreed with the organization.",
         },
         {
           title: "Dedicated support",
@@ -697,7 +693,7 @@ const en: Translations = {
       steps: [
         {
           title: "Needs audit",
-          desc: "Confidential diagnosis via anonymous questionnaire and HR discussion.",
+          desc: "Discussion with the organization to clarify needs and priorities.",
         },
         {
           title: "Custom plan",
@@ -709,7 +705,7 @@ const en: Translations = {
         },
         {
           title: "Monitoring and reporting",
-          desc: "Anonymized indicators, quarterly report and plan adjustment.",
+          desc: "Follow-up and adjustment arrangements agreed with the organization.",
         },
       ],
       boardBadge: "Our expert committee",
@@ -727,7 +723,7 @@ const en: Translations = {
         stat: "Prevention & follow-up",
         desc: "A complete prevention program combining individual assessments, group workshops and digital follow-up to sustainably reduce absenteeism.",
         longDesc:
-          "Each employee receives a confidential initial assessment (physical, mental, nutritional), followed by a personalized roadmap of individual sessions, group workshops, and digital support — with anonymized HR impact reports every quarter.",
+          "Program content, follow-up arrangements and indicators are agreed with the organization for the selected program.",
         link: "Learn more",
       },
       valueProps: [
@@ -749,20 +745,20 @@ const en: Translations = {
 ],
       stats: [
   {
-    "number": "Listen",
-    "label": "understand your needs"
+    "number": "35+",
+    "label": "certified therapists"
   },
   {
-    "number": "Assess",
-    "label": "define priorities"
+    "number": "+2,000",
+    "label": "employees supported"
   },
   {
-    "number": "Support",
-    "label": "tailor the pathway"
+    "number": "96%",
+    "label": "satisfaction rate"
   },
   {
-    "number": "Follow up",
-    "label": "adjust over time"
+    "number": "7",
+    "label": "years of experience"
   }
 ],
       comparison: {
@@ -989,30 +985,30 @@ const en: Translations = {
     },
     yolo: {
       tag: "YOLO — You Only Live Once",
-      title: "A unique program in Morocco",
+      title: "A corporate prevention program",
       subtitle:
         "YOLO is a prevention and support program designed for companies that want to go further.",
       pitch:
-        "An immersive journey combining individual assessments, group workshops, digital follow-up and personalized support to sustainably transform your employees' health.",
+        "A program that may combine individual assessments, group workshops, digital follow-up and support as agreed with your organization.",
       collab: {
         title: "For employees",
         items: [
-          "Complete confidential health check-up",
-          "Monthly wellness workshops",
-          "Personalized follow-up with a dedicated therapist",
-          "Digital platform with resources and challenges",
-          "In-person and teleconsultation options",
-          "Wellness referral program",
-          "Exclusive YOLO community",
+          "Initial assessment as agreed in the program",
+          "Workshops on a schedule agreed with the organization",
+          "Follow-up arrangements set before the program starts",
+          "Resources offered according to the selected program",
+          "In-person or remote formats according to available services",
+          "Group activities when included in the program",
+          "Program scope and arrangements set out in the proposal",
         ],
       },
       rh: {
         title: "For HR",
         items: [
-          "Anonymized dashboard with key indicators",
-          "Proactive alerts and recommendations",
-          "Quarterly impact reports",
-          "Dedicated health steering committee",
+          "Reporting arrangements agreed with the organization",
+          "Indicators agreed before the program starts",
+          "Follow-up frequency set out in the proposal",
+          "Coordination based on the agreed scope",
         ],
       },
       securite: {
@@ -1108,12 +1104,12 @@ const en: Translations = {
         {
           title: "Company program presentation",
           desc: "Our vision and method.",
-          link: "https://www.wenaya.com/downloads/wenaya-presentation-entreprise.pdf",
+          link: "/downloads/wenaya-presentation-entreprise.pdf",
         },
         {
           title: "White Paper",
           desc: "The real cost of unhappiness at work.",
-          link: "https://www.wenaya.com/downloads/wenaya-livre-blanc-cout-mal-etre.pdf",
+          link: "/downloads/wenaya-livre-blanc-cout-mal-etre.pdf",
         },
       ],
     },
@@ -1326,7 +1322,7 @@ const en: Translations = {
     },
     q6: {
       q: "Do you offer online consultations?",
-      a: "Yes, Wenaya offers teleconsultations in psychology, nutrition and wellness follow-up. These consultations take place on a secure platform, accessible from your patient portal. Physiotherapy and osteopathy consultations require physical presence.",
+      a: "Yes, Wenaya offers teleconsultations in psychology, nutrition and wellness follow-up. Contact the team for information about available arrangements. Physiotherapy and osteopathy consultations require physical presence.",
     },
     q7: {
       q: "How does a first consultation work?",
@@ -1342,7 +1338,7 @@ const en: Translations = {
     },
     q10: {
       q: "How does the intervention work with my existing HRIS?",
-      a: "Wenaya integrates alongside your existing HR tools. We provide anonymized aggregated reports that can be exported to your systems. No individual health data is shared with the employer. Technical integration is simple and fast.",
+      a: "Information-sharing and integration arrangements depend on the program agreed with the organization. Please consult our privacy policy and program terms for the applicable details.",
     },
     q11: {
       q: "Can you intervene outside Casablanca?",
@@ -1726,6 +1722,8 @@ const en: Translations = {
     },
     detail: {
       back: "Back to group sessions",
+      unavailableTitle: "This group session is temporarily unavailable.",
+      unavailableMessage: "We couldn't load the session details or booking slots. Please try again in a moment.",
       bookCta: "Book a spot",
       bookingNote:
         "Call or write to us to find out about available slots and how sessions are run.",

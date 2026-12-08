@@ -9,7 +9,7 @@ import { languageAlternates } from "@/lib/hreflang";
 export const metadata: Metadata = {
   title: { absolute: "Politique de Confidentialité — Wenaya" },
   description:
-    "Politique de confidentialité de Wenaya Clinic Casablanca. Protection des données personnelles, cookies, droits des patients — conforme au RGPD et à la loi 09-08 marocaine.",
+    "Politique de confidentialité de Wenaya Clinic Casablanca : informations sur les données personnelles, les cookies et les droits des utilisateurs.",
   alternates: {
     canonical: `${SITE_URL}/privacy-policy`,
     languages: languageAlternates("/privacy-policy"),
@@ -18,14 +18,14 @@ export const metadata: Metadata = {
     ...OG_DEFAULTS,
     title: "Politique de Confidentialité — Wenaya",
     description:
-      "Protection des données personnelles chez Wenaya. Politique de confidentialité conforme au RGPD et à la loi marocaine 09-08.",
+      "Informations sur les données personnelles, les cookies et les droits des utilisateurs chez Wenaya.",
     url: `${SITE_URL}/privacy-policy`,
   },
   twitter: {
     ...TWITTER_DEFAULTS,
     title: "Politique de Confidentialité — Wenaya",
     description:
-      "Protection des données personnelles chez Wenaya. Politique de confidentialité conforme au RGPD et à la loi marocaine 09-08.",
+      "Informations sur les données personnelles, les cookies et les droits des utilisateurs chez Wenaya.",
   },
 };
 

@@ -21,6 +21,7 @@ import ClinicPractical from "@/components/clinic/Practical";
 import ClinicStructuredData from "@/components/clinic/StructuredData";
 import { getHomepageSpecialists } from "@/lib/professionals";
 import { getClinicTroubleCards } from "@/lib/troubles-hub";
+import { getClinicStats } from "@/lib/clinic-stats-api";
 import Footer from "@/components/Footer";
 import { SITE_URL, OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/site-config";
 import { languageAlternates } from "@/lib/hreflang";
@@ -63,6 +64,7 @@ export default async function EnglishClinicPage() {
   const lang = "en";
   const locale = lang;
   const experts = (await getHomepageSpecialists(8)).slice(0, 8);
+  const clinicStats = await getClinicStats();
   // Live "Aches & conditions" catalogue — the SAME backend records + order as
   // the EN hub (the API has no locale field, so names/descriptions render
   // verbatim), each with its own EN detail route. Resolved server-side.
@@ -75,7 +77,7 @@ export default async function EnglishClinicPage() {
           <Breadcrumbs />
           <div className="flex flex-col">
             <ClinicHero />
-            <ClinicTrust />
+            <ClinicTrust stats={clinicStats} />
             <ClinicIntro />
             <ClinicPractices locale={locale} lang={lang} />
             <ClinicCourses locale={locale} lang={lang} />

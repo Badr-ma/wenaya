@@ -24,10 +24,4 @@ export const SOCIAL_URLS: Record<string, string> = {
   Facebook: 'https://www.facebook.com/WenayaMaroc/',
   TikTok: 'https://www.tiktok.com/@wenaya_maroc',
 };
-/** Applicability confirmed by the owner on November 15, 2026; these are references, not security certifications. */
-export const APPROVED_CNDP_NOTICE = {
-  fr: "Protection des données personnelles — Références CNDP : D 342/2020 et D 343/2020 · Loi n° 09-08",
-  en: "Personal data protection — CNDP references: D 342/2020 and D 343/2020 · Law No. 09-08",
-};
-
 export const APPROVED_CORPORATE_PARTNERS: readonly string[] = [];

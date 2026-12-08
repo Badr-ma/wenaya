@@ -7,9 +7,9 @@
 
 import { useLocale } from "@/contexts/LanguageContext";
 import { useIntersectionDeferred } from "@/hooks/useDeferredSetup";
-import { clinicMetrics } from "@/lib/clinic-content";
+import { clinicMetrics, type ClinicReviewStats } from "@/lib/clinic-content";
 
-export default function ClinicTrust(): React.JSX.Element {
+export default function ClinicTrust({ stats }: { stats: ClinicReviewStats | null }): React.JSX.Element {
   const { t, locale } = useLocale();
   const { elRef: sectionRef, ready } = useIntersectionDeferred();
 
@@ -25,16 +25,16 @@ export default function ClinicTrust(): React.JSX.Element {
           </p>
         </div>
 
-        <div className={`grid grid-cols-2 lg:grid-cols-4 gap-y-4 lg:gap-0 ${ready ? "opacity-100" : "opacity-0"} transition-opacity duration-700`}>
-          {clinicMetrics(locale).map((m, i) => (
+        <div className={`grid grid-cols-2 gap-y-4 ${ready ? "opacity-100" : "opacity-0"} transition-opacity duration-700`}>
+          {clinicMetrics(locale, stats).map((m, i) => (
             <div
               key={m.label}
-              className={`py-2.5 lg:py-1 px-2 lg:px-4 ${i > 0 ? "lg:border-l lg:border-white/[0.08]" : ""} ${i % 2 === 1 ? "border-l border-white/[0.06] lg:border-l" : ""}`}
+              className={`py-2.5 lg:py-1 px-2 lg:px-4 text-center ${i > 0 ? "lg:border-l lg:border-white/[0.08]" : ""} ${i % 2 === 1 ? "border-l border-white/[0.06] lg:border-l" : ""}`}
             >
               <div className="heading-serif text-white text-3xl lg:text-4xl font-light tracking-tight">
                 {m.value}
               </div>
-              <div className="mt-1 text-white/35 text-[11px] lg:text-[12px] leading-snug max-w-[150px]">
+              <div className="mx-auto mt-1 max-w-[150px] text-white/35 text-[11px] lg:text-[12px] leading-snug">
                 {m.label}
               </div>
             </div>

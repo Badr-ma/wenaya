@@ -17,9 +17,10 @@
  */
 "use client";
 
+import { httpRequest } from "@/lib/http-request";
+
 import RequestPrivacyNotice from "@/components/legal/RequestPrivacyNotice";
 import { trackConversion } from "@/lib/analytics";
-import { httpRequest } from "@/lib/http-request";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale } from "@/contexts/LanguageContext";

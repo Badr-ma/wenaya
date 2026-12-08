@@ -10,7 +10,8 @@ import Image from "next/image";
 import { gsap } from "gsap";
 import { useLocale } from "@/contexts/LanguageContext";
 import { groupSessionsHref } from "@/lib/href";
-import { getAllGroupSessions } from "@/lib/group-sessions";
+import type { GroupSession } from "@/lib/group-sessions";
+import { useLiveGroupSessions } from "@/hooks/useLiveGroupSessions";
 import { useIntersectionDeferred } from "@/hooks/useDeferredSetup";
 import type { CoursAteliersContent } from "@/lib/homepage-types";
 import HiggsField from "./HiggsField";
@@ -18,15 +19,21 @@ import HiggsField from "./HiggsField";
 
 interface CoursAteliersProps {
   content?: CoursAteliersContent;
+  initialSessions: GroupSession[];
+  initialLoadError?: boolean;
 }
 
-export default function CoursAteliers({ content }: CoursAteliersProps): React.JSX.Element {
+export default function CoursAteliers({ content, initialSessions, initialLoadError = false }: CoursAteliersProps): React.JSX.Element | null {
   const { t, locale } = useLocale();
   const { elRef: sectionRef, ready } = useIntersectionDeferred("200px 0px");
+  const { sessions: sessionsData } = useLiveGroupSessions(
+    initialSessions,
+    locale === "en" ? "en" : "fr",
+    initialLoadError,
+  );
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const tickingRef = useRef(false);
-  const sessionsData = getAllGroupSessions(locale);
 
   const scrollMore = () => {
     if (!scrollRef.current) return;
@@ -68,7 +75,11 @@ export default function CoursAteliers({ content }: CoursAteliersProps): React.JS
     }, el);
 
     return () => ctx.revert();
-  }, [ready]);
+  }, [ready, sectionRef]);
+
+  // Keep the feed mounted and polling while the section is absent, so the first
+  // backend session can appear here without requiring a navigation or refresh.
+  if (sessionsData.length === 0) return null;
 
   return (
     <section ref={sectionRef} className="relative overflow-hidden bg-[#0B1220] py-16 sm:py-20 px-6">

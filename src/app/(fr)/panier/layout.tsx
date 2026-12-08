@@ -1,3 +1,4 @@
+import LegalFooter from "@/components/legal/LegalFooter";
 /**
  * Panier layout — adds noindex robots directive for basket pages.
  */
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function PanierLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      {children}
+      <LegalFooter locale="fr" />
+    </>
+  );
 }

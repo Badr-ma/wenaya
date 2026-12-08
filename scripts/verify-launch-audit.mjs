@@ -1,3 +1,4 @@
+import { httpRequest } from "../src/lib/http-request.ts";
 import fs from 'node:fs/promises';
 const base = new URL(process.argv[2] || 'http://localhost:3000');
 if (!['localhost','127.0.0.1','[::1]'].includes(base.hostname)) throw new Error('Use a local verification server.');
@@ -7,7 +8,7 @@ const report = { checkedAt: new Date().toISOString(), base: base.origin, shopExc
 const scope = ['/', '/en', '/corporate', '/en/corporate', '/contact-us?type=booking', '/en/contact-us?type=booking', '/clinique/wenaya-casablanca', '/en/clinic/wenaya-casablanca', '/soins-a-domicile', '/pratiques/neuropsychologie', '/en/pratiques/neuropsychologie', '/professional/amine-bennani', '/en/professional/amine-bennani'];
 const snapshots = new Map();
 async function read(path) {
- const response = await fetch(new URL(path, base), { redirect: 'manual', signal: AbortSignal.timeout(30000) });
+ const response = await httpRequest(new URL(path, base), { redirect: 'manual', signal: AbortSignal.timeout(30000) });
  const html = await response.text();
  return { response, html, body: stripScripts(html) };
 }
@@ -69,7 +70,7 @@ for(let page=1;page<=50;page++){
 const frSitemapPractices=paths.filter(p=>p.startsWith('/pratiques/'));
 report.practices={listingLinks:practiceLinks.size,sitemapFrenchLinks:frSitemapPractices.length,allDiscoverable:frSitemapPractices.every(p=>practiceLinks.has(p))};
 if(!report.practices.allDiscoverable)report.issues.push({check:'practice-discovery',...report.practices});
-for(const path of ['/api/contact','/api/professionals/waiting-list']){const response=await fetch(new URL(path,base),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const body=await response.json();report.forms.push({path,status:response.status,success:body.success});if(response.status!==400||body.success!==false)report.issues.push({check:'invalid-form',path,status:response.status});}
+for(const path of ['/api/contact','/api/professionals/waiting-list']){const response=await httpRequest(new URL(path,base),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const body=await response.json();report.forms.push({path,status:response.status,success:body.success});if(response.status!==400||body.success!==false)report.issues.push({check:'invalid-form',path,status:response.status});}
 await fs.writeFile('docs/audit/2026-11-13-final-verification.json',JSON.stringify(report,null,2));
 console.log(JSON.stringify({pages:report.sitemap.length,links:report.links.length,legacy:report.legacy.length,practices:report.practices,issues:report.issues}));
 if(report.issues.length)process.exitCode=1;

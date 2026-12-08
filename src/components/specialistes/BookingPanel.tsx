@@ -841,7 +841,6 @@ export default function BookingPanel({
 
                 {/* Confirmation note + terms */}
                 <div className="mt-5">
-                  <DataProtectionNotice locale={locale} />
                   <p className="text-[11px] text-[#2B2F36]/50 leading-relaxed mb-3">{t("specialistes.booking.confirmNote")}</p>
                   <p className="text-[11px] text-[#2B2F36]/35 leading-relaxed mb-2">{t("specialistes.booking.termsNote")}</p>
                   <div className="flex flex-wrap items-center gap-3">
@@ -874,6 +873,12 @@ export default function BookingPanel({
               </div>
             )}
           </div>
+
+          {isOpen && (
+            <div className="border-t border-[#0B1220]/10 px-6 py-2 text-[#0B1220]/80 sm:px-8">
+              <DataProtectionNotice locale={locale} />
+            </div>
+          )}
 
           {/* Footer — only on steps 2/3 (step 1 has its own bottom area) */}
           {step !== 1 && (

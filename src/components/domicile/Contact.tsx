@@ -22,7 +22,7 @@ export default function HomecareContact(): React.JSX.Element {
           </HomecareSectionHeading>
           <p className="mt-5 text-white/75 text-base lg:text-lg leading-relaxed">
             Chaque situation est unique. Un échange permet de définir rapidement
-            une prise en charge claire, sécurisée et adaptée aux besoins du
+            une prise en charge coordonnée, définie selon les besoins du
             patient.
           </p>
 

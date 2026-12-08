@@ -23,6 +23,7 @@ import ClinicPractical from "@/components/clinic/Practical";
 import ClinicStructuredData from "@/components/clinic/StructuredData";
 import { getHomepageSpecialists } from "@/lib/professionals";
 import { getClinicTroubleCards } from "@/lib/troubles-hub";
+import { getClinicStats } from "@/lib/clinic-stats-api";
 import Footer from "@/components/Footer";
 import { SITE_URL, OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/site-config";
 import { languageAlternates } from "@/lib/hreflang";
@@ -64,6 +65,7 @@ export default async function ClinicPage() {
   const lang = "fr";
   const locale = lang;
   const experts = (await getHomepageSpecialists(8)).slice(0, 8);
+  const clinicStats = await getClinicStats();
   // Live Maux-troubles catalogue — the SAME records + order as the hub page,
   // each with its own localized detail route. Resolved server-side so the
   // client component never fetches and can never invent a destination.
@@ -76,7 +78,7 @@ export default async function ClinicPage() {
           <Breadcrumbs />
           <div className="flex flex-col">
             <ClinicHero />
-            <ClinicTrust />
+            <ClinicTrust stats={clinicStats} />
             <ClinicIntro />
             <ClinicPractices locale={locale} lang={lang} />
             <ClinicCourses locale={locale} lang={lang} />

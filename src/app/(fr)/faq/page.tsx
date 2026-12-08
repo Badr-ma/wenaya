@@ -58,7 +58,7 @@ const faqJsonLd = {
       name: "Comment les données collectées sont-elles protégées ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Wenaya respecte strictement les réglementations en vigueur (RGPD, loi 09-08 marocaine). Toutes les données de santé sont chiffrées, stockées sur des serveurs sécurisés au Maroc et accessibles uniquement aux praticiens autorisés.",
+        text: "Pour connaître les informations collectées, les finalités de traitement et vos droits, consultez la politique de confidentialité de Wenaya.",
       },
     },
     {
@@ -90,7 +90,7 @@ const faqJsonLd = {
       name: "Proposez-vous des consultations en ligne ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Oui, Wenaya propose des téléconsultations en psychologie, nutrition et suivi bien-être. Ces consultations se déroulent sur une plateforme sécurisée.",
+        text: "Oui, Wenaya propose des téléconsultations en psychologie, nutrition et suivi bien-être. Contactez l'équipe pour connaître les modalités disponibles.",
       },
     },
   ],
