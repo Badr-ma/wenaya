@@ -11,6 +11,7 @@
 "use client";
 
 import { BUSINESS_INFO } from "@/lib/business-info";
+import { httpRequest } from "@/lib/http-request";
 import { useRef, useEffect, useState } from "react";
 import RequestPrivacyNotice from "@/components/legal/RequestPrivacyNotice";
 import { trackConversion } from "@/lib/analytics";
@@ -58,7 +59,7 @@ export default function ContactSection() {
     if (status === "sending") return;
     try {
     setStatus("sending");
-    const res = await fetch("/api/contact", {
+    const res = await httpRequest("/api/contact", {
       method: "POST",
       body: JSON.stringify({
         companyName,

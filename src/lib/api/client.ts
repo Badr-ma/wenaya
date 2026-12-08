@@ -1,3 +1,4 @@
+import { httpRequest } from "@/lib/http-request";
 /**
  * Shared server-side GET-only client for the public Wenaya (Laravel) API.
  *
@@ -86,7 +87,11 @@ function toQueryString(query?: WenayaApiRequestOptions["query"]): string {
 
 /** Merge the caller's headers over `Accept: application/json` (both HeadersInit forms). */
 function buildFetchHeaders(extra?: HeadersInit): Headers {
-  const headers = new Headers({ Accept: "application/json" });
+  const headers = new Headers({
+    Accept: "application/json",
+    "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+    company: "1",
+  });
   if (extra) {
     for (const [key, value] of new Headers(extra)) {
       headers.set(key, value);
@@ -142,7 +147,7 @@ export async function wenayaApiGet<T = unknown>(
 
   try {
     const base = options.baseUrl?.replace(/\/+$/, "") ?? getWenayaApiBase();
-    const response = await fetch(`${base}${path}${toQueryString(options.query)}`, init);
+    const response = await httpRequest(`${base}${path}${toQueryString(options.query)}`, init);
 
     if (!response.ok) {
       throw new WenayaApiError(`Wenaya API HTTP ${response.status} for ${path}`, response.status);

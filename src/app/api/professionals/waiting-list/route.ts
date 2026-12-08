@@ -1,3 +1,4 @@
+import { httpRequest } from "@/lib/http-request";
 import { NextResponse } from "next/server";
 import { getProfessionalsApiBase } from "@/lib/professionals/config";
 
@@ -58,6 +59,11 @@ function validate(body: Record<string, unknown>): string[] {
   if (!TIME_RE.test(time)) fields.push("booking_time");
   if (body.notes !== undefined && typeof body.notes !== "string") fields.push("notes");
   if (typeof body.notes === "string" && body.notes.length > MAX_NOTES_LENGTH) fields.push("notes");
+  if (body.birth_date !== undefined && !ISO_DATE_RE.test(String(body.birth_date))) fields.push("birth_date");
+  if (body.speciality_id !== undefined && body.speciality_id !== null && typeof body.speciality_id !== "number" && typeof body.speciality_id !== "string") fields.push("speciality_id");
+  if (body.professional_id !== undefined && body.professional_id !== null && typeof body.professional_id !== "number" && typeof body.professional_id !== "string") fields.push("professional_id");
+  if (body.motif !== undefined && typeof body.motif !== "string") fields.push("motif");
+  if (typeof body.motif === "string" && body.motif.length > 1000) fields.push("motif");
 
   return fields;
 }
@@ -85,8 +91,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false, reason: "validation", fields }, { status: 400 });
   }
 
-  // Byte-identical payload shape to the legacy `joinWaitingList` call.
-  const payload = {
+  // Byte-identical payload shape to the legacy `joinWaitingList` call,
+  // plus optional patient-profile fields when provided.
+  const payload: Record<string, unknown> = {
     customer_name: (body.customer_name as string).trim(),
     customer_email: (body.customer_email as string).trim(),
     customer_phone: (body.customer_phone as string).trim(),
@@ -96,15 +103,21 @@ export async function POST(request: Request) {
     booking_time: body.booking_time as string,
     status: "pending",
   };
+  if (body.birth_date) payload.birth_date = body.birth_date;
+  if (body.speciality_id !== undefined && body.speciality_id !== null && body.speciality_id !== "") payload.speciality_id = body.speciality_id;
+  if (body.professional_id !== undefined && body.professional_id !== null && body.professional_id !== "") payload.professional_id = body.professional_id;
+  if (body.motif) payload.motif = body.motif;
 
+  const companyId = typeof body.company === "string" && body.company.trim() ? body.company.trim() : "1";
   try {
-    const upstream = await fetch(`${getProfessionalsApiBase()}/api/v1/waiting-lists`, {
+    const upstream = await httpRequest(`${getProfessionalsApiBase()}/api/v1/waiting-lists`, {
       method: "POST",
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
         "X-Requested-With": "XMLHttpRequest",
-        company: "1",
+        "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+        company: companyId,
       },
       body: JSON.stringify(payload),
       cache: "no-store",

@@ -1,3 +1,4 @@
+import { httpRequest } from "@/lib/http-request";
 /**
  * Professionals API client — typed access to the Wenaya backend professional
  * listing endpoint. Server-side only: consumed by SSR during prerender/ISR,
@@ -13,9 +14,9 @@
  *   - response is NOT paginated — flat array in `data`
  *   - response shape: `{ error: boolean, data: Professional[] }`
  *   - query params `?page=` and `?per_page=` are ignored
- *   - no Authorization header required 
+ *   - no Authorization header required
  */
- 
+
 
 
 import { getProfessionalsApiBase } from "./professionals/config";
@@ -88,14 +89,23 @@ export async function fetchProfessionals(): Promise<ApiProfessional[]> {
 
     try {
       const url = `${getProfessionalsApiBase()}${PROFESSIONALS_API_PATH}`;
-      const res = await fetch(url, {
+      const res = await httpRequest(url, {
         method: "GET",
-        headers: { Accept: "application/json" },
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+          company: "1",
+        },
         signal: controller.signal,
         next: { revalidate: PROFESSIONALS_API_REVALIDATE },
       });
 
       if (!res.ok) {
+        const body = await res.text().catch(() => "");
+        console.warn(
+          `Professionals API HTTP ${res.status} body:`,
+          body.slice(0, 500)
+        );
         throw new WenayaApiError(
           `Professionals API HTTP ${res.status}`,
           res.status
@@ -103,6 +113,7 @@ export async function fetchProfessionals(): Promise<ApiProfessional[]> {
       }
 
       const json = await res.json();
+      console.log("fetchProfessionals response", json);
 
       if (!isValidResponse(json)) {
         throw new Error("Unexpected professionals API payload shape");

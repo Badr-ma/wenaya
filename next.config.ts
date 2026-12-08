@@ -3,6 +3,8 @@ import { isIndexingEnabled } from "./src/lib/indexing-policy";
 
 /** Next.js configuration — image optimization, redirects, and security headers */
 const nextConfig: NextConfig = {
+  /** Public host used by Next.js dev HMR. */
+  allowedDevOrigins: ["dev.wenaya.com"],
   /** Image optimization settings — allows Unsplash remote images with responsive sizing */
   images: {
     remotePatterns: [
@@ -62,7 +64,7 @@ const nextConfig: NextConfig = {
          catalog (the search page searched specialists/practices — NOT the
          shop, which was the previous destination). Deep /search/{spec}/{city}
          variants stay 404; an 410 is recommended at the deploy edge. */
-      { source: "/search/all/all",    destination: "/search/all",   statusCode: 301 },
+      { source: "/search/all/all",    destination: "/pratiques",   statusCode: 301 },
       /* Old practice slugs — renamed/merged during 19-practice migration */
       { source: "/pratiques/psychologie-clinique",    destination: "/pratiques/psychologie",    statusCode: 301 },
       { source: "/pratiques/therapies-complementaires", destination: "/pratiques",              statusCode: 301 },
@@ -78,7 +80,7 @@ const nextConfig: NextConfig = {
       { source: "/en/blog/:path*",    destination: "/en/articles/:path*", statusCode: 301 },
       { source: "/en/evenements",        destination: "/en/seance-de-groupe", statusCode: 301 },
       /* See FR note above — practice catalog, not the shop. */
-      { source: "/en/search/all/all",    destination: "/en/search/all",    statusCode: 301 },
+      { source: "/en/search/all/all",    destination: "/en/pratiques",    statusCode: 301 },
       { source: "/en/pratiques/psychologie-clinique",    destination: "/en/pratiques/psychologie",    statusCode: 301 },
       { source: "/en/pratiques/therapies-complementaires", destination: "/en/pratiques",              statusCode: 301 },
       /* Group sessions: live canonical is /en/seance-de-groupe/{fr-slug}; old app

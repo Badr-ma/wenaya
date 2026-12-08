@@ -1,3 +1,4 @@
+import { httpRequest } from "@/lib/http-request";
 /**
  * Client-side fetcher for the professional booking submission BFF
  * `/api/professionals/waiting-list` (see
@@ -19,6 +20,11 @@ export interface WaitingListPayload {
   booking_date: string;
   booking_time: string;
   notes?: string;
+  birth_date?: string;
+  speciality_id?: string | number | null;
+  professional_id?: string | number | null;
+  motif?: string;
+  company?: string;
 }
 
 const ENDPOINT = "/api/professionals/waiting-list";
@@ -27,7 +33,7 @@ export async function submitWaitingListRequest(
   payload: WaitingListPayload
 ): Promise<{ ok: boolean }> {
   try {
-    const res = await fetch(ENDPOINT, {
+    const res = await httpRequest(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

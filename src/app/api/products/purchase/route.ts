@@ -1,3 +1,4 @@
+import { httpRequest } from "@/lib/http-request";
 /**
  * Product purchase BFF — forwards purchase requests to the Laravel V2 API.
  *
@@ -36,11 +37,13 @@ async function forwardPurchase(
     const headers = new Headers({
       Accept: "application/json",
       "Content-Type": "application/json",
+      "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+      company: "1",
     });
     if (cookieHeader) headers.set("Cookie", cookieHeader);
     if (xsrfToken) headers.set("X-XSRF-TOKEN", xsrfToken);
 
-    const response = await fetch(`${getApiBaseUrl()}${upstreamPath}`, {
+    const response = await httpRequest(`${getApiBaseUrl()}${upstreamPath}`, {
       method: "POST",
       headers,
       body: JSON.stringify(body),
@@ -69,11 +72,13 @@ async function forwardGuestPurchase(
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${getApiBaseUrl()}${GUEST_UPSTREAM_PATH}`, {
+    const response = await httpRequest(`${getApiBaseUrl()}${GUEST_UPSTREAM_PATH}`, {
       method: "POST",
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
+        "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+        company: "1",
       },
       body: JSON.stringify(body),
       signal: controller.signal,
