@@ -208,8 +208,15 @@ function hasActiveSlot(program: ApiGroupProgram): boolean {
   if (program.format === "workshop") {
     return program.event_status === "active" && Boolean(program.sessions?.length);
   }
-  return program.children.some(
-    (child) => child.event_status === "active" && isTodayOrFuture(child.event_date)
+  // A dated session series is active when it has active future children — or,
+  // for single-session classes created without children, when the parent
+  // record itself is active and dated today or later (the parent IS the
+  // session in that case; the legacy site renders its own event_date).
+  return (
+    program.children.some(
+      (child) => child.event_status === "active" && isTodayOrFuture(child.event_date)
+    ) ||
+    (program.event_status === "active" && isTodayOrFuture(program.event_date))
   );
 }
 
@@ -358,9 +365,19 @@ function slugifyToken(value: string): string {
 function programSlug(program: ApiGroupProgram): string {
   const explicit = LIVE_PROGRAM_SLUGS[program.id];
   if (explicit) return explicit;
-  if (program.format === "workshop" && program.event_slug) return program.event_slug;
+  // Prefer the backend's own `event_slug` (what the legacy site links to) so
+  // both frontends agree on the URL. Its counter suffix (`…-174`) is NOT the
+  // record id, so a derived `{title}-{id}` slug would never reverse-resolve.
+  if (program.event_slug?.trim() && !isEditorialSlug(program.event_slug.trim())) {
+    return program.event_slug.trim();
+  }
   const titlePart = slugifyToken(program.title ?? "");
   return titlePart ? `${titlePart}-${program.id}` : `program-${program.id}`;
+}
+
+/** True when a slug belongs to a local editorial session (never shadowed). */
+function isEditorialSlug(slug: string): boolean {
+  return Boolean(getGroupSessionBySlug(slug, "fr") || getGroupSessionBySlug(slug, "en"));
 }
 
 /** Reverse of `programSlug` — explicit map first, then trailing `-{id}`. */
@@ -368,6 +385,9 @@ export function liveProgramIdBySlug(slug: string): number | null {
   if (!slug) return null;
   const entry = Object.entries(LIVE_PROGRAM_SLUGS).find(([, value]) => value === slug);
   if (entry) return Number(entry[0]);
+  // Only treat the trailing number as an id for OUR derived `{title}-{id}`
+  // slugs; the backend's own `event_slug` counter suffix (e.g. `…-174`) does
+  // not reference the record id and is resolved by exact slug match instead.
   const match = /-(\d+)$/.exec(slug);
   return match ? Number(match[1]) : null;
 }
@@ -530,7 +550,12 @@ export async function resolveDetailSession(
 
   try {
     const programs = await fetchGroupPrograms(options);
-    const program = programs.find((p) => programSlug(p) === slug || (programId === p.id && p.format !== "workshop"));
+    const program = programs.find(
+      (p) =>
+        programSlug(p) === slug ||
+        (p.event_slug?.trim() && p.event_slug.trim() === slug) ||
+        (programId === p.id && p.format !== "workshop"),
+    );
     return program ? normalizeProgram(program, locale) ?? undefined : undefined;
   } catch (error) {
     console.warn("[group-sessions-active] detail feed unavailable for live slug");
