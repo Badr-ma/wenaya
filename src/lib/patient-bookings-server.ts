@@ -4,7 +4,8 @@ import type { StatefulHeaders } from "./patient-auth/cookies";
 import { normalizePatientBookings, upcomingGroupBookings, type PatientBooking, type BookingKind, type BookingBucket } from "./patient-bookings";
 
 export async function readPatientBookings(
-  cookie: string | undefined, stateful: StatefulHeaders | undefined, kind: BookingKind, page: number, bucket: BookingBucket,
+  cookie: string | undefined, kind: BookingKind, page: number, bucket: BookingBucket,
+  stateful?: StatefulHeaders,
 ) {
   const me = await fetchPatientMe(cookie, stateful);
   const auth = mapPatientOutcome(me.outcome);
@@ -22,8 +23,7 @@ export async function readPatientBookings(
     // Filter across the whole feed before paginating: older backend pages may
     // contain future sessions even when the first page contains only history.
     for (let upstreamPage = 1; upstreamPage <= 100; upstreamPage++) {
-      const result = await fetchPatientBookings(groupSession, kind, upstreamPage, "upcoming", stateful);
-      setCookies.push(...result.setCookies);
+      const result = await fetchPatientBookings(groupSession, kind, upstreamPage, "upcoming", stateful);      setCookies.push(...result.setCookies);
       groupSession = applyReseedCookies(groupSession, result.setCookies).cookieHeader;
       const mapped = mapPatientOutcome(result.outcome);
       if (!mapped.body.success) return { ...mapped, setCookies };

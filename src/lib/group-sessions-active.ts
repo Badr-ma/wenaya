@@ -528,14 +528,32 @@ export async function resolveRequestedSession(
 }
 
 /**
+ * Canonical comparison key for a detail slug. Route params may arrive
+ * percent-encoded (Next does not guarantee decoding) and accented slugs can
+ * differ in Unicode normalization (the backend stores NFC); URLs are also
+ * case-insensitive in practice. Normalize all three before comparing.
+ */
+function slugKey(value: string): string {
+  let out = value.trim();
+  if (out.includes("%")) {
+    try {
+      out = decodeURIComponent(out);
+    } catch {
+      // keep the raw value — a malformed escape still compares as itself
+    }
+  }
+  return out.normalize("NFC").toLowerCase();
+}
+
+/**
  * STEP 3 — resolve ONE canonical detail-page session, editorial first.
  *
  * Priority: a local editorial slug wins (deterministic, static, canonical via
  * `getCanonicalGroupSession`); otherwise the slug is interpreted as a LIVE
- * program slug (`jiu-jitsu-kids`, `group-training`, or derived `{title}-{id}`)
- * and resolved against the live backend feed. A confirmed miss returns
- * undefined so the page can `notFound()`; production runtime feed failures
- * propagate so ISR retains the last successful page.
+ * program slug (`jiu-jitsu-kids`, `group-training`, the backend `event_slug`,
+ * or derived `{title}-{id}`) and resolved against the live backend feed. A
+ * confirmed miss returns undefined so the page can `notFound()`; production
+ * runtime feed failures propagate so ISR retains the last successful page.
  */
 export async function resolveDetailSession(
   slug: string,
@@ -550,12 +568,12 @@ export async function resolveDetailSession(
 
   try {
     const programs = await fetchGroupPrograms(options);
-    const program = programs.find(
-      (p) =>
-        programSlug(p) === slug ||
-        (p.event_slug?.trim() && p.event_slug.trim() === slug) ||
-        (programId === p.id && p.format !== "workshop"),
-    );
+    const key = slugKey(slug);
+    const program = programs.find((p) => {
+      const candidates = [programSlug(p), p.event_slug?.trim()].filter(Boolean) as string[];
+      return candidates.some((candidate) => slugKey(candidate) === key) ||
+        (programId === p.id && p.format !== "workshop");
+    });
     return program ? normalizeProgram(program, locale) ?? undefined : undefined;
   } catch (error) {
     console.warn("[group-sessions-active] detail feed unavailable for live slug");

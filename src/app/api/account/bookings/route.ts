@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: false, type: "invalid-payload" }, { status: 400, headers: privateHeaders });
   }
   try {
-    const result = await readPatientBookings(browserCookieHeader(request), statefulRequestHeaders(request), kind, page, bucket);
+    const result = await readPatientBookings(browserCookieHeader(request), kind, page, bucket, statefulRequestHeaders(request));
     const response = NextResponse.json(result.body, { status: result.status, headers: privateHeaders });
     for (const cookie of relayableSetCookies(result.setCookies, isSecureRequest(request))) response.headers.append("Set-Cookie", cookie);
     return response;
