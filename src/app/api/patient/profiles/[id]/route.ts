@@ -3,6 +3,7 @@ import {
   browserCookieHeader,
   isSecureRequest,
   relayableSetCookies,
+  statefulRequestHeaders,
 } from "@/lib/patient-auth/cookies";
 import { readXsrfHeaderFromCookie } from "@/lib/patient-auth/csrf";
 import {
@@ -28,6 +29,7 @@ export async function GET(request: NextRequest, context: Context): Promise<NextR
     method: "GET",
     path: `/api/v1/getProfile/${id}`,
     cookieHeader: browserCookieHeader(request),
+    ...statefulRequestHeaders(request),
     companyId,
   });
   const upstream = result.json && typeof result.json === "object" && !Array.isArray(result.json)
@@ -69,6 +71,7 @@ export async function PUT(request: NextRequest, context: Context): Promise<NextR
     path: `/api/v1/updateProfile/${id}`,
     cookieHeader: browserCookieHeader(request),
     xsrfToken: readXsrfHeaderFromCookie(request),
+    ...statefulRequestHeaders(request),
     body,
     companyId,
   });

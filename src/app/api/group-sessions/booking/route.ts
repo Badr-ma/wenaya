@@ -2,7 +2,7 @@ import { httpRequest } from "@/lib/http-request";
 import { NextResponse, type NextRequest } from "next/server";
 import { getWenayaApiBase } from "@/lib/api/client";
 import { fetchGroupPrograms, type ApiGroupProgram } from "@/lib/group-sessions-api";
-import { applyReseedCookies, browserCookieHeader } from "@/lib/patient-auth/cookies";
+import { applyReseedCookies, browserCookieHeader, statefulRequestHeaders } from "@/lib/patient-auth/cookies";
 import { readXsrfHeaderFromCookie } from "@/lib/patient-auth/csrf";
 import { fetchPatientProfile, seedPatientCsrf } from "@/lib/patient-auth/transport";
 import { mapPatientOutcome } from "@/lib/patient-auth/response";
@@ -308,14 +308,15 @@ async function postJoin(
   cookieHeader: string | undefined,
   xsrfHeader: string | null,
   payload: unknown,
-  companyId: number
+  companyId: number,
+  stateful: { referer?: string; origin?: string }
 ): Promise<JoinOutcome> {
   let cookie = cookieHeader;
   let xsrf = xsrfHeader;
 
   // Only seed when the browser gave us nothing to forward.
   if (xsrf === null) {
-    const reseed = await seedPatientCsrf(cookie);
+    const reseed = await seedPatientCsrf(cookie, stateful);
     const applied = applyReseedCookies(cookie, reseed.setCookies);
     cookie = applied.cookieHeader;
     if (applied.xsrfToken) xsrf = applied.xsrfToken;
@@ -334,6 +335,8 @@ async function postJoin(
           "X-Requested-With": "XMLHttpRequest",
           "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
           company: String(companyId),
+          ...(stateful.referer ? { Referer: stateful.referer } : {}),
+          ...(stateful.origin ? { Origin: stateful.origin } : {}),
           ...(cookie ? { Cookie: cookie } : {}),
           ...(xsrf ? { "X-XSRF-TOKEN": xsrf } : {}),
         },
@@ -352,7 +355,7 @@ async function postJoin(
     }
 
     if (attempt === 0 && upstream.status === 419) {
-      const reseed = await seedPatientCsrf(cookie);
+      const reseed = await seedPatientCsrf(cookie, stateful);
       const applied = applyReseedCookies(cookie, reseed.setCookies);
       cookie = applied.cookieHeader;
       if (applied.xsrfToken) xsrf = applied.xsrfToken;
@@ -402,7 +405,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   // The browser's own XSRF token, forwarded as `X-XSRF-TOKEN` on the first join
   // attempt — the same convention as the login/logout/register routes.
   const xsrfHeader = readXsrfHeaderFromCookie(request);
-  const session = await fetchPatientProfile(cookieHeader);
+  const stateful = statefulRequestHeaders(request);
+  const session = await fetchPatientProfile(cookieHeader, stateful);
   const mapped = mapPatientOutcome(session.outcome);
   if (mapped.body.type !== "success") {
     return NextResponse.json(mapped.body, { status: mapped.status });
@@ -471,7 +475,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   let join: JoinOutcome;
   try {
-    join = await postJoin(cookieHeader, xsrfHeader, payload, slot.companyId);
+    join = await postJoin(cookieHeader, xsrfHeader, payload, slot.companyId, stateful);
   } catch (error) {
     // Unexpected failure inside the join helper: the write may already have
     // reached the upstream, so this is ambiguous rather than a clean refusal

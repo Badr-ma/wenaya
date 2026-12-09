@@ -3,6 +3,7 @@ import {
   browserCookieHeader,
   isSecureRequest,
   relayableSetCookies,
+  statefulRequestHeaders,
 } from "@/lib/patient-auth/cookies";
 import { readXsrfHeaderFromCookie } from "@/lib/patient-auth/csrf";
 import {
@@ -45,6 +46,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     path: "/api/v1/createProfile",
     cookieHeader: browserCookieHeader(request),
     xsrfToken: readXsrfHeaderFromCookie(request),
+    ...statefulRequestHeaders(request),
     body,
     bodyFormat: "json",
     companyId,

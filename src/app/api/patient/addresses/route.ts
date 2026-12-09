@@ -13,6 +13,8 @@ import {
   browserCookieHeader,
   isSecureRequest,
   relayableSetCookies,
+  statefulRequestHeaders,
+  type StatefulHeaders,
 } from "@/lib/patient-auth/cookies";
 import { readXsrfHeaderFromCookie } from "@/lib/patient-auth/csrf";
 import { seedPatientCsrf } from "@/lib/patient-auth/transport";
@@ -39,6 +41,7 @@ async function forward(
   method: "GET" | "POST",
   cookieHeader: string | undefined,
   xsrfToken: string | null,
+  stateful: StatefulHeaders,
   body?: string
 ): Promise<{ response: Response; setCookies: string[] }> {
   const controller = new AbortController();
@@ -52,6 +55,8 @@ async function forward(
     if (method === "POST") headers.set("Content-Type", "application/json");
     if (cookieHeader) headers.set("Cookie", cookieHeader);
     if (xsrfToken) headers.set("X-XSRF-TOKEN", xsrfToken);
+    if (stateful.referer) headers.set("Referer", stateful.referer);
+    if (stateful.origin) headers.set("Origin", stateful.origin);
 
     const response = await httpRequest(`${getApiBaseUrl()}${upstreamPath}`, {
       method,
@@ -69,7 +74,7 @@ async function forward(
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const cookieHeader = browserCookieHeader(request);
 
-  const result = await forward(GET_UPSTREAM_PATH, "GET", cookieHeader, null);
+  const result = await forward(GET_UPSTREAM_PATH, "GET", cookieHeader, null, statefulRequestHeaders(request));
 
   const text = await result.response.text();
   let json: unknown = null;
@@ -104,17 +109,20 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: true, message: "Invalid JSON body" }, { status: 400 });
   }
 
+  const stateful = statefulRequestHeaders(request);
+
   let result = await forward(
     POST_UPSTREAM_PATH,
     "POST",
     cookieHeader,
     xsrfToken,
+    stateful,
     JSON.stringify(body)
   );
 
   // Single CSRF self-heal retry, mirroring the patient-auth transport.
   if (result.response.status === 419) {
-    const reseed = await seedPatientCsrf(cookieHeader);
+    const reseed = await seedPatientCsrf(cookieHeader, stateful);
     const applied = applyReseedCookies(cookieHeader, reseed.setCookies);
     cookieHeader = applied.cookieHeader;
     if (applied.xsrfToken) xsrfToken = applied.xsrfToken;
@@ -124,6 +132,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       "POST",
       cookieHeader,
       xsrfToken,
+      stateful,
       JSON.stringify(body)
     );
     retry.setCookies.unshift(...reseed.setCookies);

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { browserCookieHeader, isSecureRequest, relayableSetCookies } from "@/lib/patient-auth/cookies";
+import { browserCookieHeader, isSecureRequest, relayableSetCookies, statefulRequestHeaders } from "@/lib/patient-auth/cookies";
 import { readPatientBookings } from "@/lib/patient-bookings-server";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: false, type: "invalid-payload" }, { status: 400, headers: privateHeaders });
   }
   try {
-    const result = await readPatientBookings(browserCookieHeader(request), kind, page, bucket);
+    const result = await readPatientBookings(browserCookieHeader(request), statefulRequestHeaders(request), kind, page, bucket);
     const response = NextResponse.json(result.body, { status: result.status, headers: privateHeaders });
     for (const cookie of relayableSetCookies(result.setCookies, isSecureRequest(request))) response.headers.append("Set-Cookie", cookie);
     return response;

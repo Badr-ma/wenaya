@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { browserCookieHeader, isSecureRequest, relayableSetCookies } from "@/lib/patient-auth/cookies";
+import { browserCookieHeader, isSecureRequest, relayableSetCookies, statefulRequestHeaders } from "@/lib/patient-auth/cookies";
 import { fetchPatientMe } from "@/lib/patient-auth/transport";
 import { mapPatientOutcome } from "@/lib/patient-auth/response";
 
@@ -15,7 +15,7 @@ import { mapPatientOutcome } from "@/lib/patient-auth/response";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const result = await fetchPatientMe(browserCookieHeader(request));
+  const result = await fetchPatientMe(browserCookieHeader(request), statefulRequestHeaders(request));
   const built = mapPatientOutcome(result.outcome);
 
   const res = NextResponse.json(built.body, { status: built.status });

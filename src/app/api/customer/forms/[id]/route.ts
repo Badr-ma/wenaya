@@ -1,7 +1,7 @@
 import { httpRequest } from "@/lib/http-request";
 import { NextResponse, type NextRequest } from "next/server";
 import { getApiBaseUrl } from "@/lib/api-base";
-import { applyReseedCookies, browserCookieHeader, collectSetCookies, isSecureRequest, relayableSetCookies } from "@/lib/patient-auth/cookies";
+import { applyReseedCookies, browserCookieHeader, collectSetCookies, isSecureRequest, relayableSetCookies, statefulRequestHeaders } from "@/lib/patient-auth/cookies";
 import { readXsrfHeaderFromCookie } from "@/lib/patient-auth/csrf";
 import { seedPatientCsrf } from "@/lib/patient-auth/transport";
 
@@ -47,6 +47,9 @@ async function forward(request: NextRequest, { params }: Context) {
     });
     const cookie = browserCookieHeader(request);
     const token = readXsrfHeaderFromCookie(request);
+    const stateful = statefulRequestHeaders(request);
+    if (stateful.referer) headers.set("Referer", stateful.referer);
+    if (stateful.origin) headers.set("Origin", stateful.origin);
     if (cookie) headers.set("Cookie", cookie);
     if (token) headers.set("X-XSRF-TOKEN", token);
     if (submit) headers.set("Content-Type", "application/json");
@@ -58,7 +61,7 @@ async function forward(request: NextRequest, { params }: Context) {
     let upstream = await fetchForm();
     let refreshedCookies: string[] = [];
     if (submit && upstream.status === 419) {
-      const refresh = await seedPatientCsrf(cookie);
+      const refresh = await seedPatientCsrf(cookie, stateful);
       refreshedCookies = refresh.setCookies;
       const applied = applyReseedCookies(cookie, refreshedCookies);
       if (applied.cookieHeader) headers.set("Cookie", applied.cookieHeader);

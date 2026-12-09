@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { browserCookieHeader, isSecureRequest, relayableSetCookies } from "@/lib/patient-auth/cookies";
+import { browserCookieHeader, isSecureRequest, relayableSetCookies, statefulRequestHeaders } from "@/lib/patient-auth/cookies";
 import { fetchPatientProfile } from "@/lib/patient-auth/transport";
 import { mapPatientOutcome } from "@/lib/patient-auth/response";
 import { normalizePatientProfile, type PatientProfile } from "@/lib/patient-auth/profile";
@@ -26,7 +26,7 @@ type ProfileEnvelope = Parameters<typeof normalizePatientProfile>[0];
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const result = await fetchPatientProfile(browserCookieHeader(request));
+  const result = await fetchPatientProfile(browserCookieHeader(request), statefulRequestHeaders(request));
   const built = mapPatientOutcome(result.outcome);
 
   const res =

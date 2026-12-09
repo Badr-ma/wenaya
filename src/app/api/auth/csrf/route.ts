@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { browserCookieHeader, isSecureRequest, relayableSetCookies } from "@/lib/patient-auth/cookies";
+import { browserCookieHeader, isSecureRequest, relayableSetCookies, statefulRequestHeaders } from "@/lib/patient-auth/cookies";
 import { seedPatientCsrf } from "@/lib/patient-auth/transport";
 
 /**
@@ -20,7 +20,7 @@ import { seedPatientCsrf } from "@/lib/patient-auth/transport";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const result = await seedPatientCsrf(browserCookieHeader(request));
+  const result = await seedPatientCsrf(browserCookieHeader(request), statefulRequestHeaders(request));
 
   if (result.outcome.status === null) {
     return NextResponse.json(

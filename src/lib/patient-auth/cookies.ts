@@ -37,6 +37,34 @@ export function collectSetCookies(headers: Headers): string[] {
 
 const SET_COOKIE_NAME_RE = /^\s*([^=;\s]+)=([^;]*)/;
 
+/** The Referer/Origin pair forwarded upstream so Laravel Sanctum honors the session cookie. */
+export interface StatefulHeaders {
+  referer?: string;
+  origin?: string;
+}
+
+/**
+ * The browser's `Referer`/`Origin` headers, to be forwarded verbatim on every
+ * upstream call that carries the session cookie.
+ *
+ * Laravel Sanctum treats a request as a "stateful first-party request" — i.e.
+ * one whose cookie session is honored by `auth:sanctum` — ONLY when the
+ * upstream `Referer` (or `Origin`) host matches `SANCTUM_STATEFUL_DOMAINS`
+ * (`EnsureFrontendRequestsAreStateful::fromFrontend`). The BFF calls the
+ * backend server-to-server, so without forwarding these headers every
+ * authenticated `/api/v1` call returns 401 even though the browser holds a
+ * perfectly valid `we_session` cookie — the exact "login succeeds, then the
+ * app logs out" symptom.
+ */
+export function statefulRequestHeaders(req: { headers: Headers }): StatefulHeaders {
+  const referer = req.headers.get("referer");
+  const origin = req.headers.get("origin");
+  return {
+    ...(referer ? { referer } : {}),
+    ...(origin ? { origin } : {}),
+  };
+}
+
 /**
  * Whether the app itself is served over https, which decides if a `Secure`
  * attribute may be relayed. Read from the proxy header first (production sits

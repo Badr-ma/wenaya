@@ -21,6 +21,8 @@ type RequestOptions = {
   body?: unknown;
   bodyFormat?: "json";
   companyId?: string;
+  referer?: string;
+  origin?: string;
 };
 
 async function requestUpstream(options: RequestOptions): Promise<ProfileProxyResult> {
@@ -31,6 +33,8 @@ async function requestUpstream(options: RequestOptions): Promise<ProfileProxyRes
     if (options.companyId) headers.set("company", options.companyId);
     if (options.cookieHeader) headers.set("Cookie", options.cookieHeader);
     if (options.xsrfToken) headers.set("X-XSRF-TOKEN", options.xsrfToken);
+    if (options.referer) headers.set("Referer", options.referer);
+    if (options.origin) headers.set("Origin", options.origin);
 
     let body: BodyInit | undefined;
     if (options.bodyFormat === "json") {
@@ -88,7 +92,10 @@ export async function forwardPatientProfileRequest(
   const first = await requestUpstream(options);
   if (options.method === "GET" || first.status !== 419) return first;
 
-  const reseed = await seedPatientCsrf(options.cookieHeader);
+  const reseed = await seedPatientCsrf(options.cookieHeader, {
+    referer: options.referer,
+    origin: options.origin,
+  });
   const applied = applyReseedCookies(options.cookieHeader, reseed.setCookies);
   const retry = await requestUpstream({
     ...options,

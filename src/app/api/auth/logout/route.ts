@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { PATIENT_AUTH_ENABLED } from "@/lib/patient-auth/config";
-import { browserCookieHeader, isSecureRequest, relayableSetCookies } from "@/lib/patient-auth/cookies";
+import { browserCookieHeader, isSecureRequest, relayableSetCookies, statefulRequestHeaders } from "@/lib/patient-auth/cookies";
 import { readXsrfHeaderFromCookie } from "@/lib/patient-auth/csrf";
 import { submitPatientLogout } from "@/lib/patient-auth/transport";
 import { mapPatientOutcome, notEnabledResponse } from "@/lib/patient-auth/response";
@@ -25,6 +25,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const result = await submitPatientLogout({
     cookieHeader: browserCookieHeader(request),
     xsrfHeader: readXsrfHeaderFromCookie(request),
+    ...statefulRequestHeaders(request),
   });
   const built = mapPatientOutcome(result.outcome);
 

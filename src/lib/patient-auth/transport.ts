@@ -27,7 +27,7 @@ import {
   PATIENT_REGISTER_PATH,
   PATIENT_TIMEOUT_MS,
 } from "./config";
-import { applyReseedCookies, collectSetCookies } from "./cookies";
+import { applyReseedCookies, collectSetCookies, type StatefulHeaders } from "./cookies";
 import type { UpstreamOutcome } from "./response";
 
 /** Upstream outcome plus any `Set-Cookie` values to relay to the browser. */
@@ -40,6 +40,13 @@ interface ForwardOptions {
   cookieHeader?: string;
   xsrfHeader?: string | null;
   body?: unknown;
+  /**
+   * The browser's `Referer`/`Origin` (see `statefulRequestHeaders`). Sanctum
+   * only honors the cookie session when one of them matches
+   * `SANCTUM_STATEFUL_DOMAINS`; without them authenticated calls return 401.
+   */
+  referer?: string | null;
+  origin?: string | null;
 }
 
 /** Single shared timeout controller for one upstream call. */
@@ -80,6 +87,8 @@ function baseHeaders(opts: ForwardOptions, method: "GET" | "POST"): Headers {
   if (method === "POST") headers.set("Content-Type", "application/json");
   if (opts.cookieHeader) headers.set("Cookie", opts.cookieHeader);
   if (opts.xsrfHeader) headers.set("X-XSRF-TOKEN", opts.xsrfHeader);
+  if (opts.referer) headers.set("Referer", opts.referer);
+  if (opts.origin) headers.set("Origin", opts.origin);
   return headers;
 }
 
@@ -87,18 +96,18 @@ function baseHeaders(opts: ForwardOptions, method: "GET" | "POST"): Headers {
  * GET /sanctum/csrf-cookie → 204 + we_session (and on session rotation, a fresh
  * XSRF-TOKEN). Always relays every upstream Set-Cookie to the caller unchanged.
  */
-export async function seedPatientCsrf(cookieHeader?: string): Promise<TransportResult> {
+export async function seedPatientCsrf(cookieHeader?: string, stateful?: StatefulHeaders): Promise<TransportResult> {
   return fetchUpstream(PATIENT_CSRF_PATH, {
     method: "GET",
-    headers: baseHeaders({ cookieHeader }, "GET"),
+    headers: baseHeaders({ cookieHeader, ...stateful }, "GET"),
   });
 }
 
 /** GET /api/v1/customer → the current patient session, or 401 when anonymous. */
-export async function fetchPatientMe(cookieHeader?: string): Promise<TransportResult> {
+export async function fetchPatientMe(cookieHeader?: string, stateful?: StatefulHeaders): Promise<TransportResult> {
   return fetchUpstream(PATIENT_ME_PATH, {
     method: "GET",
-    headers: baseHeaders({ cookieHeader }, "GET"),
+    headers: baseHeaders({ cookieHeader, ...stateful }, "GET"),
     cache: "no-store",
   });
 }
@@ -109,12 +118,13 @@ export function fetchPatientBookings(
   kind: "appointments" | "groups",
   page: number,
   bucket: "today" | "upcoming" | "past",
+  stateful?: StatefulHeaders,
 ): Promise<TransportResult> {
   const query = new URLSearchParams({ page: String(page) });
   if (kind === "appointments") query.set("pageType", bucket === "upcoming" ? "upcomming" : bucket);
   const endpoint = kind === "groups" ? "getAppointmentsGroupByCustomer" : "getAppointmentsByCustomer";
   return fetchUpstream(`/api/v1/${endpoint}?${query}`, {
-    method: "GET", headers: baseHeaders({ cookieHeader }, "GET"), cache: "no-store",
+    method: "GET", headers: baseHeaders({ cookieHeader, ...stateful }, "GET"), cache: "no-store",
   });
 }
 
@@ -124,10 +134,10 @@ export function fetchPatientBookings(
  * route strips any extra upstream envelope fields (wallet, legal_guardian_id,
  * raw arrays) before the normalized PatientProfile ever leaves the server.
  */
-export async function fetchPatientProfile(cookieHeader?: string): Promise<TransportResult> {
+export async function fetchPatientProfile(cookieHeader?: string, stateful?: StatefulHeaders): Promise<TransportResult> {
   return fetchUpstream(PATIENT_PROFILE_PATH, {
     method: "GET",
-    headers: baseHeaders({ cookieHeader }, "GET"),
+    headers: baseHeaders({ cookieHeader, ...stateful }, "GET"),
   });
 }
 

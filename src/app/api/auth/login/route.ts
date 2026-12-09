@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { PATIENT_AUTH_ENABLED, PATIENT_BODY_MAX_CHARS } from "@/lib/patient-auth/config";
-import { browserCookieHeader, isSecureRequest, relayableSetCookies } from "@/lib/patient-auth/cookies";
+import { browserCookieHeader, isSecureRequest, relayableSetCookies, statefulRequestHeaders } from "@/lib/patient-auth/cookies";
 import { readXsrfHeaderFromCookie } from "@/lib/patient-auth/csrf";
 import { submitPatientLogin } from "@/lib/patient-auth/transport";
 import { invalidPayloadResponse, mapPatientOutcome, notEnabledResponse } from "@/lib/patient-auth/response";
@@ -53,10 +53,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const result = await submitPatientLogin({
     cookieHeader: browserCookieHeader(request),
     xsrfHeader: readXsrfHeaderFromCookie(request),
+    ...statefulRequestHeaders(request),
     body: { email: body.email, password: body.password },
   });
   const built = mapPatientOutcome(result.outcome);
-  console.log("login result", result);
 
   const res = NextResponse.json(built.body, { status: built.status });
   for (const sc of relayableSetCookies(result.setCookies, isSecureRequest(request))) {
