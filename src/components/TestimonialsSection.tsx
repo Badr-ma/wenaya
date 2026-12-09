@@ -29,7 +29,7 @@ type GridItem = TestimonialItem | AwardItem;
 function TestimonialCard({ item }: { item: TestimonialItem }): React.JSX.Element {
   return (
     <div
-      className="min-w-0 rounded-[22px] border border-[rgba(184,138,90,0.1)] bg-white p-6 sm:p-8 lg:p-10 transition-all duration-500 hover:border-[rgba(184,138,90,0.25)] hover:shadow-md hover:-translate-y-0.5"
+      className="flex h-[270px] min-w-0 flex-col rounded-[22px] border border-[rgba(184,138,90,0.1)] bg-white p-6 sm:h-[280px] sm:p-8 lg:h-[300px] lg:p-10 transition-all duration-500 hover:border-[rgba(184,138,90,0.25)] hover:shadow-md hover:-translate-y-0.5"
     >
       <div className="mb-3 text-[#B88A5A] text-2xl leading-none tracking-[0.12em]" aria-label={`${item.rating} out of 5 stars`}>
         {"★".repeat(Math.round(item.rating))}
@@ -37,7 +37,7 @@ function TestimonialCard({ item }: { item: TestimonialItem }): React.JSX.Element
       <p className="line-clamp-5 text-[#0B1220] text-[14px] lg:text-[15px] leading-relaxed break-words">
         “{item.quote}”
       </p>
-      <p className="text-[#0B1220] text-[14px] lg:text-[15px] font-semibold mt-4 break-words">{item.name}</p>
+      <p className="mt-auto pt-4 text-[#0B1220] text-[14px] lg:text-[15px] font-semibold break-words">{item.name}</p>
     </div>
   );
 }
@@ -45,12 +45,12 @@ function TestimonialCard({ item }: { item: TestimonialItem }): React.JSX.Element
 function AwardCard({ item }: { item: AwardItem }): React.JSX.Element {
   return (
     <div
-      className="min-h-[140px] min-w-0 rounded-[22px] bg-[#ECE7DD] flex flex-col items-center justify-center p-6 sm:p-8 lg:p-10 transition-all duration-400 group"
+      className="min-h-[140px] min-w-0 rounded-[22px] bg-[#ECE7DD] flex flex-col items-center justify-center p-6 sm:p-8 lg:h-[180px] lg:min-h-0 lg:p-6 transition-all duration-400 group"
     >
       <span className="text-[#0B1220] font-heading font-bold text-2xl sm:text-[30px] text-center leading-tight transition-all duration-300 group-hover:text-[#B88A5A]">
         {item.title}
       </span>
-      <span className="text-[#2B2F36] text-[14px] lg:text-[15px] text-center mt-2 max-w-[25ch] leading-relaxed transition-all duration-300 group-hover:text-[#2B2F36]/80">
+      <span className="text-[#2B2F36] text-[14px] lg:text-[15px] text-center mt-2 max-w-[30ch] leading-relaxed transition-all duration-300 group-hover:text-[#2B2F36]/80 lg:line-clamp-3">
         {item.subtitle}
       </span>
     </div>
@@ -138,7 +138,7 @@ export default function TestimonialsSection({ reviews = [], reviewCount, rating 
 
         <div className="hidden xl:flex w-full gap-6 items-start">
           {columns.map((column, columnIndex) => (
-            <GridCell key={columnIndex} className={columnIndex === 1 ? "mt-20" : columnIndex === 3 ? "mt-[120px]" : undefined}>
+            <GridCell key={columnIndex} className={columnIndex === 1 || columnIndex === 3 ? "mt-10" : undefined}>
               {column.map((item, itemIndex) => {
                 const index = columns.slice(0, columnIndex).reduce((total, prior) => total + prior.length, 0) + itemIndex;
                 return <div key={`${item.type}-${index}`} ref={setRef(index)}>

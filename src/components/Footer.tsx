@@ -135,10 +135,12 @@ export default function Footer({ content }: FooterProps): React.JSX.Element {
                     ))}
                   </ul>
                 </div>
-                <div>
-                  <h4 className="text-white/30 font-heading font-semibold text-xs mb-3 lg:mb-6 uppercase tracking-[0.15em]">
-                    {t("footer.infosLegales.title")}
-                  </h4>
+                <div className="col-span-2 lg:col-span-2">
+                  <div className="mb-3 lg:mb-6">
+                    <h4 className="text-white/30 font-heading font-semibold text-xs uppercase tracking-[0.15em]">
+                      {t("footer.infosLegales.title")}
+                    </h4>
+                  </div>
                   <ul className="space-y-2 lg:space-y-3">
                     {legalLinks.map((label: string, i: number) => (
                       <li key={label}>
@@ -148,6 +150,13 @@ export default function Footer({ content }: FooterProps): React.JSX.Element {
                       </li>
                     ))}
                   </ul>
+                  <DataProtectionNotice
+                    locale={locale}
+                    showLogo
+                    showPrivacyLink={false}
+                    compact
+                    className="mt-4 border-t border-white/[0.08] pt-3"
+                  />
                 </div>
                 <div className="col-span-2 lg:col-span-1">
                   <h4 className="text-white/30 font-heading font-semibold text-xs mb-3 lg:mb-6 uppercase tracking-[0.15em]">
@@ -183,7 +192,7 @@ export default function Footer({ content }: FooterProps): React.JSX.Element {
           </div>
         </div>
       </div>
-    <div className="max-w-7xl mx-auto px-6 pb-6 text-white/60"><DataProtectionNotice locale={locale} /><button type="button" onClick={() => window.dispatchEvent(new Event("wenaya:open-cookie-settings"))} className="mt-2 text-xs underline underline-offset-4">{locale === "fr" ? "Préférences cookies" : "Cookie preferences"}</button></div>
+    <div className="max-w-7xl mx-auto px-6 pb-6 text-white/60"><button type="button" onClick={() => window.dispatchEvent(new Event("wenaya:open-cookie-settings"))} className="mt-2 text-xs underline underline-offset-4">{locale === "fr" ? "Préférences cookies" : "Cookie preferences"}</button></div>
     </footer>
   );
 }

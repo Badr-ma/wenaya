@@ -329,7 +329,7 @@ export default function SessionsExplorer({
         className="hp-track flex gap-3 md:gap-6 overflow-x-auto snap-x snap-mandatory overscroll-x-contain cursor-grab select-none"
       >
 {sessions.map((s, i) => (
-          <div key={s.slug} className={`hp-slide shrink-0 snap-start ${PANEL_WIDTH}`}>
+          <div key={s.slug} className={`hp-slide flex shrink-0 snap-start flex-col ${PANEL_WIDTH}`}>
             <Link
               href={s.href}
               aria-label={exploreAria.replace("{title}", s.title)}
@@ -349,8 +349,8 @@ export default function SessionsExplorer({
               </div>
             </Link>
 
-            <div className="mt-4 sm:mt-5 pr-1">
-              <span className="flex items-center gap-2 flex-wrap">
+            <div className="mt-4 sm:mt-5 flex flex-1 flex-col pr-1">
+              <span className="flex min-h-9 max-h-9 items-start gap-2 overflow-hidden flex-wrap">
                 <span className="text-[#B88A5A] text-[11px] font-semibold tracking-[0.2em] uppercase">
                   {s.type}
                 </span>
@@ -385,18 +385,18 @@ export default function SessionsExplorer({
                 className="group/title block outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B88A5A]"
               >
                 <h3
-                  className="heading-serif text-[#0B1220] leading-tight mt-1.5 transition-colors group-hover/title:text-[#B88A5A]"
+                  className="heading-serif mt-1.5 min-h-[2.5em] line-clamp-2 text-[#0B1220] leading-tight transition-colors group-hover/title:text-[#B88A5A]"
                   style={{ fontSize: "clamp(1.2rem, 1.4vw, 1.65rem)" }}
                 >
                   {s.title}
                 </h3>
               </Link>
 
-              <p className="mt-2 text-[#0B1220]/60 text-sm sm:text-[15px] leading-relaxed">
+              <p className="mt-2 min-h-[4.5rem] line-clamp-3 text-[#0B1220]/60 text-sm sm:text-[15px] leading-relaxed">
                 {s.summary}
               </p>
 
-              <div className="mt-4 sm:mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="mt-auto pt-4 sm:pt-5 flex flex-col sm:flex-row sm:items-center gap-3">
                 <Link
                   href={s.bookingHref}
                   aria-label={bookNowAria.replace("{title}", s.title)}

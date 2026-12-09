@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import type { HomepageConfig, HomepageSection, BlogContent } from "@/lib/homepage-types";
 import type { Specialist } from "@/lib/specialistes";
 import type { GmbClubReview } from "@/lib/gmb-club-reviews";
-import type { GroupSession } from "@/lib/group-sessions";
 import { SECTION_META } from "@/lib/homepage-types";
 import SectionBreak from "@/components/SectionBreak";
 import {
@@ -23,7 +22,6 @@ const TestimonialsSection = dynamic(() => import("@/components/TestimonialsSecti
 const Footer = dynamic(() => import("@/components/Footer"), { ssr: true });
 const ExpertiseSection = dynamic(() => import("@/components/about/ExpertiseSection"), { ssr: true });
 const BlogSection = dynamic(() => import("@/components/blog/BlogSection"), { ssr: true });
-const CoursAteliers = dynamic(() => import("@/components/CoursAteliers"), { ssr: true });
 
 function Spacer() {
   return <div className="h-4 sm:h-6" />;
@@ -42,8 +40,6 @@ export default function HomepageRenderer({
   reviews,
   reviewCount,
   rating,
-  groupSessions = [],
-  groupSessionsLoadError = false,
 }: {
   config: HomepageConfig;
   experts?: Specialist[];
@@ -51,18 +47,15 @@ export default function HomepageRenderer({
   reviews?: GmbClubReview[];
   reviewCount?: number;
   rating?: number;
-  groupSessions?: GroupSession[];
-  groupSessionsLoadError?: boolean;
 }) {
   const sections = useMemo(() => {
     return [...config.sections]
-      .filter((s) => s.enabled)
+      .filter((s) => s.enabled && s.type !== "cours-ateliers")
       .sort((a, b) => a.order - b.order);
   }, [config]);
 
   const contentSections = useMemo(() => sections.filter((s) => s.type !== "footer"), [sections]);
   const footerSections = useMemo(() => sections.filter((s) => s.type === "footer").slice(0, 1), [sections]);
-  const hasConfiguredSessionsSection = contentSections.some((section) => section.type === "cours-ateliers");
 
   // Rendered order: content sections then footer sections (matches prior
   // behavior so theme break continuity runs across the two groups).
@@ -105,8 +98,6 @@ export default function HomepageRenderer({
           reviews={reviews}
           reviewCount={reviewCount}
           rating={rating}
-          groupSessions={groupSessions}
-          groupSessionsLoadError={groupSessionsLoadError}
         />
       </SectionWrapper>
     </span>
@@ -116,11 +107,6 @@ export default function HomepageRenderer({
     <div className="flex flex-col min-h-screen">
       <main>
         {contentSections.map((section, i) => renderSection(section, separators[i]))}
-        {!hasConfiguredSessionsSection && (
-          <div data-section-bg="dark">
-            <CoursAteliers initialSessions={groupSessions} initialLoadError={groupSessionsLoadError} />
-          </div>
-        )}
       </main>
       {footerSections[0]
         ? renderSection(footerSections[0], separators[contentSections.length])
@@ -136,8 +122,6 @@ function SectionComponent({
   reviews,
   reviewCount,
   rating,
-  groupSessions,
-  groupSessionsLoadError,
 }: {
   section: HomepageSection;
   experts?: Specialist[];
@@ -145,8 +129,6 @@ function SectionComponent({
   reviews?: GmbClubReview[];
   reviewCount?: number;
   rating?: number;
-  groupSessions: GroupSession[];
-  groupSessionsLoadError: boolean;
 }) {
   switch (section.type) {
     case "hero":
@@ -171,14 +153,6 @@ function SectionComponent({
       // CMS schema and editor support are all kept intact — only the public
       // render of this section is suppressed.
       return null;
-    case "cours-ateliers":
-      return (
-        <CoursAteliers
-          content={section.content}
-          initialSessions={groupSessions}
-          initialLoadError={groupSessionsLoadError}
-        />
-      );
     case "footer":
       return <Footer content={section.content} />;
     case "blog":

@@ -291,6 +291,10 @@ export default function BookingPanel({
 
   /** Apply a time choice and mirror it into the URL query. */
   function chooseSlot(slot: LiveGroupSessionSlot | null): void {
+    if (slot?.id !== selectedSlotId) {
+      setStatus("idle");
+      setErrorReason(null);
+    }
     setSelectedSlotId(slot?.id ?? null);
     if (slot === null) {
       clearSlotParams();
@@ -304,6 +308,8 @@ export default function BookingPanel({
   /** Clear the current choice and drop it from the URL. */
   function clearSelection(): void {
     setSelectedSlotId(null);
+    setStatus("idle");
+    setErrorReason(null);
     clearSlotParams();
   }
 
@@ -427,6 +433,7 @@ export default function BookingPanel({
                     aria-pressed={active}
                     aria-label={p.full}
                     onClick={() => {
+                      if (active) return;
                       setSelectedDate(date);
                       clearSelection();
                     }}
