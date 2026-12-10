@@ -190,7 +190,9 @@ export default function BookingPanel({
     errorReason === "unauthenticated"
       ? labels.bookingErrorSession
       : errorReason === "validation"
-        ? labels.bookingErrorSlot
+        ? workshopSchedule
+          ? locale === "fr" ? "Cet atelier n’est plus disponible à la réservation." : "This workshop is no longer available to book."
+          : labels.bookingErrorSlot
         : errorReason === "feed-unavailable"
           ? labels.bookingErrorFeed
           : errorReason === "group-full"
@@ -363,11 +365,13 @@ export default function BookingPanel({
         >
           {sessionTitle}
         </h3>
-        <p className="mt-1.5 text-[#2B2F36]/60 text-[13px] leading-relaxed">
-          {standaloneSchedule
-            ? locale === "fr" ? "Une séance unique, à la date et à l’heure indiquées ci-dessous." : "One standalone session at the date and time shown below."
-            : labels.panelSub}
-        </p>
+        {!workshopSchedule && (
+          <p className="mt-1.5 text-[#2B2F36]/60 text-[13px] leading-relaxed">
+            {standaloneSchedule
+              ? locale === "fr" ? "Une séance unique, à la date et à l’heure indiquées ci-dessous." : "One standalone session at the date and time shown below."
+              : labels.panelSub}
+          </p>
+        )}
       </div>
 
       {/* Facts · coach (2) — duration (3) — price (4) — location (5) */}
