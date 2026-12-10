@@ -45,7 +45,7 @@ export default function CustomerForm({ id, customerId, locale }: {
   const fr = locale === "fr";
   const url = "/api/customer/forms/" + encodeURIComponent(id);
   const [attempt, setAttempt] = useState(0);
-  const [load, setLoad] = useState<{ attempt: number; form: FormDefinition | null }>();
+  const [load, setLoad] = useState<{ attempt: number; form: FormDefinition | null; token?: string }>();
   const draftKey = "customer-form:" + JSON.stringify([id, customerId]);
   const [answers, setAnswers] = useState<Answers>(() => {
     try {
@@ -70,7 +70,7 @@ export default function CustomerForm({ id, customerId, locale }: {
       headers: { company: localStorage.getItem("selectedCompany") || "1" },
     }).then(async response => {
       const payload = response.ok ? await response.json() : null;
-      if (!controller.signal.aborted) setLoad({ attempt, form: validForm(payload?.form) ? payload.form : null });
+      if (!controller.signal.aborted) setLoad({ attempt, form: validForm(payload?.form) ? payload.form : null, token: payload?.layout_token });
     }).catch(() => {
       if (!controller.signal.aborted) setLoad({ attempt, form: null });
     });
@@ -118,7 +118,11 @@ export default function CustomerForm({ id, customerId, locale }: {
       const response = await httpRequest(url, {
         method: "POST",
         headers: { "Content-Type": "application/json", company: localStorage.getItem("selectedCompany") || "1" },
-        body: JSON.stringify({ answers, customer_id: customerId }),
+        body: JSON.stringify({
+          answers: Object.fromEntries(form.sections.flatMap(item => item.fields).filter(field => Object.prototype.hasOwnProperty.call(answers, field.id)).map(field => [field.id, answers[field.id]])),
+          customer_id: customerId,
+          layout_token: load?.token,
+        }),
       });
       const payload = await response.json();
       if (response.ok && payload?.success !== false && payload?.error !== true) {
@@ -130,6 +134,14 @@ export default function CustomerForm({ id, customerId, locale }: {
         setAnswers({});
         setComplete(true);
         heading.current?.focus();
+        return;
+      }
+      if (response.status === 409) {
+        setStep(0);
+        setAttempt(previous => previous + 1);
+        setSubmitError(fr
+          ? "Le formulaire a changé. Vérifiez vos réponses avant de le renvoyer."
+          : "The form changed. Review your answers before submitting again.");
         return;
       }
       if (response.status === 422 && payload?.errors && typeof payload.errors === "object") {
