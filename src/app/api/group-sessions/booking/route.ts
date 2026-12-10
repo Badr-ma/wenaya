@@ -1,7 +1,8 @@
 import { httpRequest } from "@/lib/http-request";
 import { NextResponse, type NextRequest } from "next/server";
 import { getWenayaApiBase } from "@/lib/api/client";
-import { fetchGroupPrograms, type ApiGroupProgram } from "@/lib/group-sessions-api";
+import { fetchGroupPrograms, findBookableGroupChild, type ApiGroupProgram } from "@/lib/group-sessions-api";
+import { getParentGroupBooking } from "@/lib/group-sessions-active";
 import { applyReseedCookies, browserCookieHeader, statefulRequestHeaders } from "@/lib/patient-auth/cookies";
 import { readXsrfHeaderFromCookie } from "@/lib/patient-auth/csrf";
 import { fetchPatientProfile, seedPatientCsrf } from "@/lib/patient-auth/transport";
@@ -37,21 +38,9 @@ import { mapUpstreamJoinFailure } from "@/lib/group-session-booking-reason";
  * as somebody else. A patient session is therefore MANDATORY: anonymous callers
  * get the normalized 401 `unauthenticated` and no upstream write happens.
  *
- * WHY `event` IS THE DATED CHILD-SLOT ID (not the programme id):
- *   - the visitor books a DATE + TIME, and only a child slot carries those; the
- *     parent is the programme template, so sending it would discard the choice;
- *   - capacity and participant counts are per-slot in this backend
- *     (`group-sessions.ts`: "per-slot, not programme-wide"), so a registration
- *     must bind to the capacity-checked unit;
- *   - the slot id is already the documented booking identity of this app:
- *     `LiveGroupSessionSlot.id` — "Backend child-slot id — submitted with the
- *     booking request";
- *   - the backend's own "which classes can I filter" collection
- *     (`getAppointmentGroupFilterAttributes`) enumerates the dated active slots,
- *     not the parent programmes.
- * `sessionId` is still sent by the client and still used to prove that `slotId`
- * really belongs to that programme (a tampered pair is rejected below). For a
- * workshop, the programme itself is the bookable unit, so both IDs match.
+ * The event ID identifies a dated child for recurring classes and the parent
+ * for standalone classes and whole workshops. The live feed verifies the
+ * identity and schedule before the upstream registration.
  *
  * TIMESTAMPS. `joined_at` is Unix time in SECONDS (`Math.floor(Date.now()/1000)`),
  * the PHP/Laravel convention behind the documented `<unix>` placeholder (Carbon's
@@ -152,11 +141,12 @@ type SlotResolution =
 /**
  * Resolve the requested slot against the live programme feed.
  *
- * Liveness is taken from the backend's own `event_status` (it flips to
+ * For recurring children, liveness follows the backend's `event_status` (it flips to
  * `completed` once a slot is over — see `wenaya-group-sessions-api-contract.md`).
  * No extra local clock gate is applied on purpose: a same-day early slot can
  * already be "yesterday" in UTC, so a local date comparison would reject slots
- * the backend still considers bookable.
+ * the backend still considers bookable. Parent bookings have a separate
+ * local-start and registration check in the shared feed adapter.
  *
  * Returns the authoritative slot date/time, which the route compares with the
  * requested ones so a tampered date cannot book a different slot.
@@ -170,14 +160,11 @@ async function resolveLiveSlot(sessionId: number, slotId: number): Promise<SlotR
   }
   const program = programs.find((p) => p.id === sessionId);
   if (!program) return { kind: "not-found" };
-  const child = program.format === "workshop"
-    ? (sessionId === slotId && program.sessions?.length && program.registration_open !== false ? program : null)
-    : program.children.find((c) => c.id === slotId);
-  if (!child) return { kind: "not-found" };
-  // Only a live, still-active slot can receive a registration.
-  if (child.event_status !== "active") return { kind: "not-found" };
-  const date = child.event_date ?? "";
-  const time = (child.event_time ?? "").slice(0, 5);
+  const parent = slotId === sessionId ? getParentGroupBooking(program) : null;
+  const child = findBookableGroupChild(program, slotId);
+  if (!parent && child?.event_status !== "active") return { kind: "not-found" };
+  const date = parent?.date ?? child?.event_date ?? "";
+  const time = (parent?.time ?? child?.event_time ?? "").slice(0, 5);
   if (!ISO_DATE_RE.test(date) || !TIME_RE.test(time)) return { kind: "not-found" };
   return { kind: "ok", date, time, companyId: program.company_id ?? program.company?.id ?? 1 };
 }
@@ -458,7 +445,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   const payload = {
-    // Dated child slot id (see the header): the class the visitor actually joins.
+    // Verified child or parent event ID.
     event: value.slotId,
     participants: [
       {

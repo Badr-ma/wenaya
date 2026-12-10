@@ -17,8 +17,7 @@ import { invalidPayloadResponse, mapPatientOutcome, notEnabledResponse } from "@
  * When enabled, the session cookies set by Laravel are relayed to the browser
  * (the backend's own `Domain`/`Secure` attributes are dropped so the cookie is
  * stored host-only on this origin — see `relayableSetCookie`); no token or
- * session is stored on this box. This endpoint is intentionally NOT wired to
- * any UI.
+ * session is stored on this box.
  */
 export const dynamic = "force-dynamic";
 

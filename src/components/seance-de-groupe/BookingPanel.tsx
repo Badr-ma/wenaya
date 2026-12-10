@@ -1,7 +1,7 @@
 /**
  * Live group-session booking panel — the interactive slot-selection card embedded
  * in the hero of /seance-de-groupe/[slug] and /en/seance-de-groupe/[slug] for the
- * live backend programmes (Group Training, Jiu Jitsu Kids).
+ * live backend programmes (recurring classes, standalone classes, workshops).
  *
  * Client component. Renders ONLY for live sessions whose facts expose selectable
  * `slots` (backend-verified: id, date, time, price — never invented availability).
@@ -39,6 +39,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSWRConfig } from "swr";
 import { getTranslations } from "@/i18n";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -54,10 +55,12 @@ import {
   type GroupSessionBookingResult,
 } from "@/lib/group-session-booking-client";
 import { isNonRetryableBookingReason } from "@/lib/group-session-booking-reason";
+import { revalidateGroupSessionsFeed } from "@/lib/group-sessions-feed-state";
 
 const BRONZE = "#B88A5A";
 const BRONZE_DARK = "#9A7242";
 const VISIBLE_DATES = 5;
+const PANEL_BOTTOM_PADDING = "pb-5 sm:pb-6";
 
 /** Query params carrying the selected slot through the login round-trip. */
 const PARAM_SLOT = "slot";
@@ -71,8 +74,16 @@ type FailureReason = NonNullable<GroupSessionBookingResult["reason"]>;
 
 interface BookingPanelProps {
   slots: LiveGroupSessionSlot[];
+  /** Fixed schedule shown for a standalone class. */
+  standaloneSchedule?: {
+    date: string;
+    time: string;
+    available: boolean;
+    registrationOpen: boolean | null;
+  };
   workshopSchedule?: import("@/lib/group-sessions-api").WorkshopSession[];
-  workshopRegistrationOpen?: boolean;
+  workshopRegistrationOpen?: boolean | null;
+  parentBooking?: LiveGroupSessionSlot | null;
   /** Locale used for date formatting and the login route; defaults to "fr". */
   locale?: GroupSessionLocale;
   /** Backend programme id (`session.live.programId`) — stable identity. */
@@ -128,8 +139,10 @@ interface BookingPanelProps {
 
 export default function BookingPanel({
   slots,
+  standaloneSchedule,
   workshopSchedule,
   workshopRegistrationOpen,
+  parentBooking,
   locale = "fr",
   sessionId,
   sessionTitle,
@@ -137,6 +150,7 @@ export default function BookingPanel({
   labels,
 }: BookingPanelProps): React.JSX.Element {
   const router = useRouter();
+  const { mutate: mutateSharedFeed } = useSWRConfig();
   const dates = useMemo<string[]>(
     () => Array.from(new Set(slots.map((s) => s.date).filter((d): d is string => Boolean(d)))),
     [slots]
@@ -159,10 +173,7 @@ export default function BookingPanel({
     [slots, selectedDate]
   );
 
-  const selectedSlot = useMemo(
-    () => (workshopSchedule ? slots[0] : slots.find((s) => s.id === selectedSlotId)) ?? null,
-    [slots, selectedSlotId, workshopSchedule]
-  );
+  const selectedSlot = parentBooking ?? slots.find((slot) => slot.id === selectedSlotId) ?? null;
 
   const canContinue = selectedSlot !== null && workshopRegistrationOpen !== false;
   const busy = status === "checking" || status === "submitting";
@@ -208,6 +219,7 @@ export default function BookingPanel({
         setSelectedSlotId(slot.id);
         setStatus("done");
         clearSlotParams();
+        void revalidateGroupSessionsFeed(locale, mutateSharedFeed);
         return;
       }
       // A rejected slot must not stay selected: the visitor re-picks.
@@ -267,7 +279,7 @@ export default function BookingPanel({
       params.delete(PARAM_RESUME);
       replaceSearch(params);
     }
-    const restored = readSlotFromUrl(slots, params);
+    const restored = readSlotFromUrl(parentBooking ? [parentBooking] : slots, params);
     if (!restored) {
       if (params.get(PARAM_SLOT) !== null) clearSlotParams();
       return;
@@ -338,7 +350,7 @@ export default function BookingPanel({
     <div
       id="booking"
       aria-labelledby="booking-panel-title"
-      className="gs-panel rounded-2xl border border-[#0B1220]/10 bg-white shadow-[0_18px_40px_rgba(11,18,32,0.08)] overflow-hidden"
+      className="gs-panel rounded-2xl border border-[#0B1220]/10 bg-white shadow-[0_18px_40px_rgba(11,18,32,0.08)]"
     >
       {/* Header · eyebrow — session title (1) — sub */}
       <div className="px-5 sm:px-6 pt-5 sm:pt-6">
@@ -351,7 +363,11 @@ export default function BookingPanel({
         >
           {sessionTitle}
         </h3>
-        <p className="mt-1.5 text-[#2B2F36]/60 text-[13px] leading-relaxed">{labels.panelSub}</p>
+        <p className="mt-1.5 text-[#2B2F36]/60 text-[13px] leading-relaxed">
+          {standaloneSchedule
+            ? locale === "fr" ? "Une séance unique, à la date et à l’heure indiquées ci-dessous." : "One standalone session at the date and time shown below."
+            : labels.panelSub}
+        </p>
       </div>
 
       {/* Facts · coach (2) — duration (3) — price (4) — location (5) */}
@@ -377,7 +393,9 @@ export default function BookingPanel({
         {Boolean(facts.price?.trim()) && (
           <div className="gs-fact">
             <dt className="text-[10px] uppercase tracking-[0.18em] text-[#2B2F36]/45">
-              {workshopSchedule ? (locale === "fr" ? "Prix total" : "Total price") : labels.priceTitle}
+              {workshopSchedule
+                ? locale === "fr" ? "Prix total de l’atelier" : "Total workshop price"
+                : labels.priceTitle}
             </dt>
             <dd className="mt-0.5 text-[13.5px] font-semibold text-[#0B1220] tabular-nums">
               {facts.price} MAD
@@ -400,9 +418,31 @@ export default function BookingPanel({
         </div>
       </dl>
 
-      {workshopSchedule ? (
-        <section className="mt-4 border-t border-[#0B1220]/[0.08] px-5 pt-4 sm:px-6">
+      {standaloneSchedule ? (
+        <section className={`mt-4 border-t border-[#0B1220]/[0.08] px-5 pt-4 sm:px-6 ${PANEL_BOTTOM_PADDING}`}>
+          <h3 className="text-sm font-semibold">{locale === "fr" ? "Date et heure" : "Date and time"}</h3>
+          <div className="mt-2.5 flex items-center justify-between gap-3 rounded-xl border border-[#0B1220]/[0.12] bg-[#FAF8F4] px-4 py-3 text-sm">
+            <time dateTime={`${standaloneSchedule.date}T${standaloneSchedule.time}`} className="font-semibold text-[#0B1220]">
+              {dateParts(standaloneSchedule.date, locale).full}
+            </time>
+            <span className="tabular-nums text-[#0B1220]/75">{standaloneSchedule.time.slice(0, 5)}</span>
+          </div>
+          {!parentBooking && status !== "done" && (
+            <p className="mt-4 text-center text-sm text-[#2B2F36]/60">
+              {standaloneSchedule.registrationOpen === false
+                ? locale === "fr" ? "Inscriptions closes" : "Registration closed"
+                : locale === "fr" ? "Cette séance n’est actuellement pas disponible à la réservation." : "This session is currently unavailable for booking."}
+            </p>
+          )}
+        </section>
+      ) : workshopSchedule ? (
+        <section className={`mt-4 border-t border-[#0B1220]/[0.08] px-5 pt-4 sm:px-6 ${PANEL_BOTTOM_PADDING}`}>
           <h3 className="text-sm font-semibold">{locale === "fr" ? "Programme de l’atelier" : "Workshop schedule"}</h3>
+          <p className="mt-1 text-xs leading-relaxed text-[#2B2F36]/65">
+            {locale === "fr"
+              ? "Une seule réservation donne accès à toutes les séances programmées."
+              : "One reservation includes access to every scheduled session."}
+          </p>
           <ul className="mt-2 divide-y divide-[#0B1220]/10">
             {workshopSchedule.map(session => (
               <li key={session.id} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
@@ -411,7 +451,17 @@ export default function BookingPanel({
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-sm text-[#2B2F36]">{locale === "fr" ? "La réservation couvre toutes les séances. Paiement intégral auprès du cabinet." : "Your reservation covers every session. Pay the full amount at the practice."}</p>
+          {workshopRegistrationOpen === false && (
+            <p className="mt-4 text-center text-sm text-[#2B2F36]/60">{locale === "fr" ? "Inscriptions closes" : "Registration closed"}</p>
+          )}
+          {workshopRegistrationOpen === true && !parentBooking && status !== "done" && (
+            <p className="mt-4 text-center text-sm text-[#2B2F36]/60">{locale === "fr" ? "Cet atelier n’est actuellement pas disponible à la réservation." : "This workshop is currently unavailable for booking."}</p>
+          )}
+          {workshopRegistrationOpen == null && (
+            <p className="mt-4 text-center text-sm text-[#2B2F36]/60">
+              {locale === "fr" ? "Disponibilité des inscriptions à confirmer." : "Registration availability must be confirmed."}
+            </p>
+          )}
         </section>
       ) : <>
       {/* Date carousel (6) · windowed ≈5 visible dates */}
@@ -502,7 +552,7 @@ export default function BookingPanel({
       </div>
 
       {/* Time selection (7) · no capacity */}
-      {dates.length > 0 && (
+      {(dates.length > 0 || parentBooking || status === "done" || errorReason) && (
         <div className="mt-4 border-t border-[#0B1220]/[0.08] px-5 sm:px-6 pt-4">
           <span className="block text-[#B88A5A] text-[10px] font-semibold tracking-[0.22em] uppercase">
             {labels.timeLabel}
@@ -551,8 +601,8 @@ export default function BookingPanel({
       </>}
 
       {/* Pay-later (8) — authenticated booking request · or its confirmation */}
-      {dates.length > 0 && (
-        <div className="mt-4 border-t border-[#0B1220]/[0.08] px-5 sm:px-6 pt-4 pb-5 sm:pb-6">
+      {(dates.length > 0 || parentBooking || status === "done" || errorReason) && (
+        <div className={`mt-4 border-t border-[#0B1220]/[0.08] px-5 sm:px-6 pt-4 ${PANEL_BOTTOM_PADDING}`}>
           {status === "done" ? (
             <div
               role="status"
@@ -572,9 +622,7 @@ export default function BookingPanel({
               </p>
               {labels.bookingDoneText && (
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#2B2F36]/70 text-center">
-                  {workshopSchedule
-                    ? (locale === "fr" ? "Votre place est réservée pour toutes les séances. Réglez le prix total auprès du cabinet." : "Your seat is reserved for every session. Pay the full price at the practice.")
-                    : labels.bookingDoneText}
+                  {labels.bookingDoneText}
                 </p>
               )}
               {selectedSlot && !workshopSchedule && (
@@ -586,7 +634,7 @@ export default function BookingPanel({
             </div>
           ) : (
             <>
-              {!workshopSchedule && <div aria-live="polite" className="gs-selection min-h-[16px]">
+              {!workshopSchedule && !standaloneSchedule && <div aria-live="polite" className="gs-selection min-h-[16px]">
                 {selectedSlot ? (
                   <p className="text-[12.5px] font-semibold text-[#0B1220] tabular-nums">
                     {dateParts(selectedSlot.date ?? "", locale).full} ·{" "}
@@ -638,7 +686,7 @@ export default function BookingPanel({
                       boxShadow: "0 1px 0 rgba(255,255,255,0.14) inset, 0 6px 24px rgba(184,138,90,0.3)",
                     }}
                   >
-                    {busy ? busyLabel : errorReason ? labels.bookingRetry : workshopSchedule ? (locale === "fr" ? "Réserver et payer sur place" : "Reserve and pay later") : labels.payLaterCta}
+                    {busy ? busyLabel : errorReason ? labels.bookingRetry : labels.payLaterCta}
                     {!busy && (
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -659,8 +707,7 @@ export default function BookingPanel({
                     {workshopRegistrationOpen === false ? (locale === "fr" ? "Inscriptions closes" : "Registration closed") : labels.payLaterCta}
                   </span>
                 )}
-                {!workshopSchedule && <p className="text-[11px] leading-relaxed text-[#2B2F36]/45 text-center">{labels.payLaterHint}</p>}
-                {!workshopSchedule && <>
+                <p className="text-[11px] leading-relaxed text-[#2B2F36]/45 text-center">{labels.payLaterHint}</p>
                 <span
                   className="gs-payonline inline-flex items-center justify-center gap-2.5 h-10 w-full rounded-xl border border-[#0B1220]/[0.12] bg-[#F2EFE9]/70 px-6 text-[12.5px] font-semibold text-[#2B2F36]/45 select-none"
                   aria-disabled="true"
@@ -671,7 +718,6 @@ export default function BookingPanel({
                   </svg>
                 </span>
                 <p className="text-[11px] text-[#2B2F36]/40 text-center">{labels.payOnlineNote}</p>
-                </>}
                 <Link href={h(locale, "/privacy-policy")} className="text-sm underline underline-offset-4">
                   {getTranslations(locale).t("footer.privacyPolicy")}
                 </Link>

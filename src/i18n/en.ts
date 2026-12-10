@@ -2732,6 +2732,7 @@ const en: Translations = {
     successHeading: "Signed in",
     successBody: "You are now signed in to your Wenaya patient space.",
     backHome: "Back to home",
+    invalidCredentials: "The email address or password is incorrect.",
     errorGeneric: "Something went wrong. Please try again.",
     noAccount: "No account yet?",
     createAccount: "Create an account",
@@ -2812,7 +2813,7 @@ const en: Translations = {
     errors: {
       firstName: "Your first name is required.",
       lastName: "Your last name is required.",
-      email: "A valid email address is required.",
+      email: "This address was not accepted. Check its format, or sign in if you already have an account.",
       password: "A password is required.",
       phone: "A phone number is required.",
       generic: "Something went wrong. Please try again.",

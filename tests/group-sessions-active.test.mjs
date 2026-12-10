@@ -25,7 +25,8 @@ import assert from "node:assert/strict";
 
 process.env.WENAYA_API_URL = "https://api.test";
 
-const { getActiveGroupSessions, resolveDetailSession } = await import("@/lib/group-sessions-active");
+const { getActiveGroupSessions, getParentGroupBooking, resolveDetailSession } = await import("@/lib/group-sessions-active");
+const { findBookableGroupChild } = await import("@/lib/group-sessions-api");
 
 // ─── Date helpers (durable across calendar dates) ───────────────────────
 
@@ -295,7 +296,7 @@ test("Jiu Jitsu Kids keeps the established URL and recurring slot IDs", async (t
   assert.deepEqual(session.live.slots.map(slot => slot.id), [81, 82]);
 });
 
-test("a multi-day workshop has one reservable group ID and keeps each session's hours", async (t) => {
+test("a multi-day workshop keeps its schedule without inventing a bookable ID", async (t) => {
   const sessions = [
     { id: 301, date: FUTURE, start_time: "09:00:00", end_time: "12:00:00" },
     { id: 302, date: isoOffset(31), start_time: "09:00:00", end_time: "17:00:00" },
@@ -311,7 +312,58 @@ test("a multi-day workshop has one reservable group ID and keeps each session's 
   assert.deepEqual(result.live.workshop.sessions, sessions);
   assert.equal(result.live.price, "8000");
   assert.equal(result.live.coach, "Amal A, Samir S");
-  assert.deepEqual(result.live.slots.map(slot => slot.id), [511]);
+  assert.deepEqual(result.live.slots, []);
+  assert.equal(result.live.slotCount, 0);
+});
+
+test("single-day, two-day, and multi-day workshops remain one program with a complete schedule", async (t) => {
+  const workshopCases = [
+    ["single-day", [
+      { id: 401, date: FUTURE, start_time: "09:00:00", end_time: "12:00:00" },
+    ]],
+    ["two-day", [
+      { id: 411, date: isoOffset(1), start_time: "09:00:00", end_time: "12:00:00" },
+      { id: 412, date: isoOffset(2), start_time: "13:00:00", end_time: "17:00:00" },
+    ]],
+    ["multi-day", [
+      { id: 421, date: isoOffset(1), start_time: "09:00:00", end_time: "12:00:00" },
+      { id: 422, date: isoOffset(2), start_time: "13:00:00", end_time: "17:00:00" },
+      { id: 423, date: isoOffset(3), start_time: "10:00:00", end_time: "16:00:00" },
+    ]],
+  ];
+
+  for (const [name, schedule] of workshopCases) {
+    await t.test(name, async (st) => {
+      const workshop = program({
+        id: 1100 + schedule.length,
+        format: "workshop",
+        event_slug: `workshop-${name}`,
+        price: "5000",
+        sessions: schedule,
+        registration_open: true,
+        // Even if the API includes child records, workshop dates are not
+        // individual reservations; only recurring programs use child slots.
+        children: [child({ id: 1900 + schedule.length })],
+      });
+      stubFetch(st, paginator([workshop]));
+      const localized = await resolveDetailSession(workshop.event_slug, "en");
+      assert.deepEqual(localized.live.workshop.sessions, schedule);
+      assert.equal(localized.live.price, "5000", "the program price is retained once");
+      assert.equal(localized.live.workshop.registrationOpen, true);
+      assert.deepEqual(localized.live.slots, []);
+      assert.equal(localized.live.slotCount, 0);
+    });
+  }
+});
+
+test("workshop registration state is unknown when the API omits registration_open", async (t) => {
+  const row = program({ format: "workshop", sessions: [
+    { id: 431, date: FUTURE, start_time: "09:00", end_time: "12:00" },
+  ] });
+  delete row.registration_open;
+  stubFetch(t, paginator([row]));
+  const session = await resolveDetailSession(row.event_slug, "fr");
+  assert.equal(session.live.workshop.registrationOpen, null);
 });
 
 test("a workshop fixture also resolves on the existing Jiu Jitsu Kids page", async (t) => {
@@ -325,5 +377,115 @@ test("a workshop fixture also resolves on the existing Jiu Jitsu Kids page", asy
   assert.equal(session.path, "/seance-de-groupe/jiu-jitsu-kids");
   assert.deepEqual(session.live.workshop.sessions, schedule);
   assert.equal(session.live.workshop.registrationOpen, false);
-  assert.deepEqual(session.live.slots.map(slot => slot.id), [269]);
+  assert.deepEqual(session.live.slots, []);
+});
+
+test("a childless class uses its real parent date and time for display, never as a slot", async (t) => {
+  const row = program({ id: 711, format: "class", event_date: FUTURE, event_time: "14:30:00", children: [] });
+  stubFetch(t, paginator([row]));
+  const [session] = await getActiveGroupSessions("fr");
+  assert.ok(session);
+  assert.equal(session.live.nextDate, FUTURE);
+  assert.equal(session.live.nextTime, "14:30:00");
+  assert.equal(session.live.slotCount, 0);
+  assert.deepEqual(session.live.slots, []);
+  assert.deepEqual(session.live.standalone, {
+    date: FUTURE,
+    time: "14:30:00",
+    available: true,
+    registrationOpen: null,
+  });
+});
+
+test("standalone class availability requires active future parent and known remaining capacity", async (t) => {
+  const standalone = (overrides = {}) => program({
+    format: "class",
+    event_date: FUTURE,
+    event_time: "19:00:00",
+    event_status: "active",
+    capacity: 20,
+    nbr_of_participants: 0,
+    children: [],
+    ...overrides,
+  });
+  stubFetch(t, paginator([
+    standalone({ id: 721 }),
+    standalone({ id: 722, event_status: "cancelled" }),
+    standalone({ id: 723, event_date: PAST }),
+    standalone({ id: 724, capacity: 20, nbr_of_participants: 20 }),
+    standalone({ id: 725, capacity: null }),
+    standalone({ id: 726, registration_open: false }),
+  ]));
+  const sessions = await getActiveGroupSessions("en");
+  const byId = new Map(sessions.map((session) => [session.live.programId, session.live]));
+  assert.equal(byId.get(721).standalone.available, true, "missing registration_open is not a closed registration");
+  assert.equal(byId.has(722), false, "cancelled parent events are excluded");
+  assert.equal(byId.has(723), false, "past parent dates are not active detail sessions");
+  assert.equal(byId.get(724).standalone.available, false, "full parent event cannot show a booking request action");
+  assert.equal(byId.get(725).standalone.available, false, "unknown capacity cannot be presented as available");
+  assert.equal(byId.get(726).standalone.available, false, "explicit registration closure is respected");
+  assert.ok(sessions.every((session) => session.live.slots.length === 0), "no parent ID is fabricated as a child slot");
+});
+
+test("recurring classes keep selectable child IDs and do not get standalone mode", async (t) => {
+  const datedChild = child({ id: 731, parent: 730, event_date: FUTURE, event_time: "18:00:00" });
+  stubFetch(t, paginator([program({ id: 730, format: "class", children: [datedChild] })]));
+  const [session] = await getActiveGroupSessions("fr");
+  assert.deepEqual(session.live.slots.map((slot) => slot.id), [731]);
+  assert.equal(session.live.standalone, undefined);
+  assert.equal(findBookableGroupChild({ ...program({ id: 730, format: "class", children: [datedChild] }) }, 731).id, 731);
+});
+
+test("missing and null children are normalized as childless schedules", async (t) => {
+  for (const [name, children] of [["missing", undefined], ["null", null]]) {
+    await t.test(name, async (st) => {
+      const row = program({ id: name === "missing" ? 712 : 713, event_date: FUTURE, event_time: "09:00", children });
+      if (children === undefined) delete row.children;
+      stubFetch(st, paginator([row]));
+      const [session] = await getActiveGroupSessions("en");
+      assert.ok(session);
+      assert.equal(session.live.nextDate, FUTURE);
+      assert.deepEqual(session.live.slots, []);
+    });
+  }
+});
+
+test("complete workshop schedule retains past days while availability needs a future day", async (t) => {
+  const schedule = [
+    { id: 901, date: PAST, start_time: "09:00", end_time: "12:00" },
+    { id: 902, date: FUTURE, start_time: "09:00", end_time: "12:00" },
+  ];
+  stubFetch(t, paginator([
+    program({ id: 801, format: "workshop", sessions: schedule }),
+    program({ id: 802, format: "workshop", event_status: "cancelled", sessions: schedule }),
+    program({ id: 803, format: "workshop", event_slug: "expired-workshop", sessions: [schedule[0]] }),
+  ]));
+  const sessions = await getActiveGroupSessions("en");
+  assert.equal(sessions.length, 1);
+  assert.deepEqual(sessions[0].live.workshop.sessions.map((entry) => entry.id), [901, 902]);
+  assert.deepEqual(sessions[0].live.slots, []);
+  assert.equal(sessions[0].live.standalone, undefined);
+});
+
+test("booking uses recurring child IDs and standalone or whole-workshop parent IDs", () => {
+  const childSlot = child({ id: 913 });
+  const workshop = program({ id: 911, format: "workshop", registration_open: true, sessions: [
+    { id: 912, date: FUTURE, start_time: "09:00", end_time: "12:00" },
+  ], children: [childSlot] });
+  assert.equal(findBookableGroupChild(workshop, 913), null);
+  assert.equal(findBookableGroupChild(workshop, 911), null);
+  assert.equal(findBookableGroupChild(workshop, 912), null);
+  assert.deepEqual(getParentGroupBooking(workshop), { id: 911, date: FUTURE, time: "09:00", price: "100", capacity: 12 });
+  assert.equal(getParentGroupBooking({ ...workshop, registration_open: false }), null);
+  assert.equal(getParentGroupBooking({ ...workshop, nbr_of_participants: 12 }), null);
+  assert.equal(getParentGroupBooking({ ...workshop, sessions: [
+    { id: 916, date: PAST, start_time: "09:00", end_time: "12:00" },
+    ...workshop.sessions,
+  ] }), null, "registration for the full workshop closes when it starts");
+  const recurring = program({ id: 914, children: [childSlot] });
+  assert.equal(findBookableGroupChild(recurring, 913).id, 913);
+  assert.equal(getParentGroupBooking({ ...recurring, format: "class" }), null);
+  const standalone = program({ id: 915, format: "class", event_date: FUTURE, event_time: "19:00:00", children: [] });
+  assert.equal(getParentGroupBooking(standalone).id, 915);
+  assert.equal(getParentGroupBooking({ ...standalone, event_status: "cancelled" }), null);
 });

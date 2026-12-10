@@ -71,6 +71,12 @@ export async function getPatientProfile(): Promise<PatientProfileResult> {
 
 /** Start a patient session. Enabled by default (see `PATIENT_AUTH_ENABLED`). */
 export async function loginPatient(email: string, password: string): Promise<PatientAuthResult> {
+  // Sanctum requires its session + XSRF cookie before credentialed POSTs.
+  // Seed them in the browser first so the login request carries the cookies;
+  // the server-side transport still retains its one-time 419 recovery.
+  const csrf = await patientFetch<PatientAuthResult>("/api/auth/csrf", { method: "GET" });
+  if (!csrf.success) return csrf;
+
   return patientFetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -91,6 +97,9 @@ export async function registerPatient(input: {
   password: string;
   phone: string;
 }): Promise<PatientAuthResult> {
+  const csrf = await patientFetch<PatientAuthResult>("/api/auth/csrf", { method: "GET" });
+  if (!csrf.success) return csrf;
+
   return patientFetch("/api/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

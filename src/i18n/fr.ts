@@ -2756,6 +2756,7 @@ const fr = {
     successBody:
       "Vous êtes maintenant connecté(e) à votre espace patient Wenaya.",
     backHome: "Retour à l’accueil",
+    invalidCredentials: "Adresse email ou mot de passe incorrect.",
     errorGeneric: "Une erreur est survenue. Veuillez réessayer.",
     noAccount: "Pas encore de compte ?",
     createAccount: "Créer un compte",
@@ -2837,7 +2838,7 @@ const fr = {
     errors: {
       firstName: "Votre prénom est requis.",
       lastName: "Votre nom est requis.",
-      email: "Une adresse email valide est requise.",
+      email: "Cette adresse n’a pas été acceptée. Vérifiez son format ou connectez-vous si vous avez déjà un compte.",
       password: "Un mot de passe est requis.",
       phone: "Un numéro de téléphone est requis.",
       generic: "Une erreur est survenue. Veuillez réessayer.",

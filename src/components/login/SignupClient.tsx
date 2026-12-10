@@ -60,6 +60,16 @@ export default function SignupClient({ returnTo }: { returnTo?: string }) {
     return serverFields?.[key];
   };
 
+  const clearFieldError = (key: string) => {
+    setServerFields((current) => {
+      if (!current || !(key in current)) return current;
+      const next = { ...current };
+      delete next[key];
+      return Object.keys(next).length > 0 ? next : undefined;
+    });
+    setGeneralError(undefined);
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (submitting) return;
@@ -202,6 +212,7 @@ export default function SignupClient({ returnTo }: { returnTo?: string }) {
                 placeholder={t("signup.emailPlaceholder")}
                 maxLength={254}
                 required
+                onChange={() => clearFieldError("email")}
                 className={inputClass}
               />
               {fieldError("email") && (

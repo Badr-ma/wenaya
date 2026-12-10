@@ -152,17 +152,21 @@ async function postWithCsrfRetry(path: string, opts: ForwardOptions): Promise<Tr
   let cookieHeader = opts.cookieHeader;
   let xsrfHeader = opts.xsrfHeader ?? null;
   const relay: string[] = [];
+  const stateful = {
+    ...(opts.referer ? { referer: opts.referer } : {}),
+    ...(opts.origin ? { origin: opts.origin } : {}),
+  };
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const result = await fetchUpstream(path, {
       method: "POST",
-      headers: baseHeaders({ cookieHeader, xsrfHeader }, "POST"),
+      headers: baseHeaders({ cookieHeader, xsrfHeader, ...stateful }, "POST"),
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
     });
     for (const sc of result.setCookies) relay.push(sc);
 
     if (attempt === 0 && result.outcome.status === 419) {
-      const reseed = await seedPatientCsrf(cookieHeader);
+      const reseed = await seedPatientCsrf(cookieHeader, stateful);
       for (const sc of reseed.setCookies) relay.push(sc);
 
       const applied = applyReseedCookies(cookieHeader, reseed.setCookies);
@@ -176,7 +180,7 @@ async function postWithCsrfRetry(path: string, opts: ForwardOptions): Promise<Tr
   // Both attempts were 419 → surface the last outcome as csrf-error.
   const last = await fetchUpstream(path, {
     method: "POST",
-    headers: baseHeaders({ cookieHeader, xsrfHeader }, "POST"),
+    headers: baseHeaders({ cookieHeader, xsrfHeader, ...stateful }, "POST"),
     body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
   });
   for (const sc of last.setCookies) relay.push(sc);

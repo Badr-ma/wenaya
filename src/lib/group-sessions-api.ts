@@ -84,17 +84,25 @@ export interface WorkshopSession {
 }
 
 export interface ApiGroupProgram extends ApiGroupProgramChild {
-  format?: "workshop";
+  /** Backend format; only the exact `workshop` value activates workshop rules. */
+  format?: string;
   sessions?: WorkshopSession[];
   organizers?: ApiGroupProfessional[];
   company_id?: number;
   timezone?: string;
+  /** May be absent for standalone classes; absence is not an explicit closure. */
   registration_open?: boolean;
   logo: string | null;
   professional?: ApiGroupProfessional | null;
   company?: ApiGroupCompany | null;
   /** Active dated slots belonging to this parent program. */
   children: ApiGroupProgramChild[];
+}
+
+/** Only a child record is a verified booking slot; parent and workshop schedule IDs are display data. */
+export function findBookableGroupChild(program: ApiGroupProgram, slotId: number): ApiGroupProgramChild | null {
+  if (program.format === "workshop") return null;
+  return program.children.find((child) => child.id === slotId) ?? null;
 }
 
 export interface ApiGroupProgramsPaginator {
@@ -210,14 +218,14 @@ function toProgram(value: Record<string, unknown>): ApiGroupProgram | null {
     : [];
 
   return {
+    ...(typeof value.format === "string" ? { format: value.format } : {}),
     ...(isWorkshop ? {
-      format: "workshop" as const,
       sessions,
       organizers: Array.isArray(value.organizers) ? value.organizers.filter(person => person && typeof person === "object") as ApiGroupProfessional[] : [],
       company_id: toIntOrNull(value.company_id) ?? undefined,
       timezone: typeof value.timezone === "string" ? value.timezone : undefined,
-      registration_open: typeof value.registration_open === "boolean" ? value.registration_open : undefined,
     } : {}),
+    ...(typeof value.registration_open === "boolean" ? { registration_open: value.registration_open } : {}),
     id,
     title: typeof value.title === "string" ? value.title : null,
     description: typeof value.description === "string" ? value.description : null,

@@ -82,9 +82,20 @@ export interface GroupSession {
  * capacity semantics were never confirmed against the booking backend.
  */
 export interface GroupSessionLiveFacts {
+  /** One registration for the dated parent event or the full workshop. */
+  parentBooking?: LiveGroupSessionSlot | null;
+  /** One dated parent event with no child slots; never a synthetic booking slot. */
+  standalone?: {
+    date: string;
+    time: string;
+    /** Whether the parent event can be booked. */
+    available: boolean;
+    /** Registration is explicitly closed only when the backend sent `false`. */
+    registrationOpen: boolean | null;
+  };
   workshop?: {
     sessions: import("./group-sessions-api").WorkshopSession[];
-    registrationOpen: boolean;
+    registrationOpen: boolean | null;
   };
   /** Backend programme id (numeric) — stable identity, never `event_slug`. */
   programId: number;
@@ -121,7 +132,7 @@ export interface GroupSessionLiveFacts {
  * are unconfirmed against the booking backend).
  */
 export interface LiveGroupSessionSlot {
-  /** Backend child-slot id (numeric, stable) - submitted with the booking request. */
+  /** Backend event ID submitted with the booking request. */
   id: number;
   /** ISO slot date (`YYYY-MM-DD`). */
   date: string | null;

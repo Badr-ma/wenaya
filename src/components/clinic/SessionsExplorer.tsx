@@ -99,7 +99,7 @@ export default function SessionsExplorer({
 }: SessionsExplorerProps): React.JSX.Element {
   const { sessions: liveSessions } = useLiveGroupSessions(initialSessions, locale, initialLoadError);
   const sessions: SessionItem[] = liveSessions.map((session) => {
-    const hasBookingPanel = Boolean(session.live && session.live.slots.length > 0);
+    const hasBookingPanel = Boolean(session.live && (session.live.slots.length > 0 || session.live.workshop?.sessions.length));
     return {
       slug: session.slug,
       title: session.title,

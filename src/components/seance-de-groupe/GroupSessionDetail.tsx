@@ -77,7 +77,11 @@ export default function GroupSessionDetail({
   if (!session) return <div aria-live="polite" className="min-h-[60vh]" />;
 
   /** Live programme with selectable slots → panel-in-hero variant (no info band / navy CTA). */
-  const liveWithPanel = Boolean(session.live && session.live.slots.length > 0);
+  const liveWithPanel = Boolean(session.live && (
+    session.live.slots.length > 0 ||
+    session.live.standalone ||
+    session.live.workshop?.sessions.length
+  ));
   const infoItems: { label: string; value: string; sub: string }[] =
     session.live
       ? buildLiveInfoItems(session.live, session.location, labels, locale)
@@ -157,8 +161,10 @@ export default function GroupSessionDetail({
               <div className="mt-2 lg:sticky lg:top-9">
                 <BookingPanel
                   slots={session.live.slots}
-                  workshopSchedule={session.live.workshop?.sessions}
+                  standaloneSchedule={session.live.standalone}
+                  workshopSchedule={session.live.workshop?.sessions.length ? session.live.workshop.sessions : undefined}
                   workshopRegistrationOpen={session.live.workshop?.registrationOpen}
+                  parentBooking={session.live.parentBooking}
                   locale={locale}
                   sessionId={session.live.programId}
                   sessionTitle={session.title}
@@ -430,7 +436,7 @@ function buildLiveInfoItems(
   if (live.nextDate) {
     const dateLabel = formatNextDate(live.nextDate, locale);
     const timePart = live.nextTime ? live.nextTime.slice(0, 5) : "";
-    const sub = [timePart, `${live.slotCount} ${labels.slotCountLabel}`]
+    const sub = [timePart, live.slotCount > 0 ? `${live.slotCount} ${labels.slotCountLabel}` : ""]
       .filter(Boolean)
       .join(" · ");
     items.push({ label: labels.nextTitle, value: dateLabel, sub });

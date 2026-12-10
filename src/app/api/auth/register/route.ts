@@ -3,7 +3,7 @@ import {
   PATIENT_BODY_MAX_CHARS,
   PATIENT_REGISTER_ENABLED,
 } from "@/lib/patient-auth/config";
-import { browserCookieHeader, isSecureRequest, relayableSetCookies } from "@/lib/patient-auth/cookies";
+import { browserCookieHeader, isSecureRequest, relayableSetCookies, statefulRequestHeaders } from "@/lib/patient-auth/cookies";
 import { readXsrfHeaderFromCookie } from "@/lib/patient-auth/csrf";
 import { buildRegisterBody } from "@/lib/patient-auth/register";
 import { submitPatientRegister } from "@/lib/patient-auth/transport";
@@ -65,6 +65,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const result = await submitPatientRegister({
     cookieHeader: browserCookieHeader(request),
     xsrfHeader: readXsrfHeaderFromCookie(request),
+    ...statefulRequestHeaders(request),
     body: builtPayload.body,
   });
   const built = mapRegisterOutcome(result.outcome);

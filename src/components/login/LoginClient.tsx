@@ -53,7 +53,9 @@ export default function LoginClient({ returnTo }: { returnTo?: string }) {
 
     let res: PatientAuthResult;
     try {
-      res = await loginPatient(value("email"), value("password"));
+      // Trim accidental surrounding whitespace from autofill or copy/paste.
+      // Never trim or otherwise alter the password.
+      res = await loginPatient(value("email").trim(), value("password"));
     } catch {
       setSubmitting(false);
       setError(t("login.errorGeneric"));
@@ -67,6 +69,11 @@ export default function LoginClient({ returnTo }: { returnTo?: string }) {
     }
     if (res.type === "not-enabled") {
       setNotEnabled(true);
+      setSubmitting(false);
+      return;
+    }
+    if (res.type === "unauthenticated") {
+      setError(t("login.invalidCredentials"));
       setSubmitting(false);
       return;
     }
@@ -99,7 +106,7 @@ export default function LoginClient({ returnTo }: { returnTo?: string }) {
             </p>
           </div>
 
-          <form className="mt-9 space-y-4 text-left" onSubmit={handleSubmit} noValidate>
+          <form className="mt-9 space-y-4 text-left" onSubmit={handleSubmit}>
             <div>
               <label
                 htmlFor="login-email"

@@ -47,7 +47,8 @@
  *     - next slot    nearest active child with `event_date >= today` sorted by
  *                     date then time → `nextDate`/`nextTime`/`nextCapacity`/
  *                     `nextParticipants` (per-slot, NOT programme-wide)
- *     - slotCount    number of active today-or-future children
+ *     - slotCount    number of active today-or-future child booking records;
+ *                     parent/workshop schedule dates never become booking IDs
  *   NOT exposed (would be invented): `room` — endpoint-2 programmes/children
  *   have NO room field (the flat getAppointmentsGroup feed does); and no
  *   "available places" figure — capacity semantics unconfirmed against the
@@ -204,20 +205,65 @@ function isTodayOrFuture(date: string | null): boolean {
   return date >= today;
 }
 
+function isValidTimeString(time: string | null): boolean {
+  return typeof time === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(time);
+}
+
+const bookingClock = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Africa/Casablanca",
+  dateStyle: "short",
+  timeStyle: "medium",
+});
+
+function isFutureDateTime(date: string | null, time: string | null): boolean {
+  if (!date || !time || !isValidIsoDateString(date) || !isValidTimeString(time)) return false;
+  const localStart = `${date} ${time.length === 5 ? `${time}:00` : time}`;
+  return localStart > bookingClock.format(new Date());
+}
+
+function workshopSchedule(program: ApiGroupProgram) {
+  return (program.sessions ?? [])
+    .filter((session) => isValidIsoDateString(session.date) && isValidTimeString(session.start_time) && isValidTimeString(session.end_time))
+    .sort((a, b) => `${a.date} ${a.start_time}`.localeCompare(`${b.date} ${b.start_time}`));
+}
+
+/** Resolve the single registration target for a standalone class or whole workshop. */
+export function getParentGroupBooking(program: ApiGroupProgram): LiveGroupSessionSlot | null {
+  if (program.event_status !== "active" || program.registration_open === false) return null;
+
+  const { capacity, nbr_of_participants: participants } = program;
+  const hasKnownCapacity = capacity != null && participants != null;
+  if (hasKnownCapacity && participants >= capacity) return null;
+
+  const isWorkshop = program.format === "workshop";
+  const first = isWorkshop ? workshopSchedule(program)[0] : undefined;
+  const isStandalone = program.format === "class" && program.children.length === 0;
+  const canBookParent = isWorkshop ? program.registration_open === true : isStandalone && hasKnownCapacity;
+  if (!canBookParent) return null;
+
+  const date = isWorkshop ? first?.date ?? null : program.event_date;
+  const time = isWorkshop ? first?.start_time ?? null : program.event_time;
+  if (!isFutureDateTime(date, time)) return null;
+
+  return { id: program.id, date, time, price: program.price, capacity };
+}
+
+function activeWorkshopSessions(program: ApiGroupProgram) {
+  return workshopSchedule(program).filter((session) => isTodayOrFuture(session.date));
+}
+
 function hasActiveSlot(program: ApiGroupProgram): boolean {
   if (program.format === "workshop") {
-    return program.event_status === "active" && Boolean(program.sessions?.length);
+    if (program.event_status !== "active") return false;
+    return activeWorkshopSessions(program).length > 0;
   }
   // A dated session series is active when it has active future children — or,
   // for single-session classes created without children, when the parent
   // record itself is active and dated today or later (the parent IS the
   // session in that case; the legacy site renders its own event_date).
-  return (
-    program.children.some(
-      (child) => child.event_status === "active" && isTodayOrFuture(child.event_date)
-    ) ||
-    (program.event_status === "active" && isTodayOrFuture(program.event_date))
-  );
+  return program.children.length > 0
+    ? activeChildren(program).length > 0
+    : program.event_status === "active" && isTodayOrFuture(program.event_date);
 }
 
 // ─── Verified live-facts derivation ──────────────────────────────────────
@@ -227,7 +273,7 @@ function hasActiveSlot(program: ApiGroupProgram): boolean {
  */
 function activeChildren(program: ApiGroupProgram): ApiGroupProgramChild[] {
   return program.children
-    .filter((child) => child.event_status === "active" && isTodayOrFuture(child.event_date))
+    .filter((child) => child.event_status === "active" && isTodayOrFuture(child.event_date) && isValidTimeString(child.event_time))
     .sort((a, b) =>
       `${a.event_date ?? ""} ${a.event_time ?? ""}`.localeCompare(
         `${b.event_date ?? ""} ${b.event_time ?? ""}`
@@ -292,8 +338,10 @@ function coachDisplay(
 
 /** Assemble the verified `GroupSessionLiveFacts` block for a programme. */
 function computeLiveFacts(program: ApiGroupProgram): GroupSessionLiveFacts {
-  if (program.format === "workshop" && program.sessions?.length) {
-    const first = program.sessions[0];
+  const parentBooking = getParentGroupBooking(program);
+  if (program.format === "workshop" && workshopSchedule(program).length) {
+    const sessions = workshopSchedule(program);
+    const first = sessions[0];
     const organizers = (program.organizers ?? []).map(person => [person.first_name, person.last_name].filter(Boolean).join(" ")).filter(Boolean);
     return {
       programId: program.id,
@@ -307,15 +355,33 @@ function computeLiveFacts(program: ApiGroupProgram): GroupSessionLiveFacts {
       nextParticipants: program.nbr_of_participants,
       nextDate: first.date,
       nextTime: first.start_time,
-      slotCount: program.sessions.length,
-      slots: [{ id: program.id, date: first.date, time: first.start_time, capacity: program.capacity, price: program.price }],
-      workshop: { sessions: program.sessions, registrationOpen: program.registration_open !== false },
+      // A workshop is one program purchase; its sessions are schedule rows,
+      // never individual booking slots, even if the API also includes children.
+      slotCount: 0,
+      slots: [],
+      parentBooking,
+      workshop: { sessions, registrationOpen: program.registration_open ?? null },
     };
   }
 
   const next = findNextSlot(program);
+  const isStandaloneClass = program.format === "class" && program.children.length === 0;
+  const parentDateValid = isValidIsoDateString(program.event_date ?? "");
+  const parentTimeValid = isValidTimeString(program.event_time ?? "");
+  const childlessParentSchedule = program.children.length === 0 && program.format !== "workshop";
   const coach = coachDisplay(program);
   return {
+    parentBooking,
+    ...(isStandaloneClass && parentDateValid && parentTimeValid
+      ? {
+          standalone: {
+            date: program.event_date!,
+            time: program.event_time!,
+            available: parentBooking !== null,
+            registrationOpen: program.registration_open ?? null,
+          },
+        }
+      : {}),
     programId: program.id,
     programTitle: program.title ?? "",
     coach: coach.name,
@@ -323,10 +389,10 @@ function computeLiveFacts(program: ApiGroupProgram): GroupSessionLiveFacts {
     price: minPriceString(program),
     priceFirstUse: firstUsePrice(program),
     durationMinutes: durationMinutes(program),
-    nextCapacity: next?.capacity ?? null,
-    nextParticipants: next?.nbr_of_participants ?? null,
-    nextDate: next?.event_date ?? null,
-    nextTime: next?.event_time ?? null,
+    nextCapacity: next?.capacity ?? (childlessParentSchedule ? program.capacity : null),
+    nextParticipants: next?.nbr_of_participants ?? (childlessParentSchedule ? program.nbr_of_participants : null),
+    nextDate: next?.event_date ?? (childlessParentSchedule ? program.event_date : null),
+    nextTime: next?.event_time ?? (childlessParentSchedule ? program.event_time : null),
     slotCount: activeChildren(program).length,
     slots: activeChildren(program).map((child): LiveGroupSessionSlot => ({
       id: child.id,
