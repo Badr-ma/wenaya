@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 
 export function MinimalDropdown({
   label,
@@ -28,6 +28,8 @@ export function MinimalDropdown({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const optionsId = useId();
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
@@ -48,21 +50,33 @@ export function MinimalDropdown({
   const hasSelection = selected.length > 0;
 
   return (
-    <div className="relative shrink-0" ref={ref}>
+    <div className="relative shrink-0" ref={ref} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }} onKeyDown={(event) => {
+      if (open && event.key === "Escape") {
+        event.stopPropagation();
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }}>
       <button
+        ref={trigger}
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? optionsId : undefined}
         onClick={() => setOpen(!open)}
-        className={`text-sm tracking-wider transition-all duration-200 flex items-center gap-1.5 rounded-full px-3 py-1.5 border ${
+        className={`flex min-h-10 items-center gap-1.5 border-b border-transparent px-2 py-1.5 text-sm transition-colors ${
           dark
             ? hasSelection || open
-              ? "border-white text-white font-semibold"
-              : "border-white/60 text-white/70 hover:border-white hover:text-white"
+              ? "border-b-white text-white font-semibold"
+              : "text-white/70 hover:text-white"
             : hasSelection || open
-              ? "border-[#0B1220] text-[#0B1220] font-semibold"
-              : "border-[#0B1220]/60 text-[#2B2F36]/70 hover:border-[#0B1220] hover:text-[#0B1220]"
+              ? "border-b-[#765536] text-[#0B1220] font-semibold"
+              : "text-[#514d47] hover:text-[#0B1220]"
         }`}
       >
         {label}
-        <svg className={`w-3 h-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+        <svg aria-hidden="true" className={`h-3 w-3 motion-safe:transition-transform ${open ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
         </svg>
         {hasSelection && multi && (
@@ -71,12 +85,14 @@ export function MinimalDropdown({
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 right-0 sm:right-auto z-50 mt-2 bg-white border border-[#0B1220]/[0.06] min-w-[160px] sm:min-w-[180px] py-1.5 rounded-lg shadow-sm">
+        <div id={optionsId} role="group" aria-label={label} className="absolute top-full left-0 right-0 sm:right-auto z-50 mt-2 bg-white border border-[#0B1220]/[0.06] min-w-[160px] sm:min-w-[180px] py-1.5 rounded-lg shadow-sm">
           {options.map((opt) => {
             const active = selected.includes(opt);
             return (
               <button
                 key={opt}
+                type="button"
+                aria-pressed={active}
                 onClick={() => toggle(opt)}
                 className={`flex w-full items-center gap-2 px-4 py-2 text-sm text-left transition-colors ${
                   active

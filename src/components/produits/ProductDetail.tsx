@@ -1,3 +1,6 @@
+import ShopMotion from "@/components/shop/ShopMotion";
+import ShopCartButton from "@/components/shop/ShopCartButton";
+import ShopEditorialReveal from "./ShopEditorialReveal";
 /**
  * Product Detail — premium, data-driven product page.
  * Server Component compatible — receives all data and translation functions as props.
@@ -31,7 +34,7 @@ export default function ProductDetail({
   t: TFn;
   tRaw: TRawFn;
 }): React.JSX.Element {
-  const hasRating = product.rating != null;
+  const hasRating = product.rating != null && (product.reviewCount ?? 0) > 0;
   const hasPrice = product.price != null;
   const hasAvailability = product.availability != null;
   const hasPurchaseUrl = Boolean(product.purchaseUrl);
@@ -69,43 +72,41 @@ export default function ProductDetail({
     : [];
 
   return (
-    <section className="bg-[#F2EFE9] min-h-screen pt-28 sm:pt-36 pb-20 sm:pb-28 px-6">
-      <div className="mx-auto max-w-7xl">
+    <ShopMotion>
+    <section className="bg-[#F2EFE9] min-h-screen px-4 pb-28 pt-24 sm:px-8 sm:pt-28">
+      <div className="mx-auto max-w-[72rem]">
         {/* ── Back link ── */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
         <Link
           href={h(locale as "fr" | "en", "/produits")}
-          className="inline-flex items-center text-xs text-[#2B2F36]/30 hover:text-[#2B2F36]/60 transition-colors mb-10 sm:mb-14"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-[#654a34] hover:underline"
         >
           <span className="mr-1.5">←</span>
           {t("produits.back")}
         </Link>
+        <ShopCartButton />
+        </div>
 
         {/* ══════════════════════════════════════════════
             HERO — Two-column (desktop) / Stacked (mobile)
             ══════════════════════════════════════════════ */}
-        <div className="flex flex-col lg:flex-row gap-10 lg:gap-16 mb-20">
+        <div className="mb-10 grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] md:gap-9 lg:mb-16 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:gap-[clamp(2rem,6vw,5rem)]">
           {/* ── LEFT: Image Gallery ── */}
           <ProductImageGallery
-            images={product.images ?? []}
+            images={product.images.filter((image, index) => index === 0 || image.verifiedForGallery)}
             alt={product.name}
             locale={locale as "fr" | "en"}
           />
 
           {/* ── RIGHT: Content + Commerce ── */}
-          <div className="flex-1 min-w-0">
-            {/* Category */}
-            <p className="text-[11px] font-mono text-[#2B2F36]/30 uppercase tracking-[0.15em] mb-3">
-              {safeLabel(`produits.filters.${product.category}`, product.category)}
-            </p>
-
-            {/* H1 — Product Name */}
-            <h1 className="heading-serif text-[clamp(2rem,4vw,3.5rem)] text-[#0B1220] mb-3 leading-[1.1]">
+          <div className="min-w-0 md:pt-5 lg:pt-9">
+            <h1 className="heading-serif mb-3 break-words text-[clamp(1.9rem,3.45vw,3.1rem)] leading-[1.06] text-[#0B1220]">
               {product.name}
             </h1>
 
             {/* Brand */}
             {hasBrand && (
-              <p className="text-xs text-[#2B2F36]/35 mb-3">
+              <p className="mb-3 text-xs text-[#685d51]">
                 {t("produits.detail.brand")}:{" "}
                 <span className="text-[#2B2F36]/60 font-medium">{product.brand}</span>
               </p>
@@ -132,9 +133,9 @@ export default function ProductDetail({
             )}
 
             {/* Description */}
-            <p className="text-sm sm:text-base text-[#2B2F36]/60 leading-[1.8] max-w-lg mb-6">
-              {product.description}
-            </p>
+            {product.description && <ShopEditorialReveal className="mb-6 max-w-[62ch] whitespace-pre-line break-words text-sm leading-[1.8] text-[#403a32] sm:text-base">
+              <p>{product.description}</p>
+            </ShopEditorialReveal>}
 
             {/* ── Commerce Area ── */}
             {hasCommerce ? (
@@ -146,10 +147,6 @@ export default function ProductDetail({
                 currency={product.currency}
                 availability={product.availability}
                 hasPrice={hasPrice}
-                hasPurchaseUrl={hasPurchaseUrl}
-                purchaseUrl={product.purchaseUrl}
-                hasWebsiteUrl={hasWebsiteUrl}
-                websiteUrl={product.websiteUrl}
               />
             ) : (
               /* No commerce data — muted info */
@@ -164,7 +161,7 @@ export default function ProductDetail({
             GOALS & TOPICS
             ══════════════════════════════════════════════ */}
         {(hasGoals || hasTopics) && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-10 mb-16">
+          <ShopEditorialReveal className="mb-10 grid grid-cols-1 gap-5 border-t border-[#d8cdbf] pt-5 sm:grid-cols-2 sm:gap-10">
             {hasGoals && (
               <EntityTags
                 title={t("produits.filters.goals")}
@@ -179,7 +176,7 @@ export default function ProductDetail({
                 variant="topic"
               />
             )}
-          </div>
+          </ShopEditorialReveal>
         )}
 
         {/* ══════════════════════════════════════════════
@@ -224,14 +221,14 @@ export default function ProductDetail({
             INGREDIENTS
             ══════════════════════════════════════════════ */}
         {hasIngredients && (
-          <div className="mb-16">
+          <ShopEditorialReveal className="mb-12 rounded-[1.6rem] border border-[#dcd2c3] bg-[#faf7f1] p-6 sm:p-9">
             <h2 className="font-heading font-semibold text-lg text-[#0B1220] mb-5">
               {t("produits.detail.ingredients")}
             </h2>
             <p className="text-sm text-[#2B2F36]/60 leading-[1.8] max-w-2xl">
               {product.ingredients!.join(" · ")}
             </p>
-          </div>
+          </ShopEditorialReveal>
         )}
 
         {/* ══════════════════════════════════════════════
@@ -290,5 +287,6 @@ export default function ProductDetail({
         )}
       </div>
     </section>
+    </ShopMotion>
   );
 }

@@ -5,7 +5,7 @@ import { httpRequest } from "@/lib/http-request";
  * Fetches the live catalogue from the Laravel backend and maps it to the
  * Product / ProductItem shapes used by the new-website components.
  */
-import { getApiBaseUrl } from "@/lib/api-base";
+import { getProductApiBaseUrl } from "./product-api-base";
 import type { Product, ProductListItem } from "@/types/product";
 
 export const PUBLIC_SHOP_COMPANY_SLUG = "wenaya-clinic";
@@ -29,6 +29,8 @@ export type BackendPublicProduct = {
   topics?: string[];
   rating?: number | null;
   reviews?: number;
+  /** Explicit attestation from the review source that the aggregate comes from real reviews. */
+  reviews_verified?: boolean;
   brand?: string | null;
   created_at?: string | null;
 };
@@ -48,11 +50,16 @@ export type BackendPublicProductResponse = {
   data: BackendPublicProduct;
 };
 
-const FALLBACK_IMAGE = "/images/wellness-stretch.jpg";
+export function verifiedReviewAggregate(product: BackendPublicProduct): { rating: number; reviewCount: number } | undefined {
+  const { rating, reviews, reviews_verified: verified } = product;
+  if (verified !== true || typeof rating !== "number" || !Number.isFinite(rating) ||
+    rating < 1 || rating > 5 || typeof reviews !== "number" || !Number.isSafeInteger(reviews) || reviews < 1) return undefined;
+  return { rating, reviewCount: reviews };
+}
 
 function getProductImages(product: BackendPublicProduct): string[] {
-  const images = product.images ?? (product.image ? [product.image] : []);
-  return images.length > 0 ? images : [FALLBACK_IMAGE];
+  const images = product.images?.filter(Boolean) ?? [];
+  return images.length > 0 ? images : product.image ? [product.image] : [];
 }
 
 /**
@@ -76,10 +83,6 @@ export function apiPriceToMad(rawPrice: number): number {
   return rawPrice / 100;
 }
 
-function getProductImage(product: BackendPublicProduct): string {
-  return getProductImages(product)[0];
-}
-
 export function mapBackendProductToProduct(
   product: BackendPublicProduct,
 ): Product {
@@ -95,8 +98,7 @@ export function mapBackendProductToProduct(
     topics: product.topics ?? [],
     images: images.map((src) => ({ src, alt: product.name })),
     thumbnail: images[0],
-    rating: product.rating ?? undefined,
-    reviewCount: product.reviews ?? 0,
+    ...verifiedReviewAggregate(product),
     price: apiPriceToMad(product.price),
     currency: product.currency ?? "MAD",
     availability: product.availability,
@@ -112,8 +114,8 @@ export type ProductItem = {
   title: string;
   desc: string;
   category: string;
-  rating: number;
-  reviews: number;
+  rating?: number;
+  reviews?: number;
   image: string;
   images?: string[];
   goals: string[];
@@ -130,14 +132,14 @@ export function mapBackendProductToProductItem(
 ): ProductItem {
   const availability = product.availability;
   const images = getProductImages(product);
+  const aggregate = verifiedReviewAggregate(product);
   return {
     slug: product.slug,
     title: product.name,
     desc: product.description ?? "",
     category: product.category ?? "supplements",
-    rating: product.rating ?? 0,
-    reviews: product.reviews ?? 0,
-    image: images[0],
+    ...(aggregate ? { rating: aggregate.rating, reviews: aggregate.reviewCount } : {}),
+    image: images[0] ?? "",
     images,
     goals: product.goals ?? [],
     topics: product.topics ?? [],
@@ -164,8 +166,7 @@ export function mapBackendProductToListItem(
     topics: product.topics ?? [],
     images: images.map((src) => ({ src, alt: product.name })),
     thumbnail: images[0],
-    rating: product.rating ?? undefined,
-    reviewCount: product.reviews ?? 0,
+    ...verifiedReviewAggregate(product),
     price: apiPriceToMad(product.price),
     currency: product.currency ?? "MAD",
     availability: product.availability,
@@ -176,11 +177,13 @@ export function mapBackendProductToListItem(
 }
 
 export async function fetchPublicProducts(): Promise<BackendPublicProduct[]> {
-  const base = getApiBaseUrl().replace(/\/+$/, "");
+  const base = getProductApiBaseUrl();
   const url = `${base}/api/v2/${PUBLIC_SHOP_COMPANY_SLUG}/public/products?limit=100`;
 
   const res = await httpRequest(url, {
     method: "GET",
+    credentials: "omit",
+    redirect: "error",
     headers: {
       Accept: "application/json",
       "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
@@ -194,17 +197,22 @@ export async function fetchPublicProducts(): Promise<BackendPublicProduct[]> {
   }
 
   const json = (await res.json()) as BackendPublicProductsResponse;
-  return json.data ?? [];
+  if (json?.error === true || !Array.isArray(json?.data)) {
+    throw new Error("Invalid products API catalogue response");
+  }
+  return json.data;
 }
 
 export async function fetchPublicProductBySlug(
   slug: string,
 ): Promise<BackendPublicProduct | null> {
-  const base = getApiBaseUrl().replace(/\/+$/, "");
+  const base = getProductApiBaseUrl();
   const url = `${base}/api/v2/${PUBLIC_SHOP_COMPANY_SLUG}/public/products/${encodeURIComponent(slug)}`;
 
   const res = await httpRequest(url, {
     method: "GET",
+    credentials: "omit",
+    redirect: "error",
     headers: {
       Accept: "application/json",
       "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
@@ -222,5 +230,8 @@ export async function fetchPublicProductBySlug(
   }
 
   const json = (await res.json()) as BackendPublicProductResponse;
-  return json.data ?? null;
+  if (json?.error === true || !json?.data || json.data.slug !== slug) {
+    throw new Error("Invalid products API detail response");
+  }
+  return json.data;
 }

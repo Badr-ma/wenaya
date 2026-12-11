@@ -1,3 +1,4 @@
+import { ApiReadError, PATIENT_SESSION_CHANGED } from "@/lib/browser-data";
 import { httpRequest } from "@/lib/http-request";
 /**
  * Patient-auth client helpers.
@@ -59,14 +60,14 @@ async function patientFetch<T = PatientAuthResult>(path: string, init: RequestIn
 
 /** Resolve the current patient session; anonymous visitors get `unauthenticated`. */
 export async function getCurrentPatient(): Promise<PatientAuthResult> {
-  return patientFetch("/api/auth/me", { method: "GET" });
+  return patientFetch("/api/auth/me", { method: "GET", cache: "no-store" });
 }
 
 /** Resolve the full read-only PatientProfile via `/api/account/profile`
  *  (the real seam — Laravel getCustomerInformations through the BFF).
  *  Anonymous visitors get the same normalized 401 `unauthenticated`. */
 export async function getPatientProfile(): Promise<PatientProfileResult> {
-  return patientFetch<PatientProfileResult>("/api/account/profile", { method: "GET" });
+  return patientFetch<PatientProfileResult>("/api/account/profile", { method: "GET", cache: "no-store" });
 }
 
 /** Start a patient session. Enabled by default (see `PATIENT_AUTH_ENABLED`). */
@@ -77,7 +78,7 @@ export async function loginPatient(email: string, password: string): Promise<Pat
   const csrf = await patientFetch<PatientAuthResult>("/api/auth/csrf", { method: "GET" });
   if (!csrf.success) return csrf;
 
-  return patientFetch("/api/auth/login", {
+  return updatePatientSession("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
@@ -100,7 +101,7 @@ export async function registerPatient(input: {
   const csrf = await patientFetch<PatientAuthResult>("/api/auth/csrf", { method: "GET" });
   if (!csrf.success) return csrf;
 
-  return patientFetch("/api/auth/register", {
+  return updatePatientSession("/api/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -109,5 +110,26 @@ export async function registerPatient(input: {
 
 /** End the patient session. Enabled by default (see `PATIENT_AUTH_ENABLED`). */
 export async function logoutPatient(): Promise<PatientAuthResult> {
-  return patientFetch("/api/auth/logout", { method: "POST" });
+  return updatePatientSession("/api/auth/logout", { method: "POST" });
+}
+
+async function updatePatientSession(url: string, init: RequestInit): Promise<PatientAuthResult> {
+  const result = await patientFetch<PatientAuthResult>(url, init);
+  if (!result.success) return result;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(PATIENT_SESSION_CHANGED));
+    try { localStorage.setItem(PATIENT_SESSION_CHANGED, window.crypto.randomUUID()); } catch { /* Storage may be unavailable. */ }
+  }
+  return result;
+}
+
+export async function readPatientProfile(expectedUserId: string | number | null) {
+  const result = await getPatientProfile();
+  if (result.success) {
+    if (expectedUserId === null || String(result.profile.id) !== String(expectedUserId)) {
+      throw new ApiReadError(401, "Patient identity changed");
+    }
+    return result.profile;
+  }
+  throw new ApiReadError(result.type === "unauthenticated" ? 401 : result.type === "not-enabled" ? 403 : result.type === "timeout" ? 504 : 502);
 }

@@ -7,6 +7,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { catalogueSortOptions, DEFAULT_CATALOGUE_SORT } from "@/lib/products/catalogue-sort";
 import { MinimalDropdown } from "../produits/FilterDropdown";
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
   filterCategory: string | null;
   filterTopics: string[];
   filterSort: string;
+  hasVerifiedReviews: boolean;
   goalOptions?: string[];
   categoryOptions?: string[];
   topicOptions?: string[];
@@ -30,7 +32,6 @@ interface Props {
 const DEFAULT_GOAL_OPTIONS = ["longevity", "sleep", "stress", "recovery", "skin", "heart", "energy", "brain"];
 const DEFAULT_CATEGORY_OPTIONS = ["supplements", "devices", "wearables", "skincare", "programs"];
 const DEFAULT_TOPIC_OPTIONS = ["magnesium", "omega-3", "glucose", "collagen", "peptides", "sleep-tracking", "heart-rate", "meditation", "breathwork"];
-const sortOptions = ["bestRated", "mostPopular", "newest"] as const;
 
 function safeLabel(tRaw: <T>(path: string) => T, path: string, fallback: string): string {
   const value = tRaw<string | undefined>(path);
@@ -44,6 +45,7 @@ export default function ProduitsFilterBar({
   filterCategory,
   filterTopics,
   filterSort,
+  hasVerifiedReviews,
   goalOptions = DEFAULT_GOAL_OPTIONS,
   categoryOptions = DEFAULT_CATEGORY_OPTIONS,
   topicOptions = DEFAULT_TOPIC_OPTIONS,
@@ -72,11 +74,12 @@ export default function ProduitsFilterBar({
     return map;
   }, [topicOptions, tRaw]);
 
+  const sortOptions = useMemo(() => catalogueSortOptions(hasVerifiedReviews), [hasVerifiedReviews]);
   const sortLabels = useMemo(() => {
     const map: Record<string, string> = {};
     sortOptions.forEach((s) => { map[s] = t(`produits.sort.${s}`); });
     return map;
-  }, [t]);
+  }, [sortOptions, t]);
 
   return (
     <div className="flex items-center flex-1 min-w-0">
@@ -113,15 +116,15 @@ export default function ProduitsFilterBar({
             dark={isDark}
             labels={topicLabels}
           />
-          <MinimalDropdown
+          {hasVerifiedReviews && <MinimalDropdown
             label={t(`produits.sort.${filterSort}`)}
-            options={sortOptions as unknown as string[]}
+            options={sortOptions}
             selected={[filterSort]}
-            onChange={(v) => onFilterChange("sort", v[0] ?? "bestRated")}
+            onChange={(v) => onFilterChange("sort", v[0] ?? DEFAULT_CATALOGUE_SORT)}
             multi={false}
             dark={isDark}
             labels={sortLabels}
-          />
+          />}
         </div>
       </div>
       <div className="flex items-center gap-2 shrink-0 ml-auto">

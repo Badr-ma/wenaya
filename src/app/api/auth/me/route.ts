@@ -1,3 +1,4 @@
+import { PRIVATE_PATIENT_READ_HEADERS } from "@/lib/patient-auth/config";
 import { NextResponse, type NextRequest } from "next/server";
 import { browserCookieHeader, isSecureRequest, relayableSetCookies, statefulRequestHeaders } from "@/lib/patient-auth/cookies";
 import { fetchPatientMe } from "@/lib/patient-auth/transport";
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const result = await fetchPatientMe(browserCookieHeader(request), statefulRequestHeaders(request));
   const built = mapPatientOutcome(result.outcome);
 
-  const res = NextResponse.json(built.body, { status: built.status });
+  const res = NextResponse.json(built.body, { status: built.status, headers: PRIVATE_PATIENT_READ_HEADERS });
   for (const sc of relayableSetCookies(result.setCookies, isSecureRequest(request))) {
     res.headers.append("Set-Cookie", sc);
   }

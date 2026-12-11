@@ -20,6 +20,8 @@ export function getPatientApiBase(): string {
 }
 
 /** Laravel Sanctum cookie (re)seed endpoint. GET → 204 + sets we_session (and XSRF-TOKEN on later responses). */
+export const PRIVATE_PATIENT_READ_HEADERS = { "Cache-Control": "private, no-store", Vary: "Cookie" } as const;
+
 export const PATIENT_CSRF_PATH = "/sanctum/csrf-cookie";
 
 /** Authenticated-customer fetch endpoint (phase 3 read side). GET. */

@@ -7,7 +7,7 @@ import ConsentAnalytics from "@/components/ConsentAnalytics";
  * Also injects the site-wide JSON-LD structured data and Content-Security-Policy.
  */
 import type { Metadata } from "next";
-import { JetBrains_Mono, Manrope, Inter } from "next/font/google";
+import { inter, jetbrains, manrope } from "../fonts";
 import "../globals.css";
 import Nav from "@/components/Nav";
 import GsapInit from "@/components/GsapInit";
@@ -15,32 +15,11 @@ import LenisProvider from "@/components/LenisProvider";
 
 import ScrollToTop from "@/components/ScrollToTop";
 import CookieConsent from "@/components/CookieConsent";
+import { BrowserDataProvider } from "@/contexts/BrowserDataContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { ShopComingSoonProvider } from "@/contexts/ShopComingSoonContext";
 import { INDEXING_ENABLED, SITE_URL, SITE_NAME } from "@/lib/site-config";
-
-/** Manrope — Wenaya heading/display font via --font-heading & --font-serif */
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
-  display: "swap",
-});
-
-/** Inter — Wenaya body/UI font via --font-sans */
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-/** JetBrains Mono — monospace font for code/data display */
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 /** Global SEO metadata — applied as defaults for all pages (individual pages can override title/description) */
 export const metadata: Metadata = {
@@ -181,6 +160,7 @@ export default function RootLayout({
             Pinned to French so the FR route group server-renders French and does not re-detect
             English from localStorage/browser on the client (mirrors the EN layout). */}
         <LanguageProvider initialLocale="fr">
+          <BrowserDataProvider>
           <CartProvider>
             <GsapInit /> {/* Registers GSAP plugins globally (ScrollTrigger, etc.) */}
             <Nav /> {/* Global navigation bar — fixed position, outside Lenis so position:fixed works correctly */}
@@ -193,6 +173,7 @@ export default function RootLayout({
               </LenisProvider>
             </ShopComingSoonProvider>
           </CartProvider>
+          </BrowserDataProvider>
         </LanguageProvider>
       </body>
     </html>

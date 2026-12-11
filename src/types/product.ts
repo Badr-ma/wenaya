@@ -20,6 +20,10 @@ export interface ProductImage {
   alt?: string;
   width?: number;
   height?: number;
+  /** Trusted media metadata. Infographics use the same uncropped zoom viewer. */
+  kind?: "photo" | "infographic";
+  /** Secondary media is only shown after its association with the SKU is confirmed. */
+  verifiedForGallery?: boolean;
 }
 
 export interface Product {

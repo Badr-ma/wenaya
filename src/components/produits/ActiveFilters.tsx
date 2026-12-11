@@ -17,6 +17,7 @@ type ActiveFiltersProps = {
   onRemove: (filter: ActiveFilter) => void;
   onClearAll?: () => void;
   clearLabel?: string;
+  removeLabel: string;
 };
 
 export default function ActiveFilters({
@@ -24,6 +25,7 @@ export default function ActiveFilters({
   onRemove,
   onClearAll,
   clearLabel,
+  removeLabel,
 }: ActiveFiltersProps): React.JSX.Element | null {
   if (filters.length === 0) return null;
 
@@ -32,14 +34,14 @@ export default function ActiveFilters({
       {filters.map((filter) => (
         <span
           key={`${filter.type}-${filter.value}`}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1220]/[0.04] px-3 py-1.5 text-xs font-mono text-[#0B1220]/70 transition-colors hover:text-[#B88A5A]"
+          className="inline-flex items-center gap-1 rounded-full bg-deep-navy/5 pl-3 pr-1 text-xs font-medium text-deep-navy"
         >
           {filter.label}
           <button
             type="button"
             onClick={() => onRemove(filter)}
-            className="rounded-full p-0.5 text-[#0B1220]/30 hover:text-[#B88A5A] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88A5A] focus-visible:ring-offset-1"
-            aria-label={`Remove filter: ${filter.label}`}
+            className="grid size-7 place-items-center rounded-full text-graphite hover:bg-deep-navy/10 focus-visible:outline-2 focus-visible:outline-wenaya-teal"
+            aria-label={`${removeLabel} ${filter.label}`}
           >
             <svg
               className="w-3 h-3"
@@ -59,7 +61,7 @@ export default function ActiveFilters({
         <button
           type="button"
           onClick={onClearAll}
-          className="text-xs font-mono text-[#B88A5A] hover:text-[#B88A5A]/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88A5A] focus-visible:ring-offset-1 rounded ml-1"
+          className="ml-1 min-h-8 rounded text-xs font-medium text-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-wenaya-teal"
         >
           {clearLabel}
         </button>

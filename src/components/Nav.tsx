@@ -16,13 +16,14 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import MobileLanguageSwitcher from "./nav/MobileLanguageSwitcher";
 import Logo from "./Logo";
 import MobileMenu from "./nav/MobileMenu";
+import { DEFAULT_CATALOGUE_SORT } from "@/lib/products/catalogue-sort";
 import ProduitsFilterBar from "./nav/ProduitsFilterBar";
 import PratiquesFilterBar from "./nav/PratiquesFilterBar";
 import { useLenis } from "lenis/react";
-import { getCurrentPatient } from "@/lib/patient-auth-client";
+import { usePatientSession } from "@/contexts/BrowserDataContext";
 
 // Matches the current shop launch freeze; retain the cart entry for reopening.
-const SHOP_COMING_SOON = true;
+import { SHOP_COMING_SOON } from "@/lib/products/shop-launch";
 
 export default function Nav(): React.JSX.Element {
   const pathname = usePathname();
@@ -35,22 +36,15 @@ export default function Nav(): React.JSX.Element {
   const lastScrollRef = useRef(0); // Previous scroll position for direction detection
   const [mobileOpen, setMobileOpen] = useState(false); // Mobile menu toggle
   const [theme, setTheme] = useState<"dark" | "light">("dark"); // Nav color theme based on current section
+  const [shopHeroCovered, setShopHeroCovered] = useState(true);
+  const headerRef = useRef<HTMLElement>(null);
   const lastThemeRef = useRef<"dark" | "light">("dark"); // Avoids unnecessary re-renders on same theme
   const pathnameRef = useRef(pathname); // Ref to pathname for use inside scroll handlers
   const filtersPastRef = useRef(false); // Whether filter bar has scrolled past nav
-  const [authState, setAuthState] = useState<"loading" | "authenticated" | "anonymous">("loading"); // Patient session state for the Login/My-Account CTA
+  const { status } = usePatientSession();
+  const authState = status === "checking" ? "loading" : status === "authenticated" ? "authenticated" : "anonymous";
 
   useEffect(() => { pathnameRef.current = pathname; });
-
-  // Resolve patient session for the nav auth CTA (single source: GET /api/auth/me).
-  // Re-checks on navigation; keeps the last known state so the CTA never flickers.
-  useEffect(() => {
-    let cancelled = false;
-    getCurrentPatient()
-      .then((res) => { if (!cancelled) setAuthState(res.success ? "authenticated" : "anonymous"); })
-      .catch(() => { if (!cancelled) setAuthState("anonymous"); });
-    return () => { cancelled = true; };
-  }, [pathname]);
 
   // Filter state for /produits page — synced via custom DOM events
   const [filtersPast, setFiltersPast] = useState(false);
@@ -59,7 +53,8 @@ export default function Nav(): React.JSX.Element {
   const [filterGoals, setFilterGoals] = useState<string[]>([]);
   const [filterCategory, setFilterCategory] = useState<string | null>(null);
   const [filterTopics, setFilterTopics] = useState<string[]>([]);
-  const [filterSort, setFilterSort] = useState("bestRated");
+  const [filterSort, setFilterSort] = useState(DEFAULT_CATALOGUE_SORT);
+  const [filterHasVerifiedReviews, setFilterHasVerifiedReviews] = useState(false);
   const [filterGoalOptions, setFilterGoalOptions] = useState<string[]>(["longevity", "sleep", "stress", "recovery", "skin", "heart", "energy", "brain"]);
   const [filterCategoryOptions, setFilterCategoryOptions] = useState<string[]>(["supplements", "devices", "wearables", "skincare", "programs"]);
   const [filterTopicOptions, setFilterTopicOptions] = useState<string[]>(["magnesium", "omega-3", "glucose", "collagen", "peptides", "sleep-tracking", "heart-rate", "meditation", "breathwork"]);
@@ -78,6 +73,7 @@ export default function Nav(): React.JSX.Element {
       if (detail.selectedCategory !== undefined) setFilterCategory(detail.selectedCategory);
       if (detail.selectedTopics !== undefined) setFilterTopics(detail.selectedTopics);
       if (detail.sort !== undefined) setFilterSort(detail.sort);
+      if (detail.hasVerifiedReviews !== undefined) setFilterHasVerifiedReviews(detail.hasVerifiedReviews);
       if (detail.goalOptions !== undefined) setFilterGoalOptions(detail.goalOptions);
       if (detail.categoryOptions !== undefined) setFilterCategoryOptions(detail.categoryOptions);
       if (detail.topicOptions !== undefined) setFilterTopicOptions(detail.topicOptions);
@@ -151,15 +147,20 @@ export default function Nav(): React.JSX.Element {
 
   /** Section theme detector — reads data-section-bg attributes to switch nav between dark/light */
   useEffect(() => {
-    let ticking = false;
+    let frame = 0;
     const detectSection = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
         const sections = document.querySelectorAll("[data-section-bg]");
         const navEl = document.querySelector("header > div");
-        const navBottom = navEl ? navEl.getBoundingClientRect().bottom : 80;
+        const navBottom = isProduitsRoute
+          ? headerRef.current?.offsetHeight ?? 80
+          : navEl?.getBoundingClientRect().bottom ?? 80;
+        if (isProduitsRoute) {
+          const hero = document.querySelector("[data-shop-hero]");
+          setShopHeroCovered((hero?.getBoundingClientRect().bottom ?? 0) > navBottom);
+        }
         let newTheme: "dark" | "light" = "dark";
         for (const s of sections) {
           const r = s.getBoundingClientRect();
@@ -176,8 +177,13 @@ export default function Nav(): React.JSX.Element {
     };
     detectSection();
     window.addEventListener("scroll", detectSection, { passive: true });
-    return () => window.removeEventListener("scroll", detectSection);
-  }, []);
+    window.addEventListener("resize", detectSection);
+    return () => {
+      window.removeEventListener("scroll", detectSection);
+      window.removeEventListener("resize", detectSection);
+      cancelAnimationFrame(frame);
+    };
+  }, [pathname, isProduitsRoute]);
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
@@ -191,29 +197,37 @@ export default function Nav(): React.JSX.Element {
     return pathname.startsWith(href);
   };
 
-  const isDark = theme === "dark";
-  const barBg = isDark
+  const shopGlass = isProduitsRoute && shopHeroCovered;
+  const isDark = shopGlass || theme === "dark";
+  const barBg = shopGlass
+    ? `ring-1 ring-wenaya-teal/35 backdrop-blur-[24px] ${mobileOpen ? "bg-deep-navy/95" : "bg-deep-navy/70"}`
+    : isDark
     ? scrolled || mobileOpen
       ? "bg-[#0B1220]/92 backdrop-blur-[32px]"
       : "bg-[#0B1220]/40 backdrop-blur-[20px]"
     : scrolled || mobileOpen
       ? "bg-[#F2EFE9]/90 backdrop-blur-[32px]"
       : "bg-[#F2EFE9]/70 backdrop-blur-[20px]";
-  const linkBase = isDark
+  const linkBase = shopGlass
+    ? "text-white/85 hover:text-white"
+    : isDark
     ? "text-white/52 hover:text-white"
     : "text-[#0B1220]/52 hover:text-[#0B1220]";
   const linkActive_ = isDark ? "text-white" : "text-[#0B1220]";
   const sepStyle = isDark ? "bg-white/[0.1]" : "bg-black/[0.08]";
-  const loginBtn = isDark
+  const loginBtn = shopGlass
+    ? "border border-white/20 bg-white/10 text-white/90 hover:bg-white/15 hover:text-white"
+    : isDark
     ? "bg-white/[0.07] border border-white/[0.09] text-white/65 hover:bg-white/[0.11] hover:text-white hover:border-white/[0.14]"
     : "bg-[#0B1220]/[0.04] border border-[#0B1220]/[0.08] text-[#0B1220]/65 hover:bg-[#0B1220]/[0.08] hover:text-[#0B1220] hover:border-[#0B1220]/[0.12]";
 
   return (
     <>
-    <header className={`fixed left-0 right-0 z-[100] flex justify-center px-4 sm:px-8 transition-transform duration-300 ease-in-out will-change-transform ${hidden ? "-translate-y-full" : "translate-y-0"} top-0 pt-2 sm:pt-4`}>
+    <header ref={headerRef} className={`fixed left-0 right-0 z-[100] flex justify-center px-4 sm:px-8 transition-transform duration-300 ease-in-out will-change-transform ${hidden && !isProduitsRoute ? "-translate-y-full" : "translate-y-0"} top-0 pt-2 sm:pt-4`}>
       {/* ── Main bar ── */}
       <div
-        className={`flex-1 max-w-7xl flex items-center justify-between h-[52px] sm:h-[64px] px-4 sm:px-5 rounded-full shadow-sm transition-all duration-500 ${barBg}`}
+        data-shop-glass={shopGlass || undefined}
+        className={`flex-1 max-w-7xl flex items-center justify-between h-[52px] sm:h-[64px] px-4 sm:px-5 rounded-full shadow-sm transition-all duration-500 ${isProduitsRoute ? "motion-reduce:transition-none" : ""} ${barBg}`}
       >
         {/* ── Filter bar mode (appears when main filters scroll out of view) ── */}
         {filtersPast && isProduitsRoute ? (
@@ -224,6 +238,7 @@ export default function Nav(): React.JSX.Element {
             filterCategory={filterCategory}
             filterTopics={filterTopics}
             filterSort={filterSort}
+            hasVerifiedReviews={filterHasVerifiedReviews}
             goalOptions={filterGoalOptions}
             categoryOptions={filterCategoryOptions}
             topicOptions={filterTopicOptions}
@@ -280,12 +295,12 @@ export default function Nav(): React.JSX.Element {
               </ul>
             </nav>
 
-            <div className={`flex items-center gap-3 shrink-0 ${isDark ? "text-white/70" : "text-[#0B1220]/50"}`}>
+            <div className={`flex items-center gap-3 shrink-0 ${shopGlass ? "text-white/90" : isDark ? "text-white/70" : "text-[#0B1220]/50"}`}>
               <div className="hidden items-center gap-3 lg:flex">
               <LanguageSwitcher />
               <div className={`hidden sm:block w-px h-5 ${sepStyle} mr-0.5`} />
 
-              {!SHOP_COMING_SOON && (
+              {!SHOP_COMING_SOON && !isProduitsRoute && !/\/produits\//.test(pathname) && (
                 <Link
                   href={h(locale, "/panier")}
                   className={`relative flex items-center justify-center w-9 h-9 rounded-xl transition-colors ${isDark ? "hover:bg-white/[0.06] text-white/65 hover:text-white" : "hover:bg-black/[0.06] text-[#0B1220]/65 hover:text-[#0B1220]"}`}

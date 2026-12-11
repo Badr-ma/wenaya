@@ -7,10 +7,8 @@ import Footer from "@/components/Footer";
 import ProductsGrid from "@/components/produits/ProductsGrid";
 import { SITE_URL, OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/site-config";
 import { languageAlternates } from "@/lib/hreflang";
-import {
-  fetchPublicProducts,
-  mapBackendProductToProductItem,
-} from "@/lib/products/api-adapter";
+import { fetchPublicProducts } from "@/lib/products/api-adapter";
+import { cataloguePage } from "@/lib/products/catalogue";
 
 export const metadata: Metadata = {
   title: "Boutique Wenaya — Produits",
@@ -41,18 +39,10 @@ export default async function ProduitsPage() {
   let initial = undefined;
 
   try {
-    const backendProducts = await fetchPublicProducts();
-    const items = backendProducts.map((p) => mapBackendProductToProductItem(p));
-
-    initial = {
-      items,
-      total: items.length,
-      page: 1,
-      totalPages: 1,
-      hasMore: false,
-    };
+    initial = cataloguePage(await fetchPublicProducts());
   } catch (error) {
-    console.error("[produits] failed to load products", error);
+    // This read has a localized retry state. Avoid replaying it as a dev-overlay error.
+    console.warn("[produits] catalogue unavailable", error instanceof Error ? error.message : error);
   }
 
   return (

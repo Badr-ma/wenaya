@@ -11,11 +11,8 @@ import LegalFooter from "@/components/legal/LegalFooter";
  */
 import Link from "next/link";
 import "./globals.css";
-import { JetBrains_Mono, Manrope, Inter } from "next/font/google";
+import { inter, jetbrains, manrope } from "./fonts";
 
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-inter", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export default function GlobalNotFound(): React.JSX.Element {
   return (

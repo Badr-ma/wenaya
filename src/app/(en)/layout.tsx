@@ -7,7 +7,7 @@ import ConsentAnalytics from "@/components/ConsentAnalytics";
  * JSON-LD (WebSite.inLanguage = "en").
  */
 import type { Metadata } from "next";
-import { JetBrains_Mono, Manrope, Inter } from "next/font/google";
+import { inter, jetbrains, manrope } from "../fonts";
 import "../globals.css";
 import Nav from "@/components/Nav";
 import GsapInit from "@/components/GsapInit";
@@ -15,6 +15,7 @@ import LenisProvider from "@/components/LenisProvider";
 
 import ScrollToTop from "@/components/ScrollToTop";
 import CookieConsent from "@/components/CookieConsent";
+import { BrowserDataProvider } from "@/contexts/BrowserDataContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { ShopComingSoonProvider } from "@/contexts/ShopComingSoonContext";
@@ -22,28 +23,6 @@ import { INDEXING_ENABLED, SITE_URL, SITE_NAME } from "@/lib/site-config";
 import { languageAlternates } from "@/lib/hreflang";
 
 const ENGLISH_HOME_URL = `${SITE_URL}/en`;
-
-/** Manrope — Wenaya heading/display font via --font-heading & --font-serif */
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
-  display: "swap",
-});
-
-/** Inter — Wenaya body/UI font via --font-sans */
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-/** JetBrains Mono — monospace font for code/data display */
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 /** English SEO metadata — defaults for English pages (individual pages can override title/description) */
 export const metadata: Metadata = {
@@ -181,6 +160,7 @@ export default function EnglishRootLayout({
         <ConsentAnalytics />
         {/* LanguageProvider initialized to English — enables SSR'd English content via t() */}
         <LanguageProvider initialLocale="en">
+          <BrowserDataProvider>
           <CartProvider>
             <GsapInit />
             <Nav />
@@ -193,6 +173,7 @@ export default function EnglishRootLayout({
               </LenisProvider>
             </ShopComingSoonProvider>
           </CartProvider>
+          </BrowserDataProvider>
         </LanguageProvider>
       </body>
     </html>

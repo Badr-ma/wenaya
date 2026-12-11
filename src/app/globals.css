@@ -8,7 +8,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-/** Font families — mapped from CSS variables set by next/font/google in layout.tsx.
+/** Font families — mapped from the site's self-hosted fonts.
     Global Wenaya web typography system:
       headings/display → Manrope (--font-heading + --font-serif are both Manrope)
       body/UI          → Inter   (--font-sans)
@@ -24,6 +24,12 @@
   --color-warm-sand: #F2EFE9;
   --color-ivory: #FAF8F4;
   --color-graphite: #2B2F36;
+  --color-wenaya-teal: #159AA9;
+}
+
+@keyframes shop-scroll-cue {
+  from { transform: translateY(0); }
+  to { transform: translateY(1.5rem); }
 }
 
 /** CSS custom properties — default background (warm sand) and foreground (deep navy) */
@@ -689,3 +695,43 @@ body {
 }
 
 
+
+/* Shop overlays use the native top layer and scroll independently. */
+html:has(dialog.shop-dialog[open]) {
+  overflow: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shop-quick-add {
+    opacity: 0;
+  }
+
+  article:hover .shop-quick-add,
+  article:focus-within .shop-quick-add {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .shop-quick-add {
+    transform: translateY(5px);
+    transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  article:hover .shop-quick-add,
+  article:focus-within .shop-quick-add {
+    transform: translateY(0);
+  }
+}
+
+@keyframes shop-product-enter {
+  from { opacity: 0.45; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shop-product-entrance {
+    animation: shop-product-enter 220ms cubic-bezier(0.23, 1, 0.32, 1) var(--shop-enter-delay, 0ms) backwards;
+  }
+}

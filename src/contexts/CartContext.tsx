@@ -15,16 +15,11 @@ import {
   type ReactNode,
 } from "react";
 
+import { isPositiveQuantity, readStoredCart, type CartItem } from "@/lib/products/purchase-validation";
+
 // ── Types ──
 
-export interface CartItem {
-  productSlug: string;
-  productName: string;
-  image: string;
-  quantity: number;
-  unitPrice: number;
-  currency: string;
-}
+export type { CartItem };
 
 interface CartState {
   items: CartItem[];
@@ -59,8 +54,10 @@ function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case "ADD_ITEM": {
       const { item, quantity } = action.payload;
+      if (!isPositiveQuantity(quantity)) return state;
       const existing = state.items.find((i) => i.productSlug === item.productSlug);
       if (existing) {
+        if (!isPositiveQuantity(existing.quantity + quantity)) return state;
         return {
           items: state.items.map((i) =>
             i.productSlug === item.productSlug
@@ -79,9 +76,10 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 
     case "UPDATE_QUANTITY": {
       const { productSlug, quantity } = action.payload;
-      if (quantity <= 0) {
+      if (quantity === 0) {
         return { items: state.items.filter((i) => i.productSlug !== productSlug) };
       }
+      if (!isPositiveQuantity(quantity)) return state;
       return {
         items: state.items.map((i) =>
           i.productSlug === productSlug ? { ...i, quantity } : i
@@ -92,7 +90,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
     case "INCREMENT":
       return {
         items: state.items.map((i) =>
-          i.productSlug === action.payload.productSlug
+          i.productSlug === action.payload.productSlug && isPositiveQuantity(i.quantity + 1)
             ? { ...i, quantity: i.quantity + 1 }
             : i
         ),
@@ -129,9 +127,7 @@ function loadCart(): CartItem[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) return parsed as CartItem[];
-    return [];
+    return readStoredCart(JSON.parse(raw));
   } catch {
     return [];
   }

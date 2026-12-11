@@ -7,7 +7,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import ShopImage from "@/components/shop/ShopImage";
 import { useLocale } from "@/contexts/LanguageContext";
 import { useCart } from "@/contexts/CartContext";
 import { h } from "@/lib/href";
@@ -23,10 +23,10 @@ export default function PanierView() {
     return (
       <section className="min-h-screen bg-[#F2EFE9] pt-28 pb-20 px-4 sm:px-8">
         <div className="max-w-4xl mx-auto">
-          <div className="h-10 w-48 bg-[#0B1220]/[0.04] rounded-lg animate-pulse mb-8" />
+          <div className="h-10 w-48 bg-[#0B1220]/[0.04] rounded-lg motion-safe:animate-pulse mb-8" />
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-24 bg-[#0B1220]/[0.03] rounded-xl animate-pulse" />
+              <div key={i} className="h-24 bg-[#0B1220]/[0.03] rounded-xl motion-safe:animate-pulse" />
             ))}
           </div>
         </div>
@@ -47,7 +47,7 @@ export default function PanierView() {
             <p className="text-[#2B2F36]/25 text-sm mb-6">{t("panier.emptyDesc")}</p>
             <Link
               href={h(locale, "/produits")}
-              className="inline-flex items-center justify-center px-6 py-3 rounded-full text-sm font-medium bg-[#B88A5A] text-white hover:bg-[#a07a4e] transition-colors"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-full text-sm font-medium bg-[#0B1220] text-white hover:bg-[#393326] transition-colors"
             >
               {t("panier.continueShopping")}
             </Link>
@@ -59,21 +59,21 @@ export default function PanierView() {
               {items.map((item) => (
                 <div
                   key={item.productSlug}
-                  className="flex items-center gap-4 p-4 bg-white/60 backdrop-blur-sm rounded-xl border border-[#0B1220]/[0.04]"
+                  className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#dcd2c3] bg-[#faf7f1] p-4 sm:flex-nowrap sm:gap-4"
                 >
                   {/* Thumbnail */}
                   <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-[#0B1220]/[0.03] shrink-0">
-                    <Image
+                    <ShopImage
                       src={item.image}
-                      alt={item.productName}
+                      alt=""
                       fill
-                      className="object-cover"
+                      className="object-contain"
                       sizes="80px"
                     />
                   </div>
 
                   {/* Info */}
-                  <div className="flex-1 min-w-0">
+                  <div className="min-w-[calc(100%-5rem)] flex-1 sm:min-w-0">
                     <Link
                       href={h(locale, `/produits/${item.productSlug}`)}
                       className="text-sm font-medium text-[#0B1220] hover:underline truncate block"
@@ -91,7 +91,7 @@ export default function PanierView() {
                       type="button"
                       onClick={() => updateQuantity(item.productSlug, item.quantity - 1)}
                       className="w-8 h-8 flex items-center justify-center text-[#0B1220]/50 hover:text-[#0B1220] transition-colors"
-                      aria-label="−"
+                      aria-label={t("produits.detail.decreaseQuantity")}
                     >
                       −
                     </button>
@@ -102,7 +102,7 @@ export default function PanierView() {
                       type="button"
                       onClick={() => updateQuantity(item.productSlug, item.quantity + 1)}
                       className="w-8 h-8 flex items-center justify-center text-[#0B1220]/50 hover:text-[#0B1220] transition-colors"
-                      aria-label="+"
+                      aria-label={t("produits.detail.increaseQuantity")}
                     >
                       +
                     </button>
@@ -144,7 +144,7 @@ export default function PanierView() {
               <div className="flex flex-wrap gap-3">
                 <Link
                   href={h(locale, "/checkout")}
-                  className="inline-flex items-center justify-center px-6 py-3 rounded-full text-sm font-medium bg-[#B88A5A] text-white hover:bg-[#a07a4e] transition-colors"
+                  className="inline-flex items-center justify-center px-6 py-3 rounded-full text-sm font-medium bg-[#0B1220] text-white hover:bg-[#393326] transition-colors"
                 >
                   {t("panier.checkout")}
                 </Link>

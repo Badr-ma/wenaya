@@ -3,6 +3,7 @@
  */
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { selectProductRecommendations } from "@/lib/products/recommendations";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductDetail from "@/components/produits/ProductDetail";
@@ -76,13 +77,7 @@ export default async function EnglishProduitPage({ params }: Props) {
     // leave empty; detail still renders
   }
 
-  const relatedProducts = allProducts
-    .filter((p) => p.slug !== slug && p.category === product.category)
-    .slice(0, 4);
-
-  const brandProducts = product.brand
-    ? allProducts.filter((p) => p.slug !== slug && p.brand === product.brand).slice(0, 6)
-    : [];
+  const { relatedProducts, brandProducts } = selectProductRecommendations(product, allProducts);
 
   const productJsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",

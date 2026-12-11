@@ -1,3 +1,4 @@
+import { PRIVATE_PATIENT_READ_HEADERS } from "@/lib/patient-auth/config";
 import { httpRequest } from "@/lib/http-request";
 /**
  * Patient address BFF — relays the authenticated patient's addresses between
@@ -61,6 +62,7 @@ async function forward(
     const response = await httpRequest(`${getApiBaseUrl()}${upstreamPath}`, {
       method,
       headers,
+      ...(method === "GET" ? { cache: "no-store" as const } : {}),
       ...(method === "POST" ? { body } : {}),
       signal: controller.signal,
     });
@@ -88,7 +90,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
   const res = NextResponse.json(
     json ?? { error: true, message: "Upstream error", data: [] },
-    { status: result.response.status }
+    { status: result.response.status, headers: PRIVATE_PATIENT_READ_HEADERS }
   );
 
   for (const sc of relayableSetCookies(result.setCookies, isSecureRequest(request))) {

@@ -10,12 +10,13 @@
 
 import { httpRequest } from "@/lib/http-request";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState, type InputHTMLAttributes } from "react";
+import { usePatientRead, usePatientSession } from "@/contexts/BrowserDataContext";
+import { ApiReadError, readApiJson } from "@/lib/browser-data";
 import Link from "next/link";
-import Image from "next/image";
+import ShopImage from "@/components/shop/ShopImage";
 import { useLocale } from "@/contexts/LanguageContext";
 import { useCart } from "@/contexts/CartContext";
-import { getCurrentPatient } from "@/lib/patient-auth-client";
 import { h } from "@/lib/href";
 import { formatNumber } from "@/lib/format";
 
@@ -41,21 +42,32 @@ const EMPTY_ADDRESS_FORM = {
   phone: "",
 };
 
-export default function CheckoutView() {
+function CheckoutField({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+  return (
+    <label className="block min-w-0 space-y-1.5">
+      <span className="block text-sm font-medium text-[#0B1220]">{label}</span>
+      <input {...props} className="min-h-11 w-full rounded-lg border border-[#b9aa98] bg-[#fffdf8] px-3 py-2.5 text-base text-[#0B1220] shadow-[0_1px_1px_#0b122008] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#765536]" />
+    </label>
+  );
+}
+
+export default function CheckoutView({ purchasesEnabled }: { purchasesEnabled: boolean }) {
   const { t, locale } = useLocale();
   const { items, totalItems, subtotal, clearCart, isEmpty, hydrated } = useCart();
   const itemWord = locale === "fr" ? "article" : "item";
   const itemWords = locale === "fr" ? "articles" : "items";
 
-  const [authState, setAuthState] = useState<"checking" | "ready" | "unauthenticated">("checking");
-  const [addresses, setAddresses] = useState<PatientAddress[]>([]);
-  const [addressesLoading, setAddressesLoading] = useState(true);
-  const [selectedAddressId, setSelectedAddressId] = useState<string | number | null>(null);
+  const [addressChoice, setSelectedAddressId] = useState<string | number | null>(null);
   const [addressFormState, setAddressFormState] = useState<AddressFormState>("hidden");
   const [addressForm, setAddressForm] = useState({ ...EMPTY_ADDRESS_FORM });
   const [addressError, setAddressError] = useState<string | null>(null);
+  const addressErrorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (addressError) addressErrorRef.current?.focus();
+  }, [addressError]);
 
-  const [orderState, setOrderState] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [orderState, setOrderState] = useState<"idle" | "submitting" | "success" | "error" | "unknown">("idle");
+  const submissionLocked = useRef(false);
   const [invoiceNumber, setInvoiceNumber] = useState<string | null>(null);
 
   // ── Guest checkout form ──
@@ -66,44 +78,19 @@ export default function CheckoutView() {
   });
   const [guestAddress, setGuestAddress] = useState({ ...EMPTY_ADDRESS_FORM });
 
-  // ── Load the session then the saved addresses ──
-  const loadSessionAndAddresses = useCallback(async () => {
-    const session = await getCurrentPatient();
-
-    if (!session.success || session.type !== "success") {
-      // Guest checkout — render the inline form instead of redirecting.
-      setAuthState("unauthenticated");
-      setAddressesLoading(false);
-      return;
-    }
-
-    setAuthState("ready");
-
-    try {
-      const res = await httpRequest("/api/patient/addresses", {
-        method: "GET",
-        credentials: "same-origin",
-      });
-      const json = (await res.json()) as { error?: boolean; data?: PatientAddress[] | null };
-      if (res.ok && !json.error && Array.isArray(json.data)) {
-        setAddresses(json.data);
-        setSelectedAddressId((current) =>
-          current ?? (json.data && json.data.length > 0 ? json.data[0].id : null)
-        );
-      }
-    } catch {
-      // Address list stays empty — the patient can add one inline.
-    } finally {
-      setAddressesLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (hydrated && !isEmpty) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      void loadSessionAndAddresses();
-    }
-  }, [hydrated, isEmpty, loadSessionAndAddresses]);
+  const { status } = usePatientSession();
+  const { data: savedAddresses, error: addressReadError, isLoading: addressesLoading, mutate: refreshAddresses } = usePatientRead(
+    hydrated && !isEmpty ? "/api/patient/addresses" : null,
+    async (url) => {
+      const body = await readApiJson(url) as { error?: boolean; data?: PatientAddress[] } | null;
+      if (body?.error || !Array.isArray(body?.data)) throw new ApiReadError(422, "Invalid addresses response");
+      return body.data;
+    },
+  );
+  const addressSessionExpired = addressReadError?.status === 401 || addressReadError?.status === 403;
+  const authState = status === "checking" ? "checking" : status === "authenticated" && !addressSessionExpired ? "ready" : "unauthenticated";
+  const addresses = addressSessionExpired ? [] : savedAddresses ?? [];
+  const selectedAddressId = addresses.find((address) => address.id === addressChoice)?.id ?? addresses[0]?.id ?? null;
 
   // ── Inline add-address form ──
   const handleAddressFormChange = (field: keyof typeof EMPTY_ADDRESS_FORM, value: string) => {
@@ -150,7 +137,7 @@ export default function CheckoutView() {
       }
 
       const created = json.data;
-      setAddresses((previous) => [...previous, created]);
+      void refreshAddresses((previous) => [...(previous ?? []).filter((address) => address.id !== created.id), created], { revalidate: true }).catch(() => undefined);
       setSelectedAddressId(created.id);
       setAddressForm({ ...EMPTY_ADDRESS_FORM });
       setAddressFormState("hidden");
@@ -162,7 +149,7 @@ export default function CheckoutView() {
 
   // ── Place the COD order ──
   const placeOrder = async () => {
-    if (orderState === "submitting") return;
+    if (!purchasesEnabled || submissionLocked.current || !hydrated || isEmpty || authState === "checking") return;
 
     let body: Record<string, unknown>;
 
@@ -215,6 +202,7 @@ export default function CheckoutView() {
     }
 
     setAddressError(null);
+    submissionLocked.current = true;
     setOrderState("submitting");
 
     try {
@@ -231,7 +219,12 @@ export default function CheckoutView() {
         data?: { invoice_number?: string | null } | null;
       };
 
+      if (res.status >= 500 || res.status === 408) {
+        setOrderState("unknown");
+        return;
+      }
       if (!res.ok || json.error) {
+        submissionLocked.current = false;
         setOrderState("error");
         return;
       }
@@ -240,16 +233,16 @@ export default function CheckoutView() {
       clearCart();
       setOrderState("success");
     } catch {
-      setOrderState("error");
+      setOrderState("unknown");
     }
   };
 
   // ── Guard rendering ──
   if (!hydrated) {
     return (
-      <section className="min-h-screen bg-[#F2EFE9] pt-28 pb-20 px-4 sm:px-8">
-        <div className="max-w-5xl mx-auto">
-          <div className="h-10 w-48 bg-[#0B1220]/[0.04] rounded-lg animate-pulse mb-8" />
+      <section className="min-h-screen bg-[#F2EFE9] px-4 pb-20 pt-24 sm:px-8 sm:pt-28">
+        <div className="mx-auto max-w-[68rem]">
+          <div className="h-10 w-48 bg-[#0B1220]/[0.04] rounded-lg motion-safe:animate-pulse mb-8" />
         </div>
       </section>
     );
@@ -257,7 +250,7 @@ export default function CheckoutView() {
 
   if (orderState === "success") {
     return (
-      <section className="min-h-screen bg-[#F2EFE9] pt-28 pb-20 px-4 sm:px-8">
+      <section className="min-h-screen bg-[#F2EFE9] px-4 pb-20 pt-24 sm:px-8 sm:pt-28">
         <div className="max-w-2xl mx-auto text-center py-16">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 mb-6">
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -298,7 +291,7 @@ export default function CheckoutView() {
 
   if (isEmpty) {
     return (
-      <section className="min-h-screen bg-[#F2EFE9] pt-28 pb-20 px-4 sm:px-8">
+      <section className="min-h-screen bg-[#F2EFE9] px-4 pb-20 pt-24 sm:px-8 sm:pt-28">
         <div className="max-w-5xl mx-auto text-center py-20">
           <p className="text-[#2B2F36]/40 text-lg mb-2">{t("panier.empty")}</p>
           <Link
@@ -314,10 +307,10 @@ export default function CheckoutView() {
 
   if (authState === "checking") {
     return (
-      <section className="min-h-screen bg-[#F2EFE9] pt-28 pb-20 px-4 sm:px-8">
+      <section className="min-h-screen bg-[#F2EFE9] px-4 pb-20 pt-24 sm:px-8 sm:pt-28">
         <div className="max-w-5xl mx-auto">
-          <div className="h-10 w-48 bg-[#0B1220]/[0.04] rounded-lg animate-pulse mb-8" />
-          <div className="h-40 bg-[#0B1220]/[0.03] rounded-xl animate-pulse" />
+          <div className="h-10 w-48 bg-[#0B1220]/[0.04] rounded-lg motion-safe:animate-pulse mb-8" />
+          <div className="h-40 bg-[#0B1220]/[0.03] rounded-xl motion-safe:animate-pulse" />
         </div>
       </section>
     );
@@ -328,7 +321,7 @@ export default function CheckoutView() {
   const isAuthenticated = authState === "ready";
 
   return (
-    <section className="min-h-screen bg-[#F2EFE9] pt-28 pb-20 px-4 sm:px-8">
+    <section className="min-h-screen bg-[#F2EFE9] px-4 pb-20 pt-24 sm:px-8 sm:pt-28">
       <div className="max-w-5xl mx-auto">
         <Link
           href={h(locale, "/panier")}
@@ -337,26 +330,20 @@ export default function CheckoutView() {
           ← {t("checkout.back")}
         </Link>
 
-        <h1 className="heading-serif text-[clamp(1.8rem,3.5vw,2.8rem)] text-[#0B1220] mb-8">
-          {t("checkout.title")}
+        <h1 className="heading-serif mb-6 border-b border-[#d4c9b9] pb-5 text-[clamp(2.65rem,6vw,4.5rem)] leading-none text-[#0B1220]">
+          {t("checkout.heading")}
         </h1>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5 lg:gap-7">
           {/* Left: payment + destination */}
           <div className="lg:col-span-3">
             {/* COD */}
-            <div className="bg-white/60 backdrop-blur-sm rounded-xl border border-[#0B1220]/[0.04] p-6 sm:p-8 mb-6">
+            <div className="rounded-[1.45rem] border border-[#dcd2c3] bg-[#faf7f1] mb-4 p-5 sm:p-7">
               <h2 className="font-heading font-semibold text-lg text-[#0B1220] mb-3">
                 {t("checkout.paymentMethod")}
               </h2>
-              <label className="flex items-start gap-3 rounded-lg border border-[#B88A5A]/40 bg-[#B88A5A]/[0.06] p-4 cursor-pointer">
-                <input
-                  type="radio"
-                  checked
-                  readOnly
-                  className="mt-1 accent-[#B88A5A]"
-                  aria-label={t("checkout.codLabel")}
-                />
+              <div className="flex items-start gap-3 rounded-xl border border-[#d7c3aa] bg-[#f5ecde] p-4">
+                <span aria-hidden="true" className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-[#0B1220] text-xs text-white">✓</span>
                 <span>
                   <span className="block text-sm font-semibold text-[#0B1220]">
                     {t("checkout.codLabel")}
@@ -365,11 +352,11 @@ export default function CheckoutView() {
                     {t("checkout.codDescription")}
                   </span>
                 </span>
-              </label>
+              </div>
             </div>
 
             {/* Destination address */}
-            <div className="bg-white/60 backdrop-blur-sm rounded-xl border border-[#0B1220]/[0.04] p-6 sm:p-8">
+            <div className="rounded-[1.45rem] border border-[#dcd2c3] bg-[#faf7f1] p-5 sm:p-7">
               <div className="flex items-center justify-between gap-4 mb-4">
                 <h2 className="font-heading font-semibold text-lg text-[#0B1220]">
                   {isAuthenticated ? t("checkout.deliveryAddress") : t("checkout.guestInfo")}
@@ -390,75 +377,75 @@ export default function CheckoutView() {
               </div>
 
               {!isAuthenticated && (
-                <div className="space-y-3 mb-4">
-                  <input
+                <div className="mb-4 space-y-4">
+                  <CheckoutField
                     type="text"
                     value={guestForm.name}
                     onChange={(event) => setGuestForm((previous) => ({ ...previous, name: event.target.value }))}
-                    placeholder={t("checkout.guestName")}
+                    label={t("checkout.guestName")}
                     required
-                    className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                    autoComplete="name"
                   />
-                  <input
+                  <CheckoutField
                     type="tel"
                     value={guestForm.phone}
                     onChange={(event) => setGuestForm((previous) => ({ ...previous, phone: event.target.value }))}
-                    placeholder={t("checkout.phone")}
+                    label={t("checkout.phone")}
                     required
-                    className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                    autoComplete="tel"
                   />
-                  <input
+                  <CheckoutField
                     type="email"
                     value={guestForm.email}
                     onChange={(event) => setGuestForm((previous) => ({ ...previous, email: event.target.value }))}
-                    placeholder={t("checkout.email")}
-                    className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                    label={t("checkout.email")}
+                    autoComplete="email"
                   />
 
                   <div className="pt-2">
-                    <h3 className="text-sm font-medium text-[#0B1220] mb-2">
+                    <h3 className="mb-3 text-base font-semibold text-[#0B1220]">
                       {t("checkout.guestAddress")}
                     </h3>
-                    <div className="space-y-3">
-                      <input
+                    <div className="space-y-4">
+                      <CheckoutField
                         type="text"
                         value={guestAddress.address_line_1}
                         onChange={(event) =>
                           setGuestAddress((previous) => ({ ...previous, address_line_1: event.target.value }))
                         }
-                        placeholder={t("checkout.street1")}
+                        label={t("checkout.street1")}
                         required
-                        className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                        autoComplete="shipping address-line1"
                       />
-                      <input
+                      <CheckoutField
                         type="text"
                         value={guestAddress.address_line_2}
                         onChange={(event) =>
                           setGuestAddress((previous) => ({ ...previous, address_line_2: event.target.value }))
                         }
-                        placeholder={t("checkout.street2")}
-                        className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                        label={t("checkout.street2")}
+                        autoComplete="shipping address-line2"
                       />
                       <div className="grid grid-cols-2 gap-3">
-                        <input
+                        <CheckoutField
                           type="text"
                           value={guestAddress.zip_code}
                           onChange={(event) =>
                             setGuestAddress((previous) => ({ ...previous, zip_code: event.target.value }))
                           }
-                          placeholder={t("checkout.postalCode")}
+                          label={t("checkout.postalCode")}
                           required
-                          className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                          autoComplete="shipping postal-code"
                         />
-                        <input
+                        <CheckoutField
                           type="text"
                           value={guestAddress.city}
                           onChange={(event) =>
                             setGuestAddress((previous) => ({ ...previous, city: event.target.value }))
                           }
-                          placeholder={t("checkout.city")}
+                          label={t("checkout.city")}
                           required
-                          className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                          autoComplete="shipping address-level2"
                         />
                       </div>
                     </div>
@@ -516,52 +503,51 @@ export default function CheckoutView() {
               {/* Inline add-address */}
               {(addressFormState === "open" || addressFormState === "saving") && (
                 <div className="rounded-lg border border-[#0B1220]/[0.08] bg-white p-4 sm:p-5 space-y-3 mb-4">
-                  <input
+                  <CheckoutField
                     type="text"
                     value={addressForm.name}
                     onChange={(event) => handleAddressFormChange("name", event.target.value)}
-                    placeholder={t("checkout.addressName")}
-                    className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                    label={t("checkout.addressName")}
                   />
-                  <input
+                  <CheckoutField
                     type="text"
                     value={addressForm.address_line_1}
                     onChange={(event) => handleAddressFormChange("address_line_1", event.target.value)}
-                    placeholder={t("checkout.street1")}
+                    label={t("checkout.street1")}
                     required
-                    className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                    autoComplete="shipping address-line1"
                   />
-                  <input
+                  <CheckoutField
                     type="text"
                     value={addressForm.address_line_2}
                     onChange={(event) => handleAddressFormChange("address_line_2", event.target.value)}
-                    placeholder={t("checkout.street2")}
-                    className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                    label={t("checkout.street2")}
+                    autoComplete="shipping address-line2"
                   />
                   <div className="grid grid-cols-2 gap-3">
-                    <input
+                    <CheckoutField
                       type="text"
                       value={addressForm.zip_code}
                       onChange={(event) => handleAddressFormChange("zip_code", event.target.value)}
-                      placeholder={t("checkout.postalCode")}
+                      label={t("checkout.postalCode")}
                       required
-                      className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                      autoComplete="shipping postal-code"
                     />
-                    <input
+                    <CheckoutField
                       type="text"
                       value={addressForm.city}
                       onChange={(event) => handleAddressFormChange("city", event.target.value)}
-                      placeholder={t("checkout.city")}
+                      label={t("checkout.city")}
                       required
-                      className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                      autoComplete="shipping address-level2"
                     />
                   </div>
-                  <input
+                  <CheckoutField
                     type="tel"
                     value={addressForm.phone}
                     onChange={(event) => handleAddressFormChange("phone", event.target.value)}
-                    placeholder={t("checkout.phoneDelivery")}
-                    className="w-full px-3 py-2.5 text-sm text-[#0B1220] rounded-md border border-[#0B1220]/[0.12] bg-white focus:outline-none focus:ring-2 focus:ring-[#B88A5A]/50"
+                    label={t("checkout.phoneDelivery")}
+                    autoComplete="shipping tel"
                   />
                   <p className="text-[10px] text-[#2B2F36]/40">{t("checkout.locationNote")}</p>
                   <div className="flex items-center gap-3 pt-1">
@@ -592,55 +578,35 @@ export default function CheckoutView() {
               )}
 
               {addressError && (
-                <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                <p ref={addressErrorRef} tabIndex={-1} className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
                   {addressError}
                 </p>
               )}
 
-              {/* Place order */}
-              <button
-                type="button"
-                onClick={placeOrder}
-                disabled={orderState === "submitting"}
-                className="inline-flex w-full items-center justify-center px-6 py-4 rounded-full text-sm font-medium bg-[#B88A5A] text-white hover:bg-[#a07a4e] disabled:opacity-40 disabled:cursor-not-allowed transition-colors mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88A5A] focus-visible:ring-offset-2"
-              >
-                {orderState === "submitting"
-                  ? t("checkout.placingOrder")
-                  : t("checkout.placeOrder")}
-              </button>
-
-              {orderState === "error" && (
-                <p
-                  className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-                  role="alert"
-                >
-                  {t("checkout.orderError")}
-                </p>
-              )}
             </div>
           </div>
 
           {/* Right: Order summary */}
           <div className="lg:col-span-2">
-            <div className="bg-white/60 backdrop-blur-sm rounded-xl border border-[#0B1220]/[0.04] p-6 sticky top-28">
-              <h2 className="font-heading font-semibold text-sm text-[#2B2F36]/40 uppercase tracking-wider mb-4">
+            <div className="rounded-[1.45rem] border border-[#dcd2c3] bg-[#faf7f1] p-5 sm:p-7 lg:sticky lg:top-28">
+              <h2 className="heading-serif mb-4 text-2xl text-[#0B1220]">
                 {t("checkout.orderSummary")}
               </h2>
               <div className="space-y-3 mb-4">
                 {items.map((item) => (
                   <div key={item.productSlug} className="flex items-center gap-3">
-                    <div className="relative w-10 h-10 rounded-md overflow-hidden bg-[#0B1220]/[0.03] shrink-0">
-                      <Image
+                    <div className="relative size-14 rounded-lg overflow-hidden bg-[#0B1220]/[0.03] shrink-0">
+                      <ShopImage
                         src={item.image}
-                        alt={item.productName}
+                        alt=""
                         fill
-                        className="object-cover"
-                        sizes="40px"
+                        className="object-contain"
+                        sizes="56px"
                       />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium text-[#0B1220] truncate">{item.productName}</p>
-                      <p className="text-[10px] text-[#2B2F36]/30">×{item.quantity}</p>
+                      <p className="text-xs text-[#514d47]">×{item.quantity}</p>
                     </div>
                     <p className="text-xs font-semibold text-[#0B1220] tabular-nums">
                       {formatNumber(item.unitPrice * item.quantity, locale)} {item.currency}
@@ -656,6 +622,27 @@ export default function CheckoutView() {
                   </span>
                 </div>
               </div>
+              {/* Place order */}
+              {!purchasesEnabled && <p className="mt-4 text-sm text-[#514d47]">{t("checkout.readOnlyCatalogue")}</p>}
+              <button
+                type="button"
+                onClick={placeOrder}
+                disabled={!purchasesEnabled || orderState === "submitting" || orderState === "unknown"}
+                className="inline-flex w-full items-center justify-center px-6 py-4 rounded-full text-sm font-medium bg-[#0B1220] text-white hover:bg-[#393326] disabled:opacity-40 disabled:cursor-not-allowed transition-colors mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88A5A] focus-visible:ring-offset-2"
+              >
+                {orderState === "submitting"
+                  ? t("checkout.placingOrder")
+                  : t("checkout.placeOrder")}
+              </button>
+
+              {(orderState === "error" || orderState === "unknown") && (
+                <p
+                  className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                  role="alert"
+                >
+                  {t(orderState === "unknown" ? "checkout.orderStatusUnknown" : "checkout.orderError")}
+                </p>
+              )}
             </div>
           </div>
         </div>
