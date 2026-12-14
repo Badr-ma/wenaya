@@ -1,3 +1,4 @@
+import { forwardPurchase } from "@/lib/forward-purchase";
 import { httpRequest } from "@/lib/http-request";
 /**
  * Product purchase BFF — forwards purchase requests to the Laravel V2 API.
@@ -8,7 +9,7 @@ import { httpRequest } from "@/lib/http-request";
  */
 import type { NextRequest } from "next/server";
 import { getApiBaseUrl } from "@/lib/api-base";
-import { browserCookieHeader, isSecureRequest, relayableSetCookies, statefulRequestHeaders, type StatefulHeaders } from "@/lib/patient-auth/cookies";
+import { browserCookieHeader, isSecureRequest, relayableSetCookies, statefulRequestHeaders } from "@/lib/patient-auth/cookies";
 import { readXsrfHeaderFromCookie } from "@/lib/patient-auth/csrf";
 import { seedPatientCsrf } from "@/lib/patient-auth/transport";
 import { applyReseedCookies } from "@/lib/patient-auth/cookies";
@@ -21,50 +22,6 @@ export const dynamic = "force-dynamic";
 const AUTH_UPSTREAM_PATH = `/api/v2/${PUBLIC_SHOP_COMPANY_SLUG}/customer/products/purchase`;
 const GUEST_UPSTREAM_PATH = `/api/v2/${PUBLIC_SHOP_COMPANY_SLUG}/public/products/guest-purchase`;
 const TIMEOUT_MS = 15_000;
-
-async function forwardPurchase(
-  upstreamPath: string,
-  body: unknown,
-  cookieHeader: string | undefined,
-  xsrfToken: string | null,
-  stateful: StatefulHeaders
-): Promise<{ response: Response; setCookies: string[] }> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-  try {
-    const headers = new Headers({
-      Accept: "application/json",
-      "Content-Type": "application/json",
-      "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
-      company: "1",
-    });
-    if (cookieHeader) headers.set("Cookie", cookieHeader);
-    if (xsrfToken) headers.set("X-XSRF-TOKEN", xsrfToken);
-    if (stateful.referer) headers.set("Referer", stateful.referer);
-    if (stateful.origin) headers.set("Origin", stateful.origin);
-
-    const response = await httpRequest(`${getApiBaseUrl()}${upstreamPath}`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-
-    const setCookies: string[] = [];
-    if (typeof response.headers.getSetCookie === "function") {
-      setCookies.push(...response.headers.getSetCookie());
-    } else {
-      response.headers.forEach((value, key) => {
-        if (key.toLowerCase() === "set-cookie") setCookies.push(value);
-      });
-    }
-
-    return { response, setCookies };
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 async function forwardGuestPurchase(
   body: unknown
@@ -117,7 +74,7 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   const purchase = validatePurchase(body);
   if (!purchase) {
-    return Response.json({ error: true, message: "Invalid COD purchase payload" }, { status: 400 });
+    return Response.json({ error: true, message: "Invalid purchase payload" }, { status: 400 });
   }
 
   let result: { response: Response; setCookies: string[] };
@@ -164,5 +121,6 @@ export async function POST(request: NextRequest): Promise<Response> {
     res.headers.append("Set-Cookie", sc);
   }
 
+  res.headers.set("Cache-Control", "no-store");
   return res;
 }

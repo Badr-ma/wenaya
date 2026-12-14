@@ -1,0 +1,36 @@
+{
+  "fr": {
+    "title": "Conditions générales de vente",
+    "notice": "Projet en cours de validation",
+    "intro": "Ces conditions concernent les achats effectués sur Wenaya ou à partir d’un lien de paiement envoyé par un établissement.",
+    "sections": [
+      ["Qui vous vend le produit ou la prestation ?", "Le vendeur est l’établissement ou le professionnel qui propose l’offre, établit la facture et reçoit le paiement sur son compte marchand. Wenaya fournit les outils de réservation et de paiement. Avant de payer, vérifiez l’identité et les coordonnées du vendeur sur l’offre, la commande ou la facture. En cas de doute, demandez-les au vendeur."],
+      ["Votre commande", "Vérifiez le produit ou la prestation, la quantité, le lieu, la date et, pour un forfait, le nombre de séances et la durée de validité. Pour une livraison, vérifiez l’adresse, les frais et le délai annoncés. Demandez toute correction avant de valider. Conservez le récapitulatif et la confirmation du vendeur."],
+      ["Prix et règlement", "Les paiements en ligne sont libellés en dirhams marocains (MAD). Vérifiez le total à régler, y compris les taxes et les frais applicables. Une facture déjà réglée en partie donne lieu au paiement du solde. Le paiement à la livraison reste possible pour les commandes qui proposent cette option."],
+      ["Paiement par carte", "Vous saisissez vos données de carte sur la page hébergée par Payzone. L’ouverture du lien ne déclenche aucun débit. Si le paiement est en attente, consultez son statut ou contactez le vendeur avant de réessayer. Un paiement accepté ne remplace pas la confirmation d’un rendez-vous ou de l’expédition."],
+      ["Forfaits, portefeuille et annulation", "Les crédits du portefeuille sont utilisables dans l’établissement sélectionné et les agences qui partagent son portefeuille. Les conditions de report et d’annulation dépendent de l’offre. Selon le cas, une séance peut être recréditée au forfait ou un montant au portefeuille. Ces modalités préservent les droits légaux au remboursement."],
+      ["Rétractation et remboursement", "Lorsque le droit de rétractation prévu par la loi marocaine n° 31-08 s’applique, vous disposez en principe de 7 jours à compter de la réception du bien ou de l’acceptation de l’offre de service. Ce délai passe à 30 jours si le vendeur omet la confirmation écrite requise. Informez-le de votre décision en indiquant la référence de la commande. Conservez une preuve de votre demande. Seuls les frais de retour éventuels peuvent rester à votre charge. Le remboursement intégral est dû au plus tard 15 jours après l’exercice de ce droit.", "Des exceptions existent, notamment pour certains services commencés avec votre accord avant la fin du délai, les produits personnalisés et certaines activités de loisirs à date fixe. La nature de l’offre détermine les règles applicables."],
+      ["Livraison, garanties et réclamations", "Si un produit manque, arrive endommagé ou ne correspond pas à votre commande, ou si une prestation n’est pas assurée, contactez le vendeur avec votre référence et une description du problème. Vos garanties légales restent applicables. Pour une difficulté technique, contactez Wenaya à l’adresse ci-dessous. Ne communiquez jamais votre numéro de carte, votre code de sécurité ou des informations médicales dans une demande de paiement."]
+    ],
+    "law": "Loi marocaine n° 31-08 · articles 29 à 42",
+    "privacy": "Politique de confidentialité",
+    "contact": "Assistance technique"
+  },
+  "en": {
+    "title": "General Terms and Conditions of Sale",
+    "notice": "Draft under review",
+    "intro": "These terms cover purchases on Wenaya and payments made through a link sent by a participating business.",
+    "sections": [
+      ["Who is the seller?", "The business or professional offering the goods or services issues the invoice and receives payment in its own merchant account. Wenaya provides booking and payment tools. Check the seller’s identity and contact details on the offer, order or invoice before paying. Ask the seller for any missing information."],
+      ["Your order", "Check the item or service, quantity, location and date. For a package, check the number of sessions and expiry date. For a delivery, review the address, charges and expected delivery time. Request corrections before confirming. Keep the order summary and the seller’s confirmation."],
+      ["Prices and payment", "Online payments are in Moroccan dirhams (MAD). Review the total, including applicable taxes and charges. If an invoice is partly paid, only the balance is due. Cash on delivery remains available where offered."],
+      ["Card payments", "Enter card details on Payzone’s hosted payment page. Opening a link does not charge your card. If the payment is pending, check its status or contact the seller before trying again. Payment acceptance is separate from appointment or shipping confirmation."],
+      ["Packages, wallet and cancellations", "Wallet credit is available at the selected business and branches that share its wallet. Check the offer for cancellation and rescheduling terms. A cancellation may restore a session to your package or credit your wallet. Statutory refund rights remain in effect."],
+      ["Withdrawal and refunds", "Where the right of withdrawal under Moroccan Law 31-08 applies, the usual period is 7 days from receiving the goods or accepting the service offer. This extends to 30 days if the seller omits the required written confirmation. Notify the seller of your decision with your order reference and keep proof. You may have to cover return shipping. A full refund is due within 15 days of exercising this right.", "Exceptions include certain services started with your consent during the withdrawal period, personalized goods and certain leisure activities on fixed dates. The rules depend on the nature of the purchase."],
+      ["Delivery, guarantees and complaints", "If an item is missing, damaged or incorrect, or a service is not provided, contact the seller with your order reference and a description of the issue. Your statutory guarantees remain in effect. For technical issues, contact Wenaya below. Never share card numbers, security codes or medical details in a payment inquiry."]
+    ],
+    "law": "Moroccan Law 31-08 · Articles 29 to 42 (French)",
+    "privacy": "Privacy policy",
+    "contact": "Technical support"
+  }
+}

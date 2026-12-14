@@ -9,6 +9,7 @@ export interface PatientBooking {
   professional: string;
   location: string;
   status: string;
+  payable?: boolean;
 }
 export interface PatientBookingsPage {
   items: PatientBooking[];
@@ -68,6 +69,9 @@ export function normalizePatientBookings(
     const rawTime = text(kind === "groups" ? row.event_time : row.booking_time);
     return {
       id: String(row.id),
+      ...((kind === "appointments" ? [0, false, "0"].includes(row.isPaid as boolean) && !["canceled","cancelled"].includes(text(row.booking_status))
+        : Array.isArray(row.participants) && row.participants.some(p => [0, false, "0"].includes(p.paid)))
+        ? { payable: true } : {}),
       title: kind === "groups" ? text(row.title) : "",
       date: date(kind === "groups" ? row.event_date : row.booking_date),
       time: /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(rawTime) ? rawTime.slice(0, 5) : "",

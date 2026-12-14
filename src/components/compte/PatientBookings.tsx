@@ -1,5 +1,6 @@
 "use client";
 
+import { startCheckout } from "@/lib/online-checkout";
 import { httpRequest } from "@/lib/http-request";
 
 import Link from "next/link";
@@ -114,6 +115,11 @@ export default function PatientBookings() {
                       {booking.title && booking.professional && <p className="mt-1 break-words text-sm text-[#2B2F36]">{labels.with} {booking.professional}</p>}
                       {booking.location && <p className="mt-1 break-words text-sm text-[#2B2F36]">{labels.location}: {booking.location}</p>}
                       {booking.status && <p className="mt-2 text-sm text-[#0B1220]">{query.kind === "groups" ? labels.eventStatus : labels.bookingStatus}: {Object.hasOwn(labels.statuses, booking.status.toLowerCase()) ? labels.statuses[booking.status.toLowerCase()] : booking.status}</p>}
+                      {booking.payable && <button type="button" className="my-3 rounded-lg bg-[#0B1220] px-4 py-2 text-white"
+                        onClick={() => startCheckout(query.kind === "groups" ? "group" : "appointment", Number(booking.id))
+                          .catch(() => window.alert(locale === "fr" ? "Paiement indisponible ou déjà en cours." : "Payment unavailable or already in progress."))}>
+                        {locale === "fr" ? "Payer en ligne" : "Pay online"}
+                      </button>}
                       <details className="mt-3 text-sm text-[#2B2F36]">
                         <summary className="cursor-pointer font-medium underline underline-offset-4">{labels.details}</summary>
                         <p className="mt-2">{labels.reference}: {booking.id}</p>

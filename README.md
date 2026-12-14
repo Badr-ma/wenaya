@@ -62,3 +62,7 @@ Optional:
 
 - **Content management (CMS)** — FUTURE product workstream. The homepage currently renders through the active CMS pipeline (`getHomepagePublished` → `HomepageRenderer`); `/admin` exposes an internal editor. Re-architecting/removing this wiring is tracked separately.
 - **Shop (`/produits`, `/panier`, `/checkout`)** — FUTURE product workstream. Product data is a local adapter; checkout is a placement page awaiting real payment integration. Presentation can be refined, but shop architecture changes are tracked separately.
+
+## Online payments
+
+Laravel handles checkout. The footer uses the supplied banner at `public/payments/payzone.png` and the localized `/terms-of-sale` page. Edit `src/content/terms-of-sale.json` for the business review. The draft is excluded from indexing. See `webackend/docs/payment-operations.md` for setup and release checks.

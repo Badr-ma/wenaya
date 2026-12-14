@@ -43,7 +43,7 @@ export function readStoredCart(value: unknown): CartItem[] {
 
 export function validatePurchase(value: unknown) {
   if (!isRecord(value) || !Array.isArray(value.items) || value.items.length === 0 ||
-    (value.payment_method !== undefined && value.payment_method !== "COD") ||
+    (value.payment_method !== undefined && value.payment_method !== "COD" && value.payment_method !== "CARD") ||
     !optionalText(value.notes)) return null;
 
   const items = [];
@@ -55,7 +55,10 @@ export function validatePurchase(value: unknown) {
     items.push({ slug: item.slug, quantity: item.quantity });
   }
 
-  const common = { items, payment_method: "COD", notes: value.notes };
+  const card = value.payment_method === "CARD";
+  if (card && (typeof value.checkout_key !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value.checkout_key))) return null;
+  const common = { items, payment_method: card ? "CARD" : "COD", notes: value.notes,
+    ...(card ? { checkout_key: value.checkout_key } : {}) };
   if ("guest" in value || "address" in value) {
     const { guest, address } = value;
     if ("address_id" in value || !isRecord(guest) || !isRecord(address) ||

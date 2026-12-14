@@ -192,7 +192,17 @@ export default function Footer({ content }: FooterProps): React.JSX.Element {
           </div>
         </div>
       </div>
-    <div className="max-w-7xl mx-auto px-6 pb-6 text-white/60"><button type="button" onClick={() => window.dispatchEvent(new Event("wenaya:open-cookie-settings"))} className="mt-2 text-xs underline underline-offset-4">{locale === "fr" ? "Préférences cookies" : "Cookie preferences"}</button></div>
+      <div className="mx-auto flex max-w-7xl flex-col items-start gap-5 px-6 pt-5 lg:flex-row lg:items-center lg:justify-between">
+        <Image src="/payments/payzone.png" width={1162} height={120} unoptimized
+          alt="3D Secure · Payzone · Visa · Mastercard" className="h-auto w-full max-w-[520px]" />
+        <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm underline-offset-4">
+          <Link href={h(locale, "/terms-of-sale")} className="text-white underline">
+            {locale === "fr" ? "Conditions générales de vente" : "General Terms and Conditions of Sale"}
+          </Link>
+          <button type="button" onClick={() => window.dispatchEvent(new Event("wenaya:open-cookie-settings"))}
+            className="text-white/70 underline">{locale === "fr" ? "Préférences cookies" : "Cookie preferences"}</button>
+        </div>
+      </div>
     </footer>
   );
 }

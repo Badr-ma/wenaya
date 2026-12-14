@@ -11,30 +11,9 @@
  * NOT all at once) · 7 Time selection (no capacity) · 8 Pay-later button ·
  * 9 Pay-online button.
  *
- * PAY-LATER is the supported, COMPLETED seam — a real authenticated booking
- * REQUEST, not a contact form and not a payment:
- *
- *   1. The visitor picks a real slot from the live feed.
- *   2. Pay-later checks the patient session (`GET /api/auth/me`).
- *      - Signed in  → submit directly.
- *      - Anonymous  → redirect to the localized login carrying the chosen slot in
- *                     `?returnTo=`. LoginClient returns the visitor to this exact
- *                     URL on success, the panel restores the slot and finishes
- *                     the request automatically.
- *   3. The submission goes to the same-origin `/api/group-sessions/booking` BFF,
- *      which requires a patient session, takes the customer identity from the
- *      AUTHENTICATED profile and re-validates the slot against the live feed
- *      before creating a `status: "pending"` request upstream.
- *   4. The panel shows submitting → confirmation (or a retryable error).
- *
- * The selection is mirrored into the URL query (`slot`/`date`/`time`) with
- * `history.replaceState` so the login round-trip can carry it, and those params
- * are stripped once the request is sent so a refresh can never resubmit. No
- * `useSearchParams` is used: the panel is server-prerendered, so reading the
- * query on mount keeps the route static instead of forcing a Suspense boundary.
- *
- * Pay-online stays a clearly-labelled preview (disabled, no navigation): the
- * payments backend is not wired, so no fake reservation/confirmation is shown.
+ * Pay later submits a reservation request through the group booking route.
+ * Online checkout uses the authenticated patient and the selected group ID.
+ * Laravel reserves the place and verifies payment independently of this page.
  */
 "use client";
 
@@ -49,6 +28,7 @@ import type {
   LiveGroupSessionSlot,
 } from "@/lib/group-sessions";
 import { h } from "@/lib/href";
+import { startCheckout } from "@/lib/online-checkout";
 import { getCurrentPatient } from "@/lib/patient-auth-client";
 import {
   submitGroupSessionBooking,
@@ -240,7 +220,7 @@ export default function BookingPanel({
   }
 
   /** Pay-later: verify the patient session, then submit or send them to login. */
-  async function handlePayLater(): Promise<void> {
+  async function handleBooking(online = false): Promise<void> {
     if (!canContinue || !selectedSlot || busy || submittingRef.current) return;
     setErrorReason(null);
     setStatus("checking");
@@ -250,11 +230,17 @@ export default function BookingPanel({
         // Hand the choice to login, then come back to this exact URL.
         const params = new URLSearchParams(window.location.search);
         writeSlotParams(params, selectedSlot);
-        params.set(PARAM_RESUME, "1");
+        if (!online) params.set(PARAM_RESUME, "1");
+        else params.delete(PARAM_RESUME);
         replaceSearch(params);
         const returnTo = `${window.location.pathname}${window.location.search}`;
         setStatus("idle");
         router.push(`${h(locale, "/login")}?returnTo=${encodeURIComponent(returnTo)}`);
+        return;
+      }
+      if (online) {
+        setStatus("submitting");
+        await startCheckout("group", selectedSlot.id);
         return;
       }
       await submitSlot(selectedSlot);
@@ -682,7 +668,7 @@ export default function BookingPanel({
                 {canContinue && !suppressRetry ? (
                   <button
                     type="button"
-                    onClick={handlePayLater}
+                    onClick={() => handleBooking()}
                     disabled={busy}
                     className="gs-paylater inline-flex items-center justify-center gap-3 h-12 w-full rounded-xl px-8 text-white text-sm font-semibold transition-all duration-300 hover:-translate-y-px disabled:opacity-70 disabled:cursor-wait disabled:hover:translate-y-0"
                     style={{
@@ -712,16 +698,11 @@ export default function BookingPanel({
                   </span>
                 )}
                 <p className="text-[11px] leading-relaxed text-[#2B2F36]/45 text-center">{labels.payLaterHint}</p>
-                <span
-                  className="gs-payonline inline-flex items-center justify-center gap-2.5 h-10 w-full rounded-xl border border-[#0B1220]/[0.12] bg-[#F2EFE9]/70 px-6 text-[12.5px] font-semibold text-[#2B2F36]/45 select-none"
-                  aria-disabled="true"
-                >
+                <button type="button" disabled={!canContinue || busy || suppressRetry}
+                  onClick={() => handleBooking(true)}
+                  className="gs-payonline h-11 w-full rounded-xl border border-[#0B1220]/30 px-4 text-sm font-semibold text-[#0B1220] disabled:opacity-50">
                   {labels.payOnlineCta}
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                </span>
-                <p className="text-[11px] text-[#2B2F36]/40 text-center">{labels.payOnlineNote}</p>
+                </button>
                 <Link href={h(locale, "/privacy-policy")} className="text-sm underline underline-offset-4">
                   {getTranslations(locale).t("footer.privacyPolicy")}
                 </Link>

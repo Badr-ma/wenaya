@@ -1,15 +1,12 @@
 /**
  * CheckoutView — shared checkout content for the FR and EN /checkout routes.
- * Real cash-on-delivery (COD) checkout:
- *   1. Destination address — pick one of the patient addresses (or add one inline).
- *   2. Place the order through the BFF purchase seam with `address_id`.
- *   3. Success panel with the sequential invoice number + basket clear.
- * Locale-aware via useLocale; basket from CartContext; hydration SSR-safe.
+ * Cash orders complete here. Card orders redirect to the backend for confirmation.
  */
 "use client";
 
 import { httpRequest } from "@/lib/http-request";
 
+import { openCheckout } from "@/lib/online-checkout";
 import { useEffect, useRef, useState, type InputHTMLAttributes } from "react";
 import { usePatientRead, usePatientSession } from "@/contexts/BrowserDataContext";
 import { ApiReadError, readApiJson } from "@/lib/browser-data";
@@ -66,6 +63,8 @@ export default function CheckoutView({ purchasesEnabled }: { purchasesEnabled: b
     if (addressError) addressErrorRef.current?.focus();
   }, [addressError]);
 
+  const [card, setCard] = useState(false);
+  const checkoutKey = useRef("");
   const [orderState, setOrderState] = useState<"idle" | "submitting" | "success" | "error" | "unknown">("idle");
   const submissionLocked = useRef(false);
   const [invoiceNumber, setInvoiceNumber] = useState<string | null>(null);
@@ -147,7 +146,7 @@ export default function CheckoutView({ purchasesEnabled }: { purchasesEnabled: b
     }
   };
 
-  // ── Place the COD order ──
+  // ── Submit the order ──
   const placeOrder = async () => {
     if (!purchasesEnabled || submissionLocked.current || !hydrated || isEmpty || authState === "checking") return;
 
@@ -201,6 +200,11 @@ export default function CheckoutView({ purchasesEnabled }: { purchasesEnabled: b
       };
     }
 
+    if (card) {
+      checkoutKey.current ||= crypto.randomUUID();
+      body.payment_method = "CARD";
+      body.checkout_key = checkoutKey.current;
+    }
     setAddressError(null);
     submissionLocked.current = true;
     setOrderState("submitting");
@@ -216,7 +220,7 @@ export default function CheckoutView({ purchasesEnabled }: { purchasesEnabled: b
       const json = (await res.json()) as {
         error?: boolean;
         message?: string;
-        data?: { invoice_number?: string | null } | null;
+        data?: { checkout_url?: string; invoice_number?: string | null } | null;
       };
 
       if (res.status >= 500 || res.status === 408) {
@@ -229,6 +233,10 @@ export default function CheckoutView({ purchasesEnabled }: { purchasesEnabled: b
         return;
       }
 
+      if (card) {
+        openCheckout(json.data?.checkout_url);
+        return;
+      }
       setInvoiceNumber(json.data?.invoice_number ?? null);
       clearCart();
       setOrderState("success");
@@ -337,22 +345,19 @@ export default function CheckoutView({ purchasesEnabled }: { purchasesEnabled: b
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-5 lg:gap-7">
           {/* Left: payment + destination */}
           <div className="lg:col-span-3">
-            {/* COD */}
+            {/* Payment method */}
             <div className="rounded-[1.45rem] border border-[#dcd2c3] bg-[#faf7f1] mb-4 p-5 sm:p-7">
               <h2 className="font-heading font-semibold text-lg text-[#0B1220] mb-3">
                 {t("checkout.paymentMethod")}
               </h2>
-              <div className="flex items-start gap-3 rounded-xl border border-[#d7c3aa] bg-[#f5ecde] p-4">
-                <span aria-hidden="true" className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-[#0B1220] text-xs text-white">✓</span>
-                <span>
-                  <span className="block text-sm font-semibold text-[#0B1220]">
-                    {t("checkout.codLabel")}
-                  </span>
-                  <span className="block mt-1 text-xs text-[#2B2F36]/60 leading-[1.7]">
-                    {t("checkout.codDescription")}
-                  </span>
-                </span>
-              </div>
+              <label className="flex items-center gap-3 rounded-xl border p-4">
+                <input type="radio" name="method" checked={!card} onChange={() => setCard(false)} />
+                <span>{t("checkout.codLabel")}<small className="block">{t("checkout.codDescription")}</small></span>
+              </label>
+              <label className="mt-3 flex items-center gap-3 rounded-xl border p-4">
+                <input type="radio" name="method" checked={card} onChange={() => setCard(true)} />
+                <span>{locale === "fr" ? "Carte bancaire · Payzone" : "Card payment · Payzone"}</span>
+              </label>
             </div>
 
             {/* Destination address */}
