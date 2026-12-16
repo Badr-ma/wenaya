@@ -66,3 +66,24 @@ Optional:
 ## Online payments
 
 Laravel handles checkout. The footer uses the supplied banner at `public/payments/payzone.png` and the localized `/terms-of-sale` page. Edit `src/content/terms-of-sale.json` for the business review. The draft is excluded from indexing. See `webackend/docs/payment-operations.md` for setup and release checks.
+
+### Checkout link validation
+
+`src/lib/online-checkout.ts` accepts exactly the two link shapes Laravel generates, each on its own strictly allowlisted base, and rejects everything else (unknown/lookalike hosts, userinfo, unconfigured ports, query/fragment — including a bare trailing `?` or `#`, whitespace, control and invisible Unicode characters, backslashes, dot segments, percent escapes, extra paths, mixed formats, relative or non-HTTPS destinations, and malformed authority forms like missing/extra slashes or an empty `https://@host` userinfo). Unsafe raw input is rejected before URL normalization, in both directions: candidate URLs and the configured bases are held to the same raw-form rules. The browser navigates once, to the exact validated URL; errors stay generic.
+
+Both payment BFF routes enforce the same policy before returning a successful checkout URL to the browser (`src/app/api/payments/checkout/route.ts` → `data.url`, `src/app/api/products/purchase/route.ts` → `data.checkout_url`): a successful upstream answer with an untrusted destination becomes a generic `502` and the URL is never echoed — no retry encouragement. Upstream errors, COD invoices, cookie/CSRF relay and `no-store`/`no-referrer` are unchanged, and the browser re-validates at navigation time regardless.
+
+- **Branded** — `{origin}/p/{43 base64url chars}`, origin allowlisted by:
+  - `NEXT_PUBLIC_PAYMENTS_WENAYA_PUBLIC_URL` (Laravel `PAYMENTS_WENAYA_PUBLIC_URL`)
+  - `NEXT_PUBLIC_PAYMENTS_YOLO_PUBLIC_URL` (Laravel `PAYMENTS_YOLO_PUBLIC_URL`)
+  - Must be a bare HTTPS origin (at most one trailing slash; no path, credentials, query/fragment, or wildcards).
+- **Legacy (rollback)** — `{base}[/path-prefix]/pay/{64 lower-case hex chars}`, base allowlisted by:
+  - `NEXT_PUBLIC_PAYMENTS_PUBLIC_URL` (Laravel `PAYMENTS_PUBLIC_URL`)
+  - May carry a path prefix so existing deployments keep working when Laravel still emits legacy links; paths are matched against the exact configured prefix, and an unprefixed `/pay/…` is accepted only when the base has no prefix. Independent of `WENAYA_API_URL` — the payment base and API base may differ; never derive one from the other.
+
+Rules for these keys:
+
+- **Default: unset → that format is disabled (fail closed).** Card checkout needs the matching key set; COD flows never touch them. No fallback host exists in code.
+- Malformed settings (missing/extra slashes, empty userinfo, empty query/fragment delimiters, wildcards, dot segments, empty path segments) are rejected and disable their format rather than being corrected.
+- These are `NEXT_PUBLIC_*` build settings: set trusted **public** payment-page destinations only (never internal URLs or secrets) and **rebuild after changing them** — Next.js inlines them at build time. Dev reads them from `.env` on restart.
+- Sandbox/staging and non-default ports keep working by pointing the keys at the explicit sandbox origins / `host:port` bases. No wildcards are supported or needed.

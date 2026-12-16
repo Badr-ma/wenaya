@@ -291,6 +291,25 @@ const nextConfig: NextConfig = {
         has: [{ type: "host", value: "dev-website.wenaya.com" }],
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
       },
+      // Payment API responses carry session and checkout context: pin the
+      // strict privacy headers on exactly these two paths. Scoped rules come
+      // AFTER the general `/(.*)` rule because Next merges matching header
+      // rules in order and the last match for a key wins — the rest of the
+      // site keeps `strict-origin-when-cross-origin`.
+      {
+        source: "/api/payments/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
+        source: "/api/products/purchase",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
     ];
   },
 };

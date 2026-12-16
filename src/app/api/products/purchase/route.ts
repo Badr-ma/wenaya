@@ -16,8 +16,15 @@ import { applyReseedCookies } from "@/lib/patient-auth/cookies";
 import { validatePurchase } from "@/lib/products/purchase-validation";
 import { canSubmitProductPurchases } from "@/lib/products/product-api-base";
 import { PUBLIC_SHOP_COMPANY_SLUG } from "@/lib/products/api-adapter";
+import { checkoutAllowlistFromEnv, validateCheckoutUrl } from "@/lib/online-checkout";
 
 export const dynamic = "force-dynamic";
+
+/** Privacy headers on every response this route emits (successes and failures). */
+const PAYMENT_RESPONSE_HEADERS = {
+  "Cache-Control": "no-store",
+  "Referrer-Policy": "no-referrer",
+} as const;
 
 const AUTH_UPSTREAM_PATH = `/api/v2/${PUBLIC_SHOP_COMPANY_SLUG}/customer/products/purchase`;
 const GUEST_UPSTREAM_PATH = `/api/v2/${PUBLIC_SHOP_COMPANY_SLUG}/public/products/guest-purchase`;
@@ -61,7 +68,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   if (!canSubmitProductPurchases()) {
     return Response.json({ error: true, code: "PURCHASE_ENVIRONMENT_MISMATCH" }, {
       status: 409,
-      headers: { "Cache-Control": "no-store" },
+      headers: PAYMENT_RESPONSE_HEADERS,
     });
   }
 
@@ -69,12 +76,12 @@ export async function POST(request: NextRequest): Promise<Response> {
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: true, message: "Invalid JSON body" }, { status: 400 });
+    return Response.json({ error: true, message: "Invalid JSON body" }, { status: 400, headers: PAYMENT_RESPONSE_HEADERS });
   }
 
   const purchase = validatePurchase(body);
   if (!purchase) {
-    return Response.json({ error: true, message: "Invalid purchase payload" }, { status: 400 });
+    return Response.json({ error: true, message: "Invalid purchase payload" }, { status: 400, headers: PAYMENT_RESPONSE_HEADERS });
   }
 
   let result: { response: Response; setCookies: string[] };
@@ -104,7 +111,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     }
     json = await result.response.json().catch(() => null);
   } catch {
-    return Response.json({ error: true, message: "Purchase status unavailable" }, { status: 502 });
+    return Response.json({ error: true, message: "Purchase status unavailable" }, { status: 502, headers: PAYMENT_RESPONSE_HEADERS });
   }
 
   const status = result.response.status;
@@ -112,15 +119,29 @@ export async function POST(request: NextRequest): Promise<Response> {
     ? json as Record<string, unknown> : null;
   const knownOutcome = envelope && (typeof envelope.error === "boolean" ||
     (typeof envelope.data === "object" && envelope.data !== null));
+  // Trusted-destination contract for card checkouts (Laravel ProductCheckout
+  // always returns a string data.checkout_url): a successful answer — or any
+  // non-error answer — for a CARD purchase must carry exactly one allowlisted
+  // destination string. Missing, null, wrongly typed or untrusted values map
+  // to a generic 502: the destination is never echoed and nothing suggests
+  // repeating the purchase. COD (no link needed) and genuine error envelopes
+  // are untouched.
+  const cardPurchase = purchase.body.payment_method === "CARD";
+  const data = envelope && typeof envelope.data === "object" && envelope.data !== null && !Array.isArray(envelope.data)
+    ? envelope.data as Record<string, unknown> : null;
+  const checkoutRaw = data?.checkout_url;
+  const trustedCheckout = typeof checkoutRaw === "string"
+    ? validateCheckoutUrl(checkoutRaw, checkoutAllowlistFromEnv())
+    : null;
+  const ambiguousCheckout = cardPurchase && envelope?.error !== true && !trustedCheckout;
   const res = Response.json(
-    envelope && status < 500 ? envelope : { error: true, message: "Upstream purchase response unavailable" },
-    { status: result.response.ok && !knownOutcome ? 502 : status },
+    !ambiguousCheckout && envelope && status < 500 ? envelope : { error: true, message: "Upstream purchase response unavailable" },
+    { status: ambiguousCheckout ? 502 : result.response.ok && !knownOutcome ? 502 : status, headers: PAYMENT_RESPONSE_HEADERS },
   );
 
   for (const sc of relayableSetCookies(result.setCookies, isSecureRequest(request))) {
     res.headers.append("Set-Cookie", sc);
   }
 
-  res.headers.set("Cache-Control", "no-store");
   return res;
 }

@@ -31,19 +31,30 @@ test("only outstanding appointments can offer payment", () => {
 
 test("checkout sends a reference and redirects only to opaque HTTPS links", async t => {
   const url = "https://merchant.test/pay/" + "a".repeat(64);
+  const branded = "https://pay.wenaya.example/p/" + "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopq";
+  process.env.NEXT_PUBLIC_PAYMENTS_PUBLIC_URL = "https://merchant.test";
+  process.env.NEXT_PUBLIC_PAYMENTS_WENAYA_PUBLIC_URL = "https://pay.wenaya.example";
+  t.after(() => {
+    delete process.env.NEXT_PUBLIC_PAYMENTS_PUBLIC_URL;
+    delete process.env.NEXT_PUBLIC_PAYMENTS_WENAYA_PUBLIC_URL;
+    delete globalThis.window;
+  });
   const seen = [];
   globalThis.window = { location: { assign: value => seen.push(value) } };
-  t.after(() => { delete globalThis.window; });
+  let fixture = url;
   t.mock.method(globalThis, "fetch", async (path, options) => {
     assert.equal(path, "/api/payments/checkout");
     const body = JSON.parse(options.body);
     assert.deepEqual(body, {kind: "group", id: 32, key: body.key});
     assert.equal(body.key.length, 36);
-    return Response.json({ url });
+    return Response.json({ url: fixture });
   });
-  for (const value of ["javascript:void(0)", url + "?tracking", url.replace("https:", "http:"), "https://merchant.test/paid"]) {
+  for (const value of ["javascript:void(0)", url + "?tracking", url.replace("https:", "http:"), "https://merchant.test/paid",
+      "https://unconfigured.example/pay/" + "a".repeat(64), "https://pay.wenaya.example/pay/" + "a".repeat(64)]) {
     assert.throws(() => openCheckout(value));
   }
   await startCheckout("group", 32);
-  assert.deepEqual(seen, [url]);
+  fixture = branded;
+  await startCheckout("group", 32);
+  assert.deepEqual(seen, [url, branded]);
 });
