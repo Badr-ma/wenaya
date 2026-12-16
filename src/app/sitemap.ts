@@ -17,7 +17,7 @@ import { getAllTroubleSlugs } from "@/lib/troubles";
 import { getAllProgrammeSlugs } from "@/lib/corporate-programmes";
 import { getAllGroupSessionSlugs } from "@/lib/group-sessions";
 import { getAllCareJourneySlugs } from "@/lib/care-journeys";
-import { SITE_URL } from "@/lib/site-config";
+import { INDEXING_ENABLED, SITE_URL } from "@/lib/site-config";
 import { fetchPublicProducts } from "@/lib/products/api-adapter";
 
 /** Regenerate the sitemap on every request so CMS/Redis additions appear immediately */
@@ -51,6 +51,7 @@ function dual(frPath: string, opts: Partial<SitemapEntry> = {}): SitemapEntry[] 
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (!INDEXING_ENABLED) return [];
   let articles: Awaited<ReturnType<typeof fetchAllArticles>> = [];
   try {
     articles = await fetchAllArticles();
@@ -65,7 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
    * apart. An unreachable API yields an empty list → those entries are simply
    * omitted for that request (the sitemap stays valid, never 500s).
    */
-  const liveSpecialists = await getLiveSpecialists();
+  const liveSpecialists = await getLiveSpecialists().catch(() => { console.error("[sitemap] getLiveSpecialists unavailable"); return []; });
 
   /**
    * Public products come from the backend catalogue. An unreachable API yields
@@ -201,14 +202,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...dual("/terms-and-conditions", { changeFrequency: "yearly", priority: 0.2 }),
   ];
 
-  /** Blog post URLs — shared slug set, both locales have the same posts */
-  const blogEntries = articles.flatMap((article) => {
-    const stamp = article.createdAt ?? article.updatedAt;
-    return dual(`/articles/${article.slug}`, {
-      lastModified: stamp ? new Date(stamp) : undefined,
+  // The public article API returns one body without a translated variant.
+  const blogEntries = articles.map((article): SitemapEntry => {
+    const stamp = article.updatedAt ?? article.createdAt;
+    return { url: `${SITE_URL}/articles/${article.slug}`,
+      lastModified: stamp && Number.isFinite(Date.parse(stamp)) ? new Date(stamp) : undefined,
       changeFrequency: "monthly",
       priority: 0.8,
-    });
+    };
   });
 
   /**
@@ -235,7 +236,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   /** Practice detail URLs include every visible live practice in both locales. */
-  const practiceSlugs = (await getLivePratiquesStrict()).map((practice) => practice.slug);
+  const practiceSlugs = (await getLivePratiquesStrict().catch(() => { console.error("[sitemap] getLivePratiquesStrict unavailable"); return []; })).map((practice) => practice.slug);
   const practiceEntries = practiceSlugs.flatMap((slug) =>
     dual(`/pratiques/${slug}`, { changeFrequency: "monthly", priority: 0.7 })
   );
@@ -269,7 +270,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   /** Maux-troubles detail page URLs — live backend slugs; EN lives under /en/health-needs (strict segment split) */
-  const troubleSlugs = await getAllTroubleSlugs();
+  const troubleSlugs = await getAllTroubleSlugs().catch(() => { console.error("[sitemap] getAllTroubleSlugs unavailable"); return []; });
   const troubleEntries: SitemapEntry[] = [];
   troubleSlugs.forEach((slug) => {
     const alt = {
@@ -303,7 +304,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...troubleEntries,
   ];
 
-  return entries.map((entry) => ({
+  return Array.from(new Map(entries.map(entry => [entry.url, entry])).values()).map((entry) => ({
     ...entry,
     url: xmlEscapeUrl(entry.url),
     alternates: entry.alternates

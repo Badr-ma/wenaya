@@ -13,7 +13,6 @@ import BlogPostClientEditorial from "@/components/blog/BlogPostClientEditorial";
 import ArticleUnavailable from "@/components/blog/ArticleUnavailable";
 import { getBlogPractitioner } from "@/lib/blog-practitioner";
 import { SITE_URL, OG_DEFAULTS } from "@/lib/site-config";
-import { languageAlternates } from "@/lib/hreflang";
 import { lookupArticleBySlug, fetchAllArticles, blogApiErrorLabel } from "@/lib/blog-articles-api";
 import { toDetailPost, toPostSummary, BLOG_IMAGE_FALLBACK } from "@/lib/blog-mappers";
 
@@ -51,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: article.title,
     description: article.description ?? undefined,
-    alternates: { canonical: `${SITE_URL}/articles/${slug}`, languages: languageAlternates(`/articles/${slug}`) },
+    alternates: { canonical: `${SITE_URL}/articles/${slug}` },
     openGraph: {
       ...OG_DEFAULTS,
       title: article.title,
@@ -132,7 +131,6 @@ export default async function BlogPostPage({ params }: Props) {
       "@id": `${SITE_URL}/articles/${article.slug}`,
     },
     keywords: [],
-    inLanguage: "fr-MA",
   };
 
   return (

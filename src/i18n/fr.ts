@@ -58,7 +58,7 @@ const fr = {
   hero: {
     eyebrow: "PRÉVENTION · LONGÉVITÉ · PERFORMANCE",
     heading1: "Votre santé,",
-    heading2: "avec un temps d'avance.",
+    heading2: "avec un temps d’avance.",
     sub: "Prenez soin de votre santé en toute maîtrise. Wenaya s'appuie sur vos données biologiques, physiques et cognitives pour construire un parcours personnalisé qui évolue avec vos besoins et vos objectifs.",
     cta: "Trouver mon parcours",
     ctaSecondary: "Prendre rendez-vous",
@@ -417,7 +417,7 @@ const fr = {
       badge: "Notre Écosystème",
       heading1: "Votre santé,",
       heading2: "notre priorité",
-      p1: "Wenaya, c'est plus qu'un simple centre de soins :",
+      p1: "À Casablanca, Wenaya Clinic réunit des professionnels de différentes disciplines pour accompagner enfants, adultes et seniors. Selon les besoins, les bilans, consultations et interventions peuvent s’inscrire dans un parcours personnalisé, avec des objectifs clairs et un suivi adapté.",
       imageAlt: "L'équipe pluridisciplinaire Wenaya",
       paragraphs: [
         "Wenaya est un écosystème de santé intégrée qui réunit des spécialistes en kinésithérapie, ostéopathie, psychologie, neuropsychologie, nutrition, orthophonie, naturopathie, psychomotricité et thérapies complémentaires.",
@@ -587,9 +587,9 @@ const fr = {
     hero: {
       logoAlt: "Wenaya Corporate Programs",
       badge: "Wenaya Corporate Programs",
-      heading1: "Cultivez le bien-être.",
-      heading2: "Récoltez la performance.",
-      desc: "Un partenaire santé pour vos équipes et vos enjeux RH.",
+      heading1: "Cultivez le bien-être,",
+      heading2: "récoltez la performance.",
+      desc: "Wenaya accompagne les entreprises avec des actions collectives, des formations et des parcours individuels de prévention adaptés aux besoins de leurs équipes. Notre démarche privilégie la continuité, l’engagement des collaborateurs et des indicateurs de suivi pertinents, dans le respect de la confidentialité.",
       bullets: [
         "Réduire absentéisme et risques psychosociaux",
         "Renforcer engagement et productivité",

@@ -1,7 +1,7 @@
 /**
  * À propos page content — server component, bilingual (fr | en).
  *
- * Renders the CEO-approved editorial "À propos" content (Wenaya Clinics,
+ * Renders the CEO review candidate for the editorial "À propos" content (Wenaya Clinics,
  * Wenaya Corporate, Wenaya Technology · YOLO) verbatim in French, plus a
  * faithful English translation for the EN About page. Every string is kept in
  * the data constants below (fr / en) so the source apostrophes stay intact and
@@ -66,8 +66,7 @@ const frHero = {
   title: "Réinventer la manière de prendre soin de sa santé.",
   lead: "Parce que la santé est à la base de tout.",
   paragraphs: [
-    "Elle influence notre énergie, notre équilibre, notre capacité à apprendre, à travailler, à créer, à nous dépasser et à profiter pleinement de la vie.",
-    "Chez Wenaya, nous voulons dépasser les interventions isolées pour construire une approche plus proactive, plus humaine, plus personnalisée et plus continue.",
+    "Wenaya accompagne les personnes et les organisations vers une santé plus préventive, personnalisée et continue. Avec Wenaya Clinics et Wenaya Corporate Programs, nous réunissons des expertises complémentaires pour comprendre les besoins, agir de manière coordonnée et suivre les progrès dans le temps. L’humain, la science et la continuité de l’accompagnement sont au cœur de notre approche.",
   ],
   cta: "Découvrir notre écosystème",
   positions: [
@@ -92,7 +91,7 @@ const frVision = {
 
 const frApproach = {
   eyebrow: "Notre approche",
-  title: "Comprendre. Agir. Progresser.",
+  title: "Comprendre · Agir · Progresser",
   intro:
     "Trois principes guident notre manière d'accompagner les personnes et les organisations.",
   panels: [
@@ -116,9 +115,8 @@ const frApproach = {
 
 const frEcosystem = {
   eyebrow: "Notre écosystème",
-  title: "Une seule conviction. Trois manières d'agir.",
-  intro:
-    "La santé accompagne l'humain partout où il vit, travaille et évolue. Wenaya relie l'accompagnement clinique, la santé en entreprise et la technologie spécialisée autour de cette même vision.",
+  title: "Wenaya Clinics et Wenaya Corporate Programs",
+  intro: "Une approche humaine, pluridisciplinaire, personnalisée et coordonnée de la santé préventive et de la longévité.",
   clinics: {
     eyebrow: "Wenaya Clinics",
     title: "La santé à chaque étape de la vie.",
@@ -146,7 +144,7 @@ const frEcosystem = {
       "Professionnels et patients Wenaya lors d'un accompagnement pluridisciplinaire au centre de Casablanca",
   },
   corporate: {
-    eyebrow: "Wenaya Corporate",
+    eyebrow: "Wenaya Corporate Programs",
     title: "Avant d'être collaborateurs, nous sommes des êtres humains.",
     paragraphs: [
       "Au travail, chacun conserve sa santé, ses préoccupations, ses besoins et ses aspirations. La santé physique, mentale et cognitive participe à notre expérience quotidienne et à notre capacité à apprendre, collaborer et nous épanouir.",
@@ -155,24 +153,16 @@ const frEcosystem = {
     ],
     highlight:
       "Prendre soin des collaborateurs, c'est d'abord prendre soin des personnes.",
-    cta: "Découvrir Wenaya Corporate",
+    cta: "Découvrir Wenaya Corporate Programs",
     image:
       "/images/Espace%20de%20travail%20chaleureux%20et%20collaboratif%20(1).png",
     imageAlt:
-      "Atelier bien-être en entreprise conduit par les équipes Wenaya Corporate",
+      "Atelier bien-être en entreprise conduit par les équipes Wenaya Corporate Programs",
   },
   technology: {
-    eyebrow: "Wenaya Technology · YOLO",
-    title:
-      "L'intelligence artificielle doit comprendre le contexte, pas seulement répondre à des questions.",
-    paragraphs: [
-      "Les applications, les informations et les solutions d'intelligence artificielle se multiplient. Mais leur abondance ne garantit ni des recommandations adaptées, ni la coordination des professionnels, ni la continuité de l'accompagnement.",
-      "Avec YOLO, nous développons une intelligence spécialisée, pensée pour les besoins spécifiques de notre modèle de santé : relier connaissances scientifiques, données pertinentes, objectifs individuels, professionnels et étapes du parcours.",
-      "Notre ambition est de soutenir la personnalisation, la coordination et le suivi dans le temps, avec des exigences de fiabilité, de protection des données, de transparence et de supervision humaine.",
-    ],
-    highlight:
-      "La technologie n'a pas vocation à remplacer l'humain, mais à mieux l'accompagner.",
-    labels: ["Comprendre", "Anticiper", "Accompagner"],
+    eyebrow: "Technologie en développement",
+    title: "The Longevity OS",
+    description: "YOLO AI, The Longevity OS, est une plateforme technologique en développement destinée à soutenir la personnalisation, l’orientation et la coordination des parcours de santé, sous supervision professionnelle.",
     image: "/images/about/yolo-dashboard-lifestyle.jpg",
     imageAlt:
       "Personne se relaxant à la maison en consultant le tableau de bord YOLO sur son smartphone (illustration conceptuelle)",
@@ -219,7 +209,7 @@ const frAmbition = {
     "Un avenir où la technologie relie les connaissances, les professionnels et les personnes, au lieu de multiplier les outils sans continuité.",
     "C'est cette vision que nous construisons à travers Wenaya, ses centres, ses programmes en entreprise et ses technologies.",
   ],
-  signature: "Wenaya. Votre santé, avec un temps d'avance.",
+  signature: "Votre santé, avec un temps d’avance.",
 };
 
 const enHero = {
@@ -228,8 +218,7 @@ const enHero = {
   title: "Reinventing the way we care for our health.",
   lead: "Because health is the foundation of everything.",
   paragraphs: [
-    "It shapes our energy, our balance, our ability to learn, to work, to create, to push further and to fully enjoy life.",
-    "At Wenaya, we want to go beyond isolated interventions to build a more proactive, more human, more personalised and more continuous approach.",
+    "Wenaya helps individuals and organizations take a more proactive, personalized and continuous approach to health. Through Wenaya Clinics and Wenaya Corporate Programs, we bring together complementary expertise to understand needs, coordinate appropriate action and monitor progress over time. People, scientific evidence and continuity of care are central to our approach.",
   ],
   cta: "Discover our ecosystem",
   positions: [
@@ -277,9 +266,8 @@ const enApproach = {
 
 const enEcosystem = {
   eyebrow: "Our ecosystem",
-  title: "One conviction. Three ways to act.",
-  intro:
-    "Health accompanies people wherever they live, work and evolve. Wenaya connects clinical care, workplace health and specialised technology around the same vision.",
+  title: "Wenaya Clinics and Wenaya Corporate Programs",
+  intro: "A human-led, multidisciplinary, personalized and coordinated approach to preventive health and longevity.",
   clinics: {
     eyebrow: "Wenaya Clinics",
     title: "Health at every stage of life.",
@@ -307,7 +295,7 @@ const enEcosystem = {
       "Wenaya professionals and patients during a multidisciplinary appointment at the Casablanca centre",
   },
   corporate: {
-    eyebrow: "Wenaya Corporate",
+    eyebrow: "Wenaya Corporate Programs",
     title: "Before being employees, we are human beings.",
     paragraphs: [
       "At work, everyone keeps their health, their concerns, their needs and their aspirations. Physical, mental and cognitive health shapes our daily experience and our ability to learn, collaborate and thrive.",
@@ -315,23 +303,15 @@ const enEcosystem = {
       "Assessments, workshops, events, training, individual or collective support and digital solutions: we aim to build useful, coherent approaches that respect confidentiality.",
     ],
     highlight: "Taking care of employees starts with taking care of people.",
-    cta: "Discover Wenaya Corporate",
+    cta: "Discover Wenaya Corporate Programs",
     image:
       "/images/Espace%20de%20travail%20chaleureux%20et%20collaboratif%20(1).png",
     imageAlt: "Workplace wellness workshop led by the Wenaya Corporate teams",
   },
   technology: {
-    eyebrow: "Wenaya Technology · YOLO",
-    title:
-      "Artificial intelligence must understand context, not just answer questions.",
-    paragraphs: [
-      "Applications, information and artificial intelligence solutions are multiplying. But their abundance guarantees neither tailored recommendations, nor coordination between professionals, nor continuity of care.",
-      "With YOLO, we are developing specialised intelligence designed for the specific needs of our healthcare model: connecting scientific knowledge, relevant data, individual goals, professionals and the steps of each journey.",
-      "Our ambition is to support personalisation, coordination and follow-up over time, with requirements of reliability, data protection, transparency and human supervision.",
-    ],
-    highlight:
-      "Technology is not meant to replace humans, but to support them better.",
-    labels: ["Understand", "Anticipate", "Support"],
+    eyebrow: "Technology in development",
+    title: "The Longevity OS",
+    description: "YOLO AI, The Longevity OS, is a technology platform in development, designed to support the personalization, navigation and coordination of health pathways under professional oversight.",
     image: "/images/about/yolo-dashboard-lifestyle.jpg",
     imageAlt:
       "Person relaxing at home while consulting the YOLO dashboard on their smartphone (conceptual illustration)",
@@ -378,7 +358,7 @@ const enAmbition = {
     "A future where technology connects knowledge, professionals and individuals, instead of multiplying disconnected tools.",
     "This is the vision we are building through Wenaya, its centres, its workplace programmes and its technologies.",
   ],
-  signature: "Wenaya. Your health, with a head start.",
+  signature: "Your health, one step ahead.",
 };
 
 export default function APropos({ lang = "fr" }: { lang?: "fr" | "en" }) {
@@ -677,7 +657,9 @@ export default function APropos({ lang = "fr" }: { lang?: "fr" | "en" }) {
           </div>
         </article>
 
-        {/* Wenaya Technology · YOLO — editorial navy band: approved copy left,
+      </section>
+
+      {/* Wenaya Technology · YOLO — editorial navy band: approved copy left,
             lifestyle photograph right (person relaxing at home with the YOLO
             dashboard on a smartphone). Until the approved photograph exists at
             /images/about/yolo-dashboard-lifestyle.jpg the decorative panel
@@ -692,48 +674,15 @@ export default function APropos({ lang = "fr" }: { lang?: "fr" | "en" }) {
               <div className="lg:col-span-5 xl:col-span-5">
                 <SectionLabel>{ecosystem.technology.eyebrow}</SectionLabel>
                 <h3 className="heading-serif text-[#FAF8F4] text-[clamp(2rem,3.4vw,3.25rem)] leading-[1] tracking-[-0.02em] mt-6">
-                  YOLO
+                  YOLO AI
                 </h3>
                 <p className="heading-serif text-[#B88A5A] text-[clamp(1.125rem,1.7vw,1.5rem)] leading-[1.35] mt-5 max-w-xl">
                   {ecosystem.technology.title}
                 </p>
 
-                <div className="mt-12 space-y-7 border-t border-white/10 pt-11">
-                  {ecosystem.technology.paragraphs.map((p, i) => (
-                    <p
-                      key={i}
-                      className="flex items-start gap-4 text-[#FAF8F4]/75 text-[0.9375rem] sm:text-base leading-[1.8]"
-                    >
-                      <span
-                        className="shrink-0 font-mono text-[#B88A5A] text-[13px] pt-[3px] tabular-nums"
-                        aria-hidden="true"
-                      >
-                        {`0${i + 1}`}
-                      </span>
-                      <span>{p}</span>
-                    </p>
-                  ))}
-                </div>
-
-                <p className="heading-serif text-[#FAF8F4] text-[clamp(1.15rem,1.9vw,1.6rem)] leading-[1.4] mt-12 max-w-3xl">
-                  {ecosystem.technology.highlight}
+                <p className="mt-8 border-t border-white/10 pt-8 text-[#FAF8F4]/75 text-[0.9375rem] sm:text-base leading-[1.8]">
+                  {ecosystem.technology.description}
                 </p>
-
-                <div className="mt-12 flex flex-wrap items-center gap-x-4 gap-y-3">
-                  {ecosystem.technology.labels.map((label, i) => (
-                    <span key={label} className="flex items-center gap-x-4">
-                      {i > 0 && (
-                        <span
-                          className="h-3.5 w-px bg-[#B88A5A]"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className="font-mono text-[#B88A5A] text-[13px] uppercase tracking-[0.18em]">
-                        {label}
-                      </span>
-                    </span>
-                  ))}
-                </div>
               </div>
 
               {/* ASSET SWAP POINT — the approved Wenaya lifestyle photograph
@@ -792,7 +741,7 @@ export default function APropos({ lang = "fr" }: { lang?: "fr" | "en" }) {
                     Wenaya
                   </span>
                   <span className="absolute bottom-5 left-5 sm:bottom-7 sm:left-7 font-mono text-[10px] uppercase tracking-[0.2em] text-[#0B1220]/45">
-                    YOLO
+                    YOLO AI
                   </span>
                 </div>
                 </div>
@@ -800,7 +749,6 @@ export default function APropos({ lang = "fr" }: { lang?: "fr" | "en" }) {
             </div>
           </div>
         </article>
-      </section>
 
       {/* Ce qui nous guide */}
       <section

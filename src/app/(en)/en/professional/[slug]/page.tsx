@@ -28,7 +28,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     `${specialist.name}, ${role} in Casablanca.`,
     ...(specialist.yearsExperience > 0 ? [`${specialist.yearsExperience} years of experience.`] : []),
     ...(specialist.specialtyTags.length > 0 ? [`${specialist.specialtyTags.slice(0, 3).join(", ")}.`] : []),
-    ...(specialist.rating > 0 ? [`Rating ${specialist.rating}/5 (${specialist.reviewCount} reviews).`] : []),
   ].join(" ");
 
   return {
@@ -68,60 +67,18 @@ export default async function EnglishSpecialistPage({ params }: Props) {
   // no empty offer catalog, no zero-rating aggregates, no empty languages).
   const jsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type": "Physician",
+    "@type": "Person",
     "@id": `${SITE_URL}/en/professional/${slug}`,
     name: specialist.name,
     description: specialist.bio,
     image: specialist.image,
     url: `${SITE_URL}/en/professional/${slug}`,
-    medicalSpecialty: specialist.specialty,
-    worksFor: { "@id": `${SITE_URL}/#clinic` },
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: specialist.location.address,
-      addressLocality: specialist.location.city,
-      addressCountry: "MA",
-    },
-    areaServed: "Casablanca",
+    knowsAbout: specialist.specialty || undefined,
+    affiliation: { "@id": `${SITE_URL}/#medicalclinic-en` },
   };
 
-  if (specialist.rating > 0 && specialist.reviewCount > 0) {
-    jsonLd.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue: specialist.rating,
-      reviewCount: specialist.reviewCount,
-      bestRating: 5,
-    };
-  }
-
-  if (specialist.reviews.length > 0) {
-    jsonLd.review = specialist.reviews.map((r) => ({
-      "@type": "Review",
-      author: { "@type": "Person", name: r.name },
-      reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 },
-      reviewBody: r.text,
-    }));
-  }
-
-  if (specialist.services.length > 0) {
-    jsonLd.hasOfferCatalog = {
-      "@type": "OfferCatalog",
-      name: specialist.services.map((s) => s.title).join(", "),
-      itemListElement: specialist.services.map((s) => ({
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "MedicalProcedure",
-          name: s.title,
-          description: s.description,
-        },
-        price: s.price,
-        priceCurrency: "MAD",
-      })),
-    };
-  }
-
   if (specialist.languages.length > 0) {
-    jsonLd.availableLanguage = specialist.languages;
+    jsonLd.knowsLanguage = specialist.languages;
   }
 
   return (

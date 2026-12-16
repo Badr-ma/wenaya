@@ -27,8 +27,8 @@ export async function getHomepagePublished(): Promise<HomepageConfig> {
   try {
     const data = await redis.get<HomepageConfig>(PUBLISHED_KEY);
     if (data && Array.isArray(data.sections)) return data;
-    const draft = await getHomepageDraft();
-    return draft;
+    // Public pages and /api/homepage must never fall back to unpublished content.
+    return defaultConfig();
   } catch {
     return defaultConfig();
   }

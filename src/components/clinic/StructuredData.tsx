@@ -67,7 +67,6 @@ export default function ClinicStructuredData({
         "@type": "PostalAddress",
         "streetAddress": BUSINESS_INFO.street,
         "addressLocality": BUSINESS_INFO.city,
-        "postalCode": BUSINESS_INFO.postalCode,
         "addressCountry": "MA",
       },
       "telephone": BUSINESS_INFO.phone,
