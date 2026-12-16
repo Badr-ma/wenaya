@@ -69,6 +69,66 @@ test("empty catalogue, unmatched filters, and upstream failures have distinct re
   }
 });
 
+test("facets belong to the complete catalogue across pages, combined filters and zero matches", () => {
+  const available = products.map((product, i) => ({
+    ...product,
+    category: i === 0 ? "Tea" : i === 1 ? null : "Skin",
+    goals: i === 0 ? ["Rest", "rest", "Sleep, evening"] : i === 2 ? ["Energy"] : [],
+    topics: i === 0 ? ["Herbs"] : i === 2 ? ["Botanicals"] : [],
+  }));
+  const full = cataloguePage(available);
+  assert.deepEqual(full.facets.categories, [{ value: "Skin", count: 12 }, { value: "Tea", count: 1 }]);
+  assert.equal(full.facets.goals.find(({ value }) => value === "Rest").count, 1);
+  assert.equal(full.items.some(({ category }) => category === "Tea"), false);
+  const matching = cataloguePage(available, new URLSearchParams({ category: "tea", "goals[]": "Sleep, evening", topics: "Herbs" }));
+  assert.deepEqual(matching.items.map(({ slug }) => slug), ["product-1"]);
+  for (const params of ["page=2", "category=Tea&topics=Botanicals", "search=missing"]) {
+    assert.deepEqual(cataloguePage(available, new URLSearchParams(params)).facets, full.facets);
+  }
+  assert.deepEqual(cataloguePage(products).facets, { categories: [], topics: [], goals: [] });
+  assert.deepEqual(cataloguePage([{ ...products[0], category: "Tea" }]).facets.categories, [{ value: "Tea", count: 1 }]);
+  assert.equal(mapBackendProductToProductItem(products[0]).category, undefined);
+});
+
+test("the proxy follows Laravel pages and fails closed when an upstream page is missing", async (t) => {
+  let secondPageAvailable = true;
+  const urls = [];
+  t.mock.method(console, "error", () => {});
+  mockHttp(t, async (url) => {
+    urls.push(url);
+    const second = new URL(url).searchParams.get("page") === "2";
+    if (second && !secondPageAvailable) return new Response(null, { status: 500 });
+    return Response.json({
+      data: second ? [{ ...products[13], category: "Tea" }] : products.slice(0, 13),
+      meta: { current_page: second ? 2 : 1, last_page: 2, total: 14 },
+    });
+  });
+  const populated = await (await catalogue()).json();
+  assert.equal(populated.catalogueTotal, 14);
+  assert.deepEqual(populated.facets.categories, [{ value: "Tea", count: 1 }]);
+  assert.equal(urls.length, 2);
+  secondPageAvailable = false;
+  assert.equal((await catalogue()).status, 503);
+  secondPageAvailable = true;
+  assert.equal((await (await catalogue()).json()).catalogueTotal, 14);
+});
+
+test("price sorting requires comparable values and leaves invalid prices unavailable", () => {
+  const entries = [
+    { ...products[0], price: 25000 },
+    { ...products[1], price: 15000 },
+    { ...products[2], price: null },
+    { ...products[3], price: -100 },
+  ];
+  const low = cataloguePage(entries, new URLSearchParams("sort=priceLow"));
+  assert.deepEqual(low.sortOptions, ["newest", "priceLow", "priceHigh"]);
+  assert.deepEqual(low.items.map(({ price }) => price), [150, 250, undefined, undefined]);
+  assert.deepEqual(cataloguePage(entries, new URLSearchParams("sort=priceHigh")).items.map(({ price }) => price), [250, 150, undefined, undefined]);
+  entries[1].currency = "EUR";
+  assert.deepEqual(cataloguePage(entries).sortOptions, ["newest"]);
+  assert.equal(mapBackendProductToProductItem({ ...products[0], price: Infinity }).price, undefined);
+});
+
 test("the adapter preserves ordered API images and leaves missing media empty", () => {
   const product = { ...products[0], image: "/one.jpg" };
   assert.deepEqual(mapBackendProductToProduct({ ...product, images: ["/one.jpg", "/two.jpg"] }).images.map((image) => image.src), ["/one.jpg", "/two.jpg"]);

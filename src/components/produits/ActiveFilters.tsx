@@ -34,7 +34,7 @@ export default function ActiveFilters({
       {filters.map((filter) => (
         <span
           key={`${filter.type}-${filter.value}`}
-          className="inline-flex items-center gap-1 rounded-full bg-deep-navy/5 pl-3 pr-1 text-xs font-medium text-deep-navy"
+          className="inline-flex max-w-full items-center gap-1 break-all rounded-full bg-deep-navy/5 pl-3 pr-1 text-xs font-medium text-deep-navy motion-safe:transition-colors hover:bg-deep-navy/10"
         >
           {filter.label}
           <button

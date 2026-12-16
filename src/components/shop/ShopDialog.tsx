@@ -5,9 +5,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export const shopEase = [0.23, 1, 0.32, 1] as const;
 
-export default function ShopDialog({ titleId, side, onClose, children }: {
+export default function ShopDialog({ titleId, side, sheet, onClose, children }: {
   titleId: string;
   side?: boolean;
+  sheet?: boolean;
   onClose: () => void;
   children: (close: () => void) => ReactNode;
 }) {
@@ -62,13 +63,15 @@ export default function ShopDialog({ titleId, side, onClose, children }: {
         onClick={close}
       />
       <m.div
-        initial={reduced ? false : side ? { x: "100%", opacity: 0.85 } : { opacity: 0, scale: 0.97 }}
-        animate={side ? { x: closing ? "100%" : 0, opacity: closing ? 0.85 : 1 } : { opacity: closing ? 0 : 1, scale: closing ? 0.97 : 1 }}
+        initial={reduced ? false : side ? { x: "100%", opacity: 0.85 } : sheet ? { y: 24, opacity: 0 } : { opacity: 0, scale: 0.97 }}
+        animate={side ? { x: closing ? "100%" : 0, opacity: closing ? 0.85 : 1 } : sheet ? { y: closing ? 24 : 0, opacity: closing ? 0 : 1 } : { opacity: closing ? 0 : 1, scale: closing ? 0.97 : 1 }}
         transition={{ duration: reduced ? 0 : side && !closing ? 0.32 : 0.23, ease: side ? [0.32, 0.72, 0, 1] : shopEase }}
         onAnimationComplete={() => { if (closing) onClose(); }}
         className={side
           ? "absolute inset-y-0 right-0 flex w-full max-w-[29rem] flex-col bg-[#faf7f1] shadow-2xl"
-          : "absolute inset-2 flex flex-col overflow-hidden rounded-2xl bg-[#faf7f1] sm:inset-6"}
+          : sheet
+            ? "absolute inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-ivory shadow-2xl sm:bottom-auto sm:top-[10dvh] sm:rounded-2xl"
+            : "absolute inset-2 flex flex-col overflow-hidden rounded-2xl bg-[#faf7f1] sm:inset-6"}
       >
         {children(close)}
       </m.div>

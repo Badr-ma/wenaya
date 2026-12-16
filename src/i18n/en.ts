@@ -1793,7 +1793,11 @@ const en: Translations = {
       cta: "Explore the collection",
       playVideo: "Play background video",
       pauseVideo: "Pause background video",
-      catalogue: "Product catalogue",
+      catalogue: "The collection",
+      oneProduct: "product",
+      finishFilters: "Done",
+      buyShort: "Buy now",
+      defaultOrder: "Collection order",
     },
     hero: {
       title1: "Our",
@@ -1847,6 +1851,8 @@ const en: Translations = {
     },
     sort: {
       bestRated: "Best rated",
+      priceLow: "Price: low to high",
+      priceHigh: "Price: high to low",
       newest: "Newest",
       mostPopular: "Most popular",
     },

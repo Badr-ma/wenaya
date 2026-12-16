@@ -1811,7 +1811,11 @@ const fr = {
       cta: "Découvrir la collection",
       playVideo: "Lire la vidéo d’arrière-plan",
       pauseVideo: "Mettre la vidéo d’arrière-plan en pause",
-      catalogue: "Catalogue des produits",
+      catalogue: "La collection",
+      oneProduct: "produit",
+      finishFilters: "Terminé",
+      buyShort: "Acheter",
+      defaultOrder: "Ordre de la collection",
     },
     hero: {
       title1: "Nos",
@@ -1865,6 +1869,8 @@ const fr = {
     },
     sort: {
       bestRated: "Mieux notés",
+      priceLow: "Prix croissant",
+      priceHigh: "Prix décroissant",
       newest: "Nouveautés",
       mostPopular: "Populaires",
     },

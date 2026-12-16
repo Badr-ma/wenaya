@@ -1,14 +1,10 @@
 /**
  * Products Filter Bar — compact filter controls that replace the main nav
  * when the /produits page filter bar scrolls past the nav.
- * Shows search, category dropdown, goals, and result count.
+ * Shows search and result count, with access to the shared catalogue filter panel.
  * All labels use the locale-aware `t` function.
  */
 "use client";
-
-import { useMemo } from "react";
-import { catalogueSortOptions, DEFAULT_CATALOGUE_SORT } from "@/lib/products/catalogue-sort";
-import { MinimalDropdown } from "../produits/FilterDropdown";
 
 interface Props {
   filterCount: number;
@@ -29,57 +25,19 @@ interface Props {
   tRaw: <T>(path: string) => T;
 }
 
-const DEFAULT_GOAL_OPTIONS = ["longevity", "sleep", "stress", "recovery", "skin", "heart", "energy", "brain"];
-const DEFAULT_CATEGORY_OPTIONS = ["supplements", "devices", "wearables", "skincare", "programs"];
-const DEFAULT_TOPIC_OPTIONS = ["magnesium", "omega-3", "glucose", "collagen", "peptides", "sleep-tracking", "heart-rate", "meditation", "breathwork"];
-
-function safeLabel(tRaw: <T>(path: string) => T, path: string, fallback: string): string {
-  const value = tRaw<string | undefined>(path);
-  return typeof value === "string" ? value : fallback;
-}
-
 export default function ProduitsFilterBar({
   filterCount,
   filterSearch,
-  filterGoals,
-  filterCategory,
-  filterTopics,
-  filterSort,
-  hasVerifiedReviews,
-  goalOptions = DEFAULT_GOAL_OPTIONS,
-  categoryOptions = DEFAULT_CATEGORY_OPTIONS,
-  topicOptions = DEFAULT_TOPIC_OPTIONS,
+  goalOptions = [],
+  categoryOptions = [],
+  topicOptions = [],
   onFilterChange,
   isDark,
   mobileOpen,
   onToggleMobile,
   t,
-  tRaw,
 }: Props) {
-  const goalLabels = useMemo(() => {
-    const map: Record<string, string> = {};
-    goalOptions.forEach((g) => { map[g] = safeLabel(tRaw, `produits.filters.goalLabels.${g}`, g); });
-    return map;
-  }, [goalOptions, tRaw]);
-
-  const categoryLabels = useMemo(() => {
-    const map: Record<string, string> = {};
-    categoryOptions.forEach((c) => { map[c] = safeLabel(tRaw, `produits.filters.${c}`, c); });
-    return map;
-  }, [categoryOptions, tRaw]);
-
-  const topicLabels = useMemo(() => {
-    const map: Record<string, string> = {};
-    topicOptions.forEach((tp) => { map[tp] = safeLabel(tRaw, `produits.filters.topicLabels.${tp}`, tp); });
-    return map;
-  }, [topicOptions, tRaw]);
-
-  const sortOptions = useMemo(() => catalogueSortOptions(hasVerifiedReviews), [hasVerifiedReviews]);
-  const sortLabels = useMemo(() => {
-    const map: Record<string, string> = {};
-    sortOptions.forEach((s) => { map[s] = t(`produits.sort.${s}`); });
-    return map;
-  }, [sortOptions, t]);
+  const canFilter = [goalOptions, categoryOptions, topicOptions].some((options) => options.length > 1);
 
   return (
     <div className="flex items-center flex-1 min-w-0">
@@ -88,44 +46,15 @@ export default function ProduitsFilterBar({
           {filterCount} {t("produits.count")}
         </span>
         <div className={`hidden sm:block w-px h-4 ${isDark ? "bg-white/[0.1]" : "bg-[#0B1220]/[0.06]"}`} />
-        <div className="hidden sm:flex items-center gap-2">
-          <MinimalDropdown
-            label={t("produits.filters.goals")}
-            options={goalOptions}
-            selected={filterGoals}
-            onChange={(v) => onFilterChange("selectedGoals", v)}
-            multi
-            dark={isDark}
-            labels={goalLabels}
-          />
-          <MinimalDropdown
-            label={filterCategory ? safeLabel(tRaw, `produits.filters.${filterCategory}`, filterCategory) : t("produits.filters.categories")}
-            options={categoryOptions}
-            selected={filterCategory ? [filterCategory] : []}
-            onChange={(v) => onFilterChange("selectedCategory", v[0] ?? null)}
-            multi={false}
-            dark={isDark}
-            labels={categoryLabels}
-          />
-          <MinimalDropdown
-            label={t("produits.filters.topics")}
-            options={topicOptions}
-            selected={filterTopics}
-            onChange={(v) => onFilterChange("selectedTopics", v)}
-            multi
-            dark={isDark}
-            labels={topicLabels}
-          />
-          {hasVerifiedReviews && <MinimalDropdown
-            label={t(`produits.sort.${filterSort}`)}
-            options={sortOptions}
-            selected={[filterSort]}
-            onChange={(v) => onFilterChange("sort", v[0] ?? DEFAULT_CATALOGUE_SORT)}
-            multi={false}
-            dark={isDark}
-            labels={sortLabels}
-          />}
-        </div>
+        {canFilter && (
+          <button type="button" aria-haspopup="dialog" aria-label={t("produits.filterToggle")} onClick={() => onFilterChange("open", true)}
+            className={`inline-flex min-h-11 items-center gap-2 px-1 text-sm font-semibold focus-visible:outline-2 sm:px-2 ${isDark ? "text-white" : "text-deep-navy"}`}>
+            <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+              <path d="M3 6h18M6 12h12m-9 6h6" />
+            </svg>
+            <span className="hidden sm:inline">{t("produits.filterToggle")}</span>
+          </button>
+        )}
       </div>
       <div className="flex items-center gap-2 shrink-0 ml-auto">
         <svg className={`w-4 h-4 ${isDark ? "text-white/55" : "text-[#2B2F36]/55"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -133,7 +62,8 @@ export default function ProduitsFilterBar({
           <path d="M21 21l-4.35-4.35" />
         </svg>
         <input
-          type="text"
+          type="search"
+          aria-label={t("produits.search")}
           value={filterSearch}
           onChange={(e) => onFilterChange("search", e.target.value)}
           placeholder={t("produits.search")}

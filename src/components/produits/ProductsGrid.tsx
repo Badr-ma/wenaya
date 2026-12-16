@@ -9,13 +9,14 @@ import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import ShopMotion from "@/components/shop/ShopMotion";
 import ShopCartButton from "@/components/shop/ShopCartButton";
 import { shopEase } from "@/components/shop/ShopDialog";
-import { catalogueSortOptions, DEFAULT_CATALOGUE_SORT } from "@/lib/products/catalogue-sort";
+import { DEFAULT_CATALOGUE_SORT } from "@/lib/products/catalogue-sort";
 import useSWRInfinite from "swr/infinite";
 import { ApiReadError, readApiJson } from "@/lib/browser-data";
 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useLocale } from "@/contexts/LanguageContext";
-import { MinimalDropdown } from "./FilterDropdown";
+import CatalogueFilterPanel from "./CatalogueFilterPanel";
+import type { CatalogueFilterGroup } from "./CatalogueFilterPanel";
 import ProductCard from "./ProductCard";
 import ShopCollectionHero, { SHOP_COLLECTION_ID } from "./ShopCollectionHero";
 import ActiveFilters from "./ActiveFilters";
@@ -25,15 +26,10 @@ import SkeletonCard from "./SkeletonCard";
 import type { Product } from "@/types/product";
 
 import type { ProductItem } from "@/lib/products/api-adapter";
-import type { CataloguePage } from "@/lib/products/catalogue";
+import type { CatalogueFacet, CataloguePage } from "@/lib/products/catalogue";
 
-const FALLBACK_GOAL_OPTIONS = ["longevity", "sleep", "stress", "recovery", "skin", "heart", "energy", "brain"];
-const FALLBACK_CATEGORY_OPTIONS = ["supplements", "devices", "wearables", "skincare", "programs"];
-const FALLBACK_TOPIC_OPTIONS = ["magnesium", "omega-3", "glucose", "collagen", "peptides", "sleep-tracking", "heart-rate", "meditation", "breathwork"];
-
-function uniqueSorted(values: string[]): string[] {
-  return Array.from(new Set(values)).sort((a, b) => a.localeCompare(b));
-}
+const EMPTY_FACETS: CataloguePage["facets"] = { categories: [], goals: [], topics: [] };
+const DEFAULT_SORT_OPTIONS = [DEFAULT_CATALOGUE_SORT];
 
 function safeLabel(tRaw: <T>(path: string) => T, path: string, fallback: string): string {
   const value = tRaw<string | undefined>(path);
@@ -48,7 +44,9 @@ function toProduct(item: ProductItem): Product {
     slug: item.slug,
     name: item.title,
     description: item.desc,
-    category: item.category,
+    shortDescription: item.shortDescription,
+    brand: item.brand,
+    category: item.category ?? "",
     goals: item.goals,
     topics: item.topics,
     images: images.map((src) => ({ src, alt: item.title })),
@@ -67,7 +65,6 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
   const { t, tRaw, locale } = useLocale();
   const reduced = useReducedMotion();
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const filterTrigger = useRef<HTMLButtonElement>(null);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState(DEFAULT_CATALOGUE_SORT);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -80,6 +77,7 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
       const { key, value } = (e as CustomEvent).detail;
       switch (key) {
         case "search": setSearch(value); break;
+        case "open": setFiltersOpen(true); break;
         case "selectedGoals": setSelectedGoals(value); break;
         case "selectedCategory": setSelectedCategory(value); break;
         case "selectedTopics": setSelectedTopics(value); break;
@@ -106,13 +104,14 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
       const params = new URLSearchParams({ locale, page: String(index + 1), sort });
       if (requestSearch) params.set("search", requestSearch);
       if (selectedCategory) params.set("category", selectedCategory);
-      if (selectedGoals.length) params.set("goals", [...new Set(selectedGoals)].sort().join(","));
-      if (selectedTopics.length) params.set("topics", [...new Set(selectedTopics)].sort().join(","));
+      for (const goal of [...new Set(selectedGoals)].sort()) params.append("goals[]", goal);
+      for (const topic of [...new Set(selectedTopics)].sort()) params.append("topics[]", topic);
       return "/api/produits?" + params;
     },
     async (url: string) => {
       const payload = await readApiJson(url) as CataloguePage | null;
-      if (!Array.isArray(payload?.items) || !Number.isSafeInteger(payload.catalogueTotal)) throw new ApiReadError(422, "Invalid products response");
+      if (!Array.isArray(payload?.items) || !Number.isSafeInteger(payload.catalogueTotal) || !Array.isArray(payload.facets?.categories) ||
+        !Array.isArray(payload.facets?.goals) || !Array.isArray(payload.facets?.topics) || !Array.isArray(payload.sortOptions)) throw new ApiReadError(422, "Invalid products response");
       return payload;
     },
     { fallbackData: initial && isDefaultView ? [initial] : undefined, keepPreviousData: true },
@@ -124,7 +123,8 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
   const hasMore = data?.at(-1)?.hasMore ?? false;
   const total = data?.[0]?.total ?? 0;
   const hasVerifiedReviews = data?.[0]?.hasVerifiedReviews ?? initial?.hasVerifiedReviews ?? false;
-  const sortOptions = useMemo(() => catalogueSortOptions(hasVerifiedReviews), [hasVerifiedReviews]);
+  const sortOptions = data?.[0]?.sortOptions ?? initial?.sortOptions ?? DEFAULT_SORT_OPTIONS;
+  const facets = data?.[0]?.facets ?? initial?.facets ?? EMPTY_FACETS;
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -136,19 +136,9 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
     return () => observer.disconnect();
   }, [hasMore, isValidating, error, searchPending, setSize]);
 
-  // ── Available filter values come from the live backend catalogue ──
-  const goalOptions = useMemo(
-    () => (items.length > 0 ? uniqueSorted(items.flatMap((i) => i.goals)) : FALLBACK_GOAL_OPTIONS),
-    [items]
-  );
-  const categoryOptions = useMemo(
-    () => (items.length > 0 ? uniqueSorted(items.map((i) => i.category)) : FALLBACK_CATEGORY_OPTIONS),
-    [items]
-  );
-  const topicOptions = useMemo(
-    () => (items.length > 0 ? uniqueSorted(items.flatMap((i) => i.topics)) : FALLBACK_TOPIC_OPTIONS),
-    [items]
-  );
+  const goalOptions = useMemo(() => facets.goals.map(({ value }) => value), [facets]);
+  const categoryOptions = useMemo(() => facets.categories.map(({ value }) => value), [facets]);
+  const topicOptions = useMemo(() => facets.topics.map(({ value }) => value), [facets]);
 
   useEffect(() => {
     window.dispatchEvent(
@@ -200,108 +190,80 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
 
   const hasActiveFilters = activeFilters.length > 0;
 
-  // ── Translated labels for dropdown items ──
-  const goalLabels = useMemo(() => {
-    const map: Record<string, string> = {};
-    goalOptions.forEach((g) => { map[g] = safeLabel(tRaw, `produits.filters.goalLabels.${g}`, g); });
-    return map;
-  }, [goalOptions, tRaw]);
+  function labelOptions(options: CatalogueFacet[], prefix: string) {
+    return options.map((option) => ({ ...option, label: safeLabel(tRaw, prefix + option.value, option.value) }));
+  }
 
-  const categoryLabels = useMemo(() => {
-    const map: Record<string, string> = {};
-    categoryOptions.forEach((c) => { map[c] = safeLabel(tRaw, `produits.filters.${c}`, c); });
-    return map;
-  }, [categoryOptions, tRaw]);
-
-  const topicLabels = useMemo(() => {
-    const map: Record<string, string> = {};
-    topicOptions.forEach((tp) => { map[tp] = safeLabel(tRaw, `produits.filters.topicLabels.${tp}`, tp); });
-    return map;
-  }, [topicOptions, tRaw]);
-
-  const sortLabels = useMemo(() => {
-    const map: Record<string, string> = {};
-    sortOptions.forEach((s) => { map[s] = t(`produits.sort.${s}`); });
-    return map;
-  }, [sortOptions, t]);
+  const groups = ([
+    {
+      id: "categories", label: t("produits.filters.categories"),
+      options: labelOptions(facets.categories, "produits.filters."),
+      selected: selectedCategory ? [selectedCategory] : [],
+      onSelect: (value) => setSelectedCategory((previous) => previous === value ? null : value),
+    },
+    {
+      id: "goals", label: t("produits.filters.goals"),
+      options: labelOptions(facets.goals, "produits.filters.goalLabels."),
+      selected: selectedGoals,
+      onSelect: (value) => setSelectedGoals((previous) => previous.includes(value) ? previous.filter((entry) => entry !== value) : [...previous, value]),
+    },
+    {
+      id: "topics", label: t("produits.filters.topics"),
+      options: labelOptions(facets.topics, "produits.filters.topicLabels."),
+      selected: selectedTopics,
+      onSelect: (value) => setSelectedTopics((previous) => previous.includes(value) ? previous.filter((entry) => entry !== value) : [...previous, value]),
+    },
+  ] satisfies CatalogueFilterGroup[]).filter((group) => group.options.length > 1);
 
   return (
     <ShopMotion layout>
     <ShopCollectionHero />
     <section id={SHOP_COLLECTION_ID} tabIndex={-1} aria-labelledby="shop-collection-heading" data-section-bg="light" className="min-h-[70svh] scroll-mt-28 bg-[#F2EFE9] px-4 pb-16 pt-5 focus:outline-none sm:px-8 sm:pt-7 lg:pb-24">
       <div className="mx-auto max-w-[72rem]">
-        <h2 id="shop-collection-heading" className="sr-only">{t("produits.collection.catalogue")}</h2>
-        <div
-          data-filter-bar
-          className="mb-3 rounded-2xl border border-deep-navy/10 bg-ivory p-2 sm:p-3"
-          onKeyDown={(event) => {
-            if (event.key !== "Escape" || event.defaultPrevented || !filtersOpen) return;
-            setFiltersOpen(false);
-            filterTrigger.current?.focus();
-          }}
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="relative flex min-w-32 flex-[1_1_12rem] items-center rounded-full bg-warm-sand text-deep-navy focus-within:outline-2 focus-within:outline-wenaya-teal sm:max-w-md">
-              <svg aria-hidden="true" className="pointer-events-none absolute left-3.5 size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-                <circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 5 5" />
-              </svg>
-              <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-                aria-label={t("produits.search")} placeholder={t("produits.search")}
-                className="min-h-11 w-full min-w-0 rounded-full bg-transparent pl-10 pr-4 text-sm outline-none placeholder:text-graphite"
-              />
-            </label>
-            <button ref={filterTrigger} type="button" aria-expanded={filtersOpen} aria-controls="shop-filters"
-              onClick={() => setFiltersOpen((open) => !open)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-deep-navy/15 px-4 text-sm font-semibold text-deep-navy hover:bg-warm-sand focus-visible:outline-2 focus-visible:outline-wenaya-teal"
-            >
-              <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 sm:mb-7">
+          <h2 id="shop-collection-heading" className="font-heading text-[clamp(1.8rem,4vw,2.75rem)] font-medium tracking-tight text-deep-navy">{t("produits.collection.catalogue")}</h2>
+          <p aria-live="polite" className="text-xs font-medium tabular-nums text-graphite sm:text-sm">
+            {data ? total + " " + t(total === 1 ? "produits.collection.oneProduct" : "produits.count") : ""}
+          </p>
+        </div>
+        <div data-filter-bar className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-deep-navy/10 py-2 sm:gap-x-6">
+          <label className="flex min-w-[8.5rem] flex-[1_1_10rem] items-center gap-3 text-deep-navy focus-within:text-wenaya-teal sm:max-w-sm">
+            <svg aria-hidden="true" className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+              <circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 5 5" />
+            </svg>
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+              aria-label={t("produits.search")} placeholder={t("produits.search")}
+              className="min-h-11 w-full min-w-0 border-b border-transparent bg-transparent text-sm text-deep-navy outline-none placeholder:text-graphite focus:border-wenaya-teal"
+            />
+          </label>
+          {groups.length > 0 && (
+            <button type="button" aria-haspopup="dialog" onClick={() => setFiltersOpen(true)}
+              className="inline-flex min-h-11 items-center gap-2 rounded px-2 text-sm font-semibold text-deep-navy hover:text-graphite focus-visible:outline-2 focus-visible:outline-wenaya-teal">
+              <svg aria-hidden="true" className="size-4 text-wenaya-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
                 <path d="M3 6h18M6 12h12m-9 6h6" />
               </svg>
-              {t("produits.filterToggle")}{activeFilters.length > 0 ? " (" + activeFilters.length + ")" : ""}
+              {t("produits.filterToggle")}
             </button>
+          )}
+          {sortOptions.length > 1 && (
             <div className="relative ml-auto flex items-center">
-              <select aria-label={t("produits.collection.sortLabel")} value={sort}
+              <select aria-label={t("produits.collection.sortLabel")} value={sortOptions.includes(sort) ? sort : DEFAULT_CATALOGUE_SORT}
                 onChange={(event) => setSort(event.target.value)}
-                disabled={sortOptions.length === 1}
-                className="min-h-11 appearance-none rounded-full border border-deep-navy/15 bg-ivory pl-4 pr-9 text-sm text-deep-navy focus-visible:outline-2 focus-visible:outline-wenaya-teal disabled:text-graphite"
+                className="min-h-11 appearance-none rounded bg-transparent pl-2 pr-7 text-sm text-deep-navy focus-visible:outline-2 focus-visible:outline-wenaya-teal"
               >
-                {sortOptions.map((option) => <option key={option} value={option}>{sortLabels[option]}</option>)}
+                {sortOptions.map((option) => <option key={option} value={option}>{t(option === DEFAULT_CATALOGUE_SORT ? "produits.collection.defaultOrder" : `produits.sort.${option}`)}</option>)}
               </select>
-              <svg aria-hidden="true" className="pointer-events-none absolute right-3.5 size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <svg aria-hidden="true" className="pointer-events-none absolute right-1.5 size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d="m3 6 5 5 5-5" />
               </svg>
             </div>
-            <div className="empty:hidden"><ShopCartButton /></div>
-          </div>
-          <div id="shop-filters" hidden={!filtersOpen} className="mt-2 border-t border-deep-navy/10 pt-2">
-            <div className="grid gap-2 sm:grid-cols-3">
-              <MinimalDropdown
-                label={t("produits.filters.goals")}
-                options={goalOptions}
-                selected={selectedGoals}
-                onChange={setSelectedGoals}
-                multi
-                labels={goalLabels}
-              />
-              <MinimalDropdown
-                label={selectedCategory ? safeLabel(tRaw, `produits.filters.${selectedCategory}`, selectedCategory) : t("produits.filters.categories")}
-                options={categoryOptions}
-                selected={selectedCategory ? [selectedCategory] : []}
-                onChange={(v) => setSelectedCategory(v[0] || null)}
-                multi={false}
-                labels={categoryLabels}
-              />
-              <MinimalDropdown
-                label={t("produits.filters.topics")}
-                options={topicOptions}
-                selected={selectedTopics}
-                onChange={setSelectedTopics}
-                multi
-                labels={topicLabels}
-              />
-            </div>
-          </div>
+          )}
+          <div className="empty:hidden"><ShopCartButton /></div>
         </div>
+        {filtersOpen && groups.length > 0 && (
+          <CatalogueFilterPanel groups={groups} onClose={() => setFiltersOpen(false)}
+            onReset={() => { setSelectedCategory(null); setSelectedGoals([]); setSelectedTopics([]); }} />
+        )}
 
         {/* ── Active filter pills ── */}
         <ActiveFilters
@@ -311,11 +273,6 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
           clearLabel={t("produits.filters.clearAll")}
           removeLabel={t("produits.collection.removeFilter")}
         />
-
-        {/* ── Result count ── */}
-        <p className="mb-3 mt-2 text-xs font-medium text-[#665c51]" aria-live="polite">
-          {data ? `${total} ${t("produits.count")}` : ""}
-        </p>
 
         {/* ── Product grid ── */}
           <div className="relative grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-8">

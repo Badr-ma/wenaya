@@ -55,9 +55,9 @@ export default function Nav(): React.JSX.Element {
   const [filterTopics, setFilterTopics] = useState<string[]>([]);
   const [filterSort, setFilterSort] = useState(DEFAULT_CATALOGUE_SORT);
   const [filterHasVerifiedReviews, setFilterHasVerifiedReviews] = useState(false);
-  const [filterGoalOptions, setFilterGoalOptions] = useState<string[]>(["longevity", "sleep", "stress", "recovery", "skin", "heart", "energy", "brain"]);
-  const [filterCategoryOptions, setFilterCategoryOptions] = useState<string[]>(["supplements", "devices", "wearables", "skincare", "programs"]);
-  const [filterTopicOptions, setFilterTopicOptions] = useState<string[]>(["magnesium", "omega-3", "glucose", "collagen", "peptides", "sleep-tracking", "heart-rate", "meditation", "breathwork"]);
+  const [filterGoalOptions, setFilterGoalOptions] = useState<string[]>([]);
+  const [filterCategoryOptions, setFilterCategoryOptions] = useState<string[]>([]);
+  const [filterTopicOptions, setFilterTopicOptions] = useState<string[]>([]);
 
   // Filter state for /pratiques page — synced via custom DOM events
   const [pratiquesSearch, setPratiquesSearch] = useState("");

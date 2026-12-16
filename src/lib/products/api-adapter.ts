@@ -15,6 +15,7 @@ export type BackendPublicProduct = {
   slug: string;
   name: string;
   description: string | null;
+  short_description?: string | null;
   /** Raw API price value: 100× the product's intended MAD price.
    *  Verified 2026-10-22 — backend's actual price is 450 DH but the API
    *  returns `price: 45000` (and 350 DH → `35000` for the second product). */
@@ -41,6 +42,9 @@ export type BackendPublicProductsResponse = {
   data: BackendPublicProduct[];
   meta?: {
     product_total_count?: number;
+    current_page?: number;
+    last_page?: number;
+    total?: number;
   };
 };
 
@@ -83,6 +87,10 @@ export function apiPriceToMad(rawPrice: number): number {
   return rawPrice / 100;
 }
 
+export function isValidProductPrice(price: unknown): price is number {
+  return typeof price === "number" && Number.isFinite(price) && price > 0;
+}
+
 export function mapBackendProductToProduct(
   product: BackendPublicProduct,
 ): Product {
@@ -92,6 +100,7 @@ export function mapBackendProductToProduct(
     slug: product.slug,
     name: product.name,
     description: product.description ?? "",
+    shortDescription: product.short_description ?? undefined,
     brand: product.brand ?? undefined,
     category: product.category ?? "supplements",
     goals: product.goals ?? [],
@@ -99,7 +108,7 @@ export function mapBackendProductToProduct(
     images: images.map((src) => ({ src, alt: product.name })),
     thumbnail: images[0],
     ...verifiedReviewAggregate(product),
-    price: apiPriceToMad(product.price),
+    price: isValidProductPrice(product.price) ? apiPriceToMad(product.price) : undefined,
     currency: product.currency ?? "MAD",
     availability: product.availability,
     purchaseUrl: `/produits/${product.slug}`,
@@ -113,7 +122,9 @@ export type ProductItem = {
   slug: string;
   title: string;
   desc: string;
-  category: string;
+  shortDescription?: string;
+  brand?: string;
+  category?: string;
   rating?: number;
   reviews?: number;
   image: string;
@@ -137,13 +148,15 @@ export function mapBackendProductToProductItem(
     slug: product.slug,
     title: product.name,
     desc: product.description ?? "",
-    category: product.category ?? "supplements",
+    shortDescription: product.short_description ?? undefined,
+    brand: product.brand ?? undefined,
+    category: product.category ?? undefined,
     ...(aggregate ? { rating: aggregate.rating, reviews: aggregate.reviewCount } : {}),
     image: images[0] ?? "",
     images,
     goals: product.goals ?? [],
     topics: product.topics ?? [],
-    price: apiPriceToMad(product.price),
+    price: isValidProductPrice(product.price) ? apiPriceToMad(product.price) : undefined,
     currency: product.currency ?? "MAD",
     availability,
     badges: availability === "out_of_stock" ? ["Out of stock"] : undefined,
@@ -160,6 +173,7 @@ export function mapBackendProductToListItem(
     slug: product.slug,
     name: product.name,
     description: product.description ?? "",
+    shortDescription: product.short_description ?? undefined,
     brand: product.brand ?? undefined,
     category: product.category ?? "supplements",
     goals: product.goals ?? [],
@@ -167,7 +181,7 @@ export function mapBackendProductToListItem(
     images: images.map((src) => ({ src, alt: product.name })),
     thumbnail: images[0],
     ...verifiedReviewAggregate(product),
-    price: apiPriceToMad(product.price),
+    price: isValidProductPrice(product.price) ? apiPriceToMad(product.price) : undefined,
     currency: product.currency ?? "MAD",
     availability: product.availability,
     badges:
@@ -176,9 +190,8 @@ export function mapBackendProductToListItem(
   };
 }
 
-export async function fetchPublicProducts(): Promise<BackendPublicProduct[]> {
-  const base = getProductApiBaseUrl();
-  const url = `${base}/api/v2/${PUBLIC_SHOP_COMPANY_SLUG}/public/products?limit=100`;
+async function fetchPublicProductsPage(base: string, page: number): Promise<BackendPublicProductsResponse> {
+  const url = `${base}/api/v2/${PUBLIC_SHOP_COMPANY_SLUG}/public/products?limit=100${page > 1 ? `&page=${page}` : ""}`;
 
   const res = await httpRequest(url, {
     method: "GET",
@@ -200,7 +213,35 @@ export async function fetchPublicProducts(): Promise<BackendPublicProduct[]> {
   if (json?.error === true || !Array.isArray(json?.data)) {
     throw new Error("Invalid products API catalogue response");
   }
-  return json.data;
+  return json;
+}
+
+export async function fetchPublicProducts(): Promise<BackendPublicProduct[]> {
+  const base = getProductApiBaseUrl();
+  const first = await fetchPublicProductsPage(base, 1);
+  const lastPage = first.meta?.last_page ?? 1;
+  if (!Number.isSafeInteger(lastPage) || lastPage < 1 || lastPage > 500 ||
+    (first.meta?.current_page !== undefined && first.meta.current_page !== 1)) {
+    throw new Error("Invalid products API pagination");
+  }
+  const products = [...first.data];
+  const ids = new Set(products.map(({ id }) => id));
+  for (let page = 2; page <= lastPage; page++) {
+    const next = await fetchPublicProductsPage(base, page);
+    if (next.meta?.current_page !== page || next.meta.last_page !== lastPage || !next.data.length) {
+      throw new Error("Incomplete products API pagination");
+    }
+    for (const product of next.data) {
+      if (ids.has(product.id)) throw new Error("Duplicate product across catalogue pages");
+      ids.add(product.id);
+      products.push(product);
+    }
+  }
+  const total = first.meta?.total ?? first.meta?.product_total_count;
+  if (ids.size !== products.length || (total !== undefined && total !== products.length)) {
+    throw new Error("Incomplete products API catalogue");
+  }
+  return products;
 }
 
 export async function fetchPublicProductBySlug(
