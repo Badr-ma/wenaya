@@ -5,9 +5,7 @@
  * this module accepts ONLY those two, each on its strictly allowlisted base:
  *
  *   Branded — `{origin}/p/{43 base64url chars}`
- *     Origins come from `NEXT_PUBLIC_PAYMENTS_WENAYA_PUBLIC_URL` and
- *     `NEXT_PUBLIC_PAYMENTS_YOLO_PUBLIC_URL` (Laravel: `PAYMENTS_WENAYA_PUBLIC_URL`,
- *     `PAYMENTS_YOLO_PUBLIC_URL`). The configured value must be a bare HTTPS
+ *     Use `NEXT_PUBLIC_PAYMENTS_YOLO_PUBLIC_URL`. The configured value must be a bare HTTPS
  *     origin (no path, no credentials, no query/fragment).
  *
  *   Legacy — `{base}[/path-prefix]/pay/{64 lower-case hex chars}`
@@ -93,10 +91,8 @@ export interface CheckoutAllowlist {
   legacy: TrustedBase[];
 }
 
-/** Raw values of the three public payments settings (all optional). */
+/** Raw values of the two public payments settings (all optional). */
 export interface PaymentsUrlConfig {
-  /** `NEXT_PUBLIC_PAYMENTS_WENAYA_PUBLIC_URL` — Wenaya branded origin. */
-  wenaya?: string;
   /** `NEXT_PUBLIC_PAYMENTS_YOLO_PUBLIC_URL` — Yolo branded origin. */
   yolo?: string;
   /** `NEXT_PUBLIC_PAYMENTS_PUBLIC_URL` — legacy base (+ optional prefix). */
@@ -126,16 +122,12 @@ function parseTrustedBase(raw: string | undefined): TrustedBase | null {
 }
 
 /**
- * Builds the strict allowlist from the three public payments settings.
+ * Builds the strict allowlist from the two public payments settings.
  * Invalid entries are dropped (that format stays disabled), never corrected.
  */
 export function buildCheckoutAllowlist(config: PaymentsUrlConfig): CheckoutAllowlist {
-  const branded: TrustedBase[] = [];
-  for (const raw of [config.wenaya, config.yolo]) {
-    const base = parseTrustedBase(raw);
-    // Branded bases must be bare origins — a configured path invalidates them.
-    if (base && base.prefix === "") branded.push(base);
-  }
+  const base = parseTrustedBase(config.yolo);
+  const branded = base && base.prefix === "" ? [base] : [];
   const legacyBase = parseTrustedBase(config.legacy);
   return { branded, legacy: legacyBase ? [legacyBase] : [] };
 }
@@ -180,7 +172,6 @@ export function validateCheckoutUrl(raw: unknown, allowlist: CheckoutAllowlist):
  */
 export function checkoutAllowlistFromEnv(): CheckoutAllowlist {
   return buildCheckoutAllowlist({
-    wenaya: process.env.NEXT_PUBLIC_PAYMENTS_WENAYA_PUBLIC_URL,
     yolo: process.env.NEXT_PUBLIC_PAYMENTS_YOLO_PUBLIC_URL,
     legacy: process.env.NEXT_PUBLIC_PAYMENTS_PUBLIC_URL,
   });

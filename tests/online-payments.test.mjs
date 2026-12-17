@@ -31,12 +31,12 @@ test("only outstanding appointments can offer payment", () => {
 
 test("checkout sends a reference and redirects only to opaque HTTPS links", async t => {
   const url = "https://merchant.test/pay/" + "a".repeat(64);
-  const branded = "https://pay.wenaya.example/p/" + "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopq";
+  const branded = "https://pay.yolo.example/p/" + "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopq";
   process.env.NEXT_PUBLIC_PAYMENTS_PUBLIC_URL = "https://merchant.test";
-  process.env.NEXT_PUBLIC_PAYMENTS_WENAYA_PUBLIC_URL = "https://pay.wenaya.example";
+  process.env.NEXT_PUBLIC_PAYMENTS_YOLO_PUBLIC_URL = "https://pay.yolo.example";
   t.after(() => {
     delete process.env.NEXT_PUBLIC_PAYMENTS_PUBLIC_URL;
-    delete process.env.NEXT_PUBLIC_PAYMENTS_WENAYA_PUBLIC_URL;
+    delete process.env.NEXT_PUBLIC_PAYMENTS_YOLO_PUBLIC_URL;
     delete globalThis.window;
   });
   const seen = [];
@@ -50,7 +50,7 @@ test("checkout sends a reference and redirects only to opaque HTTPS links", asyn
     return Response.json({ url: fixture });
   });
   for (const value of ["javascript:void(0)", url + "?tracking", url.replace("https:", "http:"), "https://merchant.test/paid",
-      "https://unconfigured.example/pay/" + "a".repeat(64), "https://pay.wenaya.example/pay/" + "a".repeat(64)]) {
+      "https://unconfigured.example/pay/" + "a".repeat(64), "https://pay.yolo.example/pay/" + "a".repeat(64)]) {
     assert.throws(() => openCheckout(value));
   }
   await startCheckout("group", 32);

@@ -4,7 +4,7 @@ import { POST as checkoutPost } from "@/app/api/payments/checkout/route";
 import { POST as purchasePost } from "@/app/api/products/purchase/route";
 
 // Synthetic fixtures only — no live calls, no real origins, no real tokens.
-const WENAYA = "https://pay.wenaya.example";
+const YOLO = "https://pay.yolo.example";
 const LEGACY = "https://merchant.test";
 const B43 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopq";
 const HEX64 = "0123456789abcdef".repeat(4);
@@ -12,11 +12,11 @@ const API_BASE = "https://api.test"; // synthetic WENAYA_API_URL (stays private)
 
 function useEnv(t) {
   process.env.WENAYA_API_URL = API_BASE;
-  process.env.NEXT_PUBLIC_PAYMENTS_WENAYA_PUBLIC_URL = WENAYA;
+  process.env.NEXT_PUBLIC_PAYMENTS_YOLO_PUBLIC_URL = YOLO;
   process.env.NEXT_PUBLIC_PAYMENTS_PUBLIC_URL = LEGACY;
   t.after(() => {
     delete process.env.WENAYA_API_URL;
-    delete process.env.NEXT_PUBLIC_PAYMENTS_WENAYA_PUBLIC_URL;
+    delete process.env.NEXT_PUBLIC_PAYMENTS_YOLO_PUBLIC_URL;
     delete process.env.NEXT_PUBLIC_PAYMENTS_PUBLIC_URL;
   });
 }
@@ -58,7 +58,7 @@ const checkoutBody = () => ({ kind: "group", id: 32, key: crypto.randomUUID() })
 
 test("payments/checkout relays only allowlisted destinations and preserves upstream errors", async t => {
   useEnv(t);
-  let fixture = { status: 200, body: { data: { url: WENAYA + "/p/" + B43 } } };
+  let fixture = { status: 200, body: { data: { url: YOLO + "/p/" + B43 } } };
   mockUpstream(t, url => {
     assert.ok(url.endsWith("/api/v1/customer/payments/checkout"));
     return Response.json(fixture.body, {
@@ -70,7 +70,7 @@ test("payments/checkout relays only allowlisted destinations and preserves upstr
 
   let res = await post();
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { url: WENAYA + "/p/" + B43 });
+  assert.deepEqual(await res.json(), { url: YOLO + "/p/" + B43 });
   assert.equal(res.headers.get("Cache-Control"), "no-store");
   assert.equal(res.headers.get("Referrer-Policy"), "no-referrer");
   assert.ok(res.headers.getSetCookie().some(c => c.startsWith("we_session=")), "upstream cookies relayed");
@@ -113,12 +113,12 @@ test("payments/checkout keeps the single CSRF reseed-retry", async t => {
     }
     paymentCalls += 1;
     if (paymentCalls === 1) return Response.json({ message: "CSRF token mismatch" }, { status: 419 });
-    return Response.json({ data: { url: WENAYA + "/p/" + B43 } }, { status: 200 });
+    return Response.json({ data: { url: YOLO + "/p/" + B43 } }, { status: 200 });
   });
   // No browser cookies: the BFF must reseed and retry exactly once, then succeed.
   const res = await checkoutPost(jsonRequest(checkoutBody()));
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { url: WENAYA + "/p/" + B43 });
+  assert.deepEqual(await res.json(), { url: YOLO + "/p/" + B43 });
   assert.equal(paymentCalls, 2);
   assert.ok(csrfCalls >= 1);
 });
@@ -131,7 +131,7 @@ const guestBase = () => ({
 
 test("products/purchase relays trusted guest/authenticated card URLs; COD and errors untouched", async t => {
   useEnv(t);
-  let fixture = { status: 200, body: { error: false, data: { checkout_url: WENAYA + "/p/" + B43, invoice_number: null } } };
+  let fixture = { status: 200, body: { error: false, data: { checkout_url: YOLO + "/p/" + B43, invoice_number: null } } };
   mockUpstream(t, url => {
     assert.ok(url.endsWith("/public/products/guest-purchase") || url.endsWith("/customer/products/purchase"));
     return Response.json(fixture.body, { status: fixture.status, headers: { "Set-Cookie": "shop_session=fixture; Path=/" } });
@@ -142,7 +142,7 @@ test("products/purchase relays trusted guest/authenticated card URLs; COD and er
   let res = await purchasePost(jsonRequest(guestCard()));
   assert.equal(res.status, 200);
   let json = await res.json();
-  assert.equal(json.data.checkout_url, WENAYA + "/p/" + B43);
+  assert.equal(json.data.checkout_url, YOLO + "/p/" + B43);
   assert.equal(res.headers.get("Cache-Control"), "no-store");
   assert.ok(res.headers.getSetCookie().some(c => c.startsWith("shop_session=")));
 
@@ -226,10 +226,10 @@ test("products/purchase requires a trusted string destination on every successfu
   await expectGate(() => jsonRequest(authCard(), sessionCookies), "auth array");
 
   // Valid destinations still relay (both flows).
-  body = { error: false, data: { checkout_url: WENAYA + "/p/" + B43, invoice_number: null } };
+  body = { error: false, data: { checkout_url: YOLO + "/p/" + B43, invoice_number: null } };
   let res = await purchasePost(jsonRequest(guestCard()));
   assert.equal(res.status, 200);
-  assert.equal((await res.json()).data.checkout_url, WENAYA + "/p/" + B43);
+  assert.equal((await res.json()).data.checkout_url, YOLO + "/p/" + B43);
   body = { error: false, data: { checkout_url: LEGACY + "/pay/" + HEX64 } };
   res = await purchasePost(jsonRequest(authCard(), sessionCookies));
   assert.equal(res.status, 200);
@@ -294,7 +294,7 @@ test("payments/checkout answers every exit with no-store and no-referrer", async
       return new Response(null, { status: 204, headers: { "Set-Cookie": "XSRF-TOKEN=reseeded; Path=/" } });
     }
     if (phase === "419") return Response.json({ message: "CSRF" }, { status: 419 });
-    return Response.json({ data: { url: WENAYA + "/p/" + B43 } }, { status: 200 });
+    return Response.json({ data: { url: YOLO + "/p/" + B43 } }, { status: 200 });
   });
 
   let res = await checkoutPost(jsonRequest({ kind: "bogus", id: 1, key: "x" }));
