@@ -1,6 +1,7 @@
 "use client";
 
 import { httpRequest } from "@/lib/http-request";
+import { getMissingMedicalFields } from "@/lib/patient-profile-validation";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -54,7 +55,7 @@ const copy = {
     gender: "Genre", select: "Sélectionner une option", male: "Homme", female: "Femme", birthDate: "Date de naissance", contact: "Informations de contact", countryCode: "Indicatif", phone: "Numéro de téléphone", email: "Adresse email",
     guardian: "Informations du parent ou responsable légal", guardianDescription: "Ces informations permettent de vous contacter au sujet du profil.", guardianFirst: "Prénom du responsable", guardianLast: "Nom du responsable", guardianPhone: "Téléphone du responsable", guardianEmail: "Email du responsable",
     referral: "Où avez-vous entendu parler de nous ?", referralDescription: "Aidez-nous à améliorer nos services en nous indiquant comment vous nous avez découverts.", referralLabel: "Comment nous avez-vous connus ?", specialty: "Spécialité", specialtyPlaceholder: "Sélectionner une spécialité", professional: "Professionnel", professionalPlaceholder: "Sélectionner un professionnel", dontKnow: "Je ne sais pas", motif: "Motif de consultation", motifPlaceholder: "Décrivez la raison de votre consultation", consultation: "Informations complémentaires", additional: "Information additionnelle", additionalDescription: "Informations complémentaires pour une meilleure prise en charge.", emergencyPhone: "Téléphone d’urgence", cancel: "Annuler", save: "Enregistrer", saving: "Enregistrement…",
-    loadError: "Impossible de charger ce profil. Vérifiez le lien puis réessayez.", connectionError: "La connexion a échoué. Vérifiez votre connexion puis réessayez.", saveError: "Enregistrement impossible pour le moment. Vérifiez les champs et réessayez.", loginRequired: "Connectez-vous pour continuer, puis rouvrez ce lien.", saveConnectionError: "La connexion a échoué. Vos informations n’ont pas été confirmées comme enregistrées.", created: "Votre profil a été créé.", updated: "Votre profil a été mis à jour.",
+    loadError: "Impossible de charger ce profil. Vérifiez le lien puis réessayez.", connectionError: "La connexion a échoué. Vérifiez votre connexion puis réessayez.", saveError: "Enregistrement impossible pour le moment. Vérifiez les champs et réessayez.", loginRequired: "Connectez-vous pour continuer, puis rouvrez ce lien.", saveConnectionError: "La connexion a échoué. Vos informations n’ont pas été confirmées comme enregistrées.", created: "Votre profil a été créé.", updated: "Votre profil a été mis à jour.", required: "Ce champ est obligatoire.",
     sources: { "1": "Médecin traitant", "2": "Bouche a Oreille", "3": "Instagram", "4": "Facebook", "5": "LinkedIn", "6": "Tiktok", "7": "YouTube", "8": "Recherche Web" },
   },
   en: {
@@ -67,7 +68,7 @@ const copy = {
     gender: "Gender", select: "Select an option", male: "Male", female: "Female", birthDate: "Date of birth", contact: "Contact information", countryCode: "Country code", phone: "Phone number", email: "Email address",
     guardian: "Parent or legal guardian information", guardianDescription: "We use these details to contact you about the profile.", guardianFirst: "Guardian’s first name", guardianLast: "Guardian’s last name", guardianPhone: "Guardian’s phone number", guardianEmail: "Guardian’s email",
     referral: "How did you hear about us?", referralDescription: "Help us improve our services by telling us how you found us.", referralLabel: "How did you hear about us?", specialty: "Specialty", specialtyPlaceholder: "Select a specialty", professional: "Professional", professionalPlaceholder: "Select a professional", dontKnow: "I don't know", motif: "Reason for consultation", motifPlaceholder: "Describe the reason for your consultation", consultation: "Reason for consultation and/or professional you are looking for", additional: "Additional information", additionalDescription: "Share any additional information that may help us provide your care.", emergencyPhone: "Emergency phone number", cancel: "Cancel", save: "Save", saving: "Saving…",
-    loadError: "Could not load this profile. Check the link and try again.", connectionError: "Connection failed. Check your connection and try again.", saveError: "Could not save right now. Check the fields and try again.", loginRequired: "Sign in to continue, then reopen this link.", saveConnectionError: "Connection failed. We could not confirm that your information was saved.", created: "Your profile has been created.", updated: "Your profile has been updated.",
+    loadError: "Could not load this profile. Check the link and try again.", connectionError: "Connection failed. Check your connection and try again.", saveError: "Could not save right now. Check the fields and try again.", loginRequired: "Sign in to continue, then reopen this link.", saveConnectionError: "Connection failed. We could not confirm that your information was saved.", created: "Your profile has been created.", updated: "Your profile has been updated.", required: "This field is required.",
     sources: { "1": "Primary care physician", "2": "Word of mouth", "3": "Instagram", "4": "Facebook", "5": "LinkedIn", "6": "TikTok", "7": "YouTube", "8": "Web search" },
   },
 } as const;
@@ -126,6 +127,7 @@ export default function PatientProfileForm({
   const [successMessage, setSuccessMessage] = useState("");
   const [needsLogin, setNeedsLogin] = useState(false);
   const [selectedSpecialty, setSelectedSpecialty] = useState<string>("");
+  const [selectedProfessional, setSelectedProfessional] = useState<string>("");
 
   useEffect(() => {
     let active = true;
@@ -164,6 +166,7 @@ export default function PatientProfileForm({
             setProfile(result.profile);
             setProfileType(result.profile.has_legal_guardian ? "child" : "self");
             setSelectedSpecialty(text(result.profile.speciality_id));
+            setSelectedProfessional(text(result.profile.professional_id));
           }
         }
       } catch {
@@ -174,17 +177,22 @@ export default function PatientProfileForm({
     };
     void load();
     return () => { active = false; };
-  }, [mode, profileId, company]);
+  }, [mode, profileId, company, t.connectionError, t.loadError]);
 
   const isEdit = mode === "edit";
   const isChild = profileType === "child";
   const filteredProfessionals = useMemo(() => {
     if (!selectedSpecialty) return professionals;
-    return professionals.filter((pro) =>
+    const matching = professionals.filter((pro) =>
       (pro.speciality_ids || []).map(String).includes(selectedSpecialty) ||
       String(pro.speciality_id) === selectedSpecialty,
     );
-  }, [selectedSpecialty, professionals]);
+    if (selectedProfessional && !matching.some((pro) => String(pro.id) === selectedProfessional)) {
+      const current = professionals.find((pro) => String(pro.id) === selectedProfessional);
+      if (current) return [current, ...matching];
+    }
+    return matching;
+  }, [selectedSpecialty, selectedProfessional, professionals]);
   const loginHref = useMemo(() => {
     const path = typeof window === "undefined" ? "/" : `${window.location.pathname}${window.location.search}`;
     return `${locale === "en" ? "/en/login" : "/login"}?returnTo=${encodeURIComponent(path)}`;
@@ -199,6 +207,13 @@ export default function PatientProfileForm({
     const specialityId = value("speciality_id");
     const professionalId = value("professional_id");
     const motif = value("motif");
+    const missing = getMissingMedicalFields({ speciality_id: specialityId, professional_id: professionalId, motif });
+    if (missing.length > 0) {
+      setErrors(Object.fromEntries(missing.map((field) => [field, t.required])));
+      setPageError("");
+      setSuccessMessage("");
+      return;
+    }
     const body: Record<string, unknown> = isEdit
       ? {
           emergencyPhone: value("emergencyPhone"),
@@ -207,8 +222,8 @@ export default function PatientProfileForm({
           source_id: value("source_id"),
           informations: value("informations"),
           motif,
-          speciality_id: specialityId || null,
-          professional_id: professionalId === "unknown" ? null : professionalId || null,
+          speciality_id: specialityId,
+          professional_id: professionalId,
           has_legal_guardian: isChild,
           companyName: "",
           profile_type: profileType,
@@ -223,8 +238,8 @@ export default function PatientProfileForm({
           type: "offline",
           informations: value("informations"),
           motif,
-          speciality_id: specialityId || null,
-          professional_id: professionalId === "unknown" ? null : professionalId || null,
+          speciality_id: specialityId,
+          professional_id: professionalId,
           password: "",
           address: {},
           has_legal_guardian: isChild,
@@ -275,6 +290,14 @@ export default function PatientProfileForm({
   };
 
   const fieldError = (key: string) => errors[key] ? <p className="mt-1 text-xs text-red-700" role="alert">{errors[key]}</p> : null;
+  const clearFieldError = (key: string) => {
+    setErrors((prev) => {
+      if (!(key in prev)) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
   const genderValue = text(profile?.gender);
   const sourceValue = text(profile?.source_id);
 
@@ -432,67 +455,68 @@ export default function PatientProfileForm({
                     </select>
                     {fieldError("source_id")}
                   </div>
-                  {isEdit ? (
-                    <>
-                      <div className="mt-4">
-                        <label className={labelClass}>{t.specialty}</label>
-                        <div className={fieldClass}>{text(profile?.speciality_id) ? specialtyName(specialties.find((s) => String(s.id) === text(profile?.speciality_id)) ?? { id: "" }, locale) || t.dontKnow : t.dontKnow}</div>
-                      </div>
-                      <div className="mt-4">
-                        <label className={labelClass}>{t.professional}</label>
-                        <div className={fieldClass}>{text(profile?.professional_id) ? professionalName(professionals.find((p) => String(p.id) === text(profile?.professional_id)) ?? { id: "", first_name: "", last_name: "" }) : t.dontKnow}</div>
-                      </div>
-                      <div className="mt-4">
-                        <label className={labelClass}>{t.motif}</label>
-                        <div className={`whitespace-pre-wrap ${fieldClass} min-h-[96px]`}>{text(profile?.motif) || t.dontKnow}</div>
-                      </div>
-                      <div className="mt-4">
-                        <label className={labelClass} htmlFor="patient-information">{t.consultation}</label>
-                        <textarea id="patient-information" name="informations" rows={4} className={fieldClass} defaultValue={text(profile?.other ?? profile?.informations)} maxLength={1000} />
-                        {fieldError("informations")}
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="mt-4">
-                        <label className={labelClass} htmlFor="patient-specialty">{t.specialty}</label>
-                        <select
-                          id="patient-specialty"
-                          name="speciality_id"
-                          className={fieldClass}
-                          defaultValue={text(profile?.speciality_id)}
-                          onChange={(e) => { setSelectedSpecialty(e.target.value); }}
-                        >
-                          <option value="">{t.dontKnow}</option>
-                          {specialties.map((specialty) => (
-                            <option key={specialty.id} value={String(specialty.id)}>{specialtyName(specialty, locale)}</option>
-                          ))}
-                        </select>
-                        {fieldError("speciality_id")}
-                      </div>
-                      <div className="mt-4">
-                        <label className={labelClass} htmlFor="patient-professional">{t.professional}</label>
-                        <select id="patient-professional" name="professional_id" className={fieldClass} defaultValue={text(profile?.professional_id)}>
-                          <option value="">{t.professionalPlaceholder}</option>
-                          <option value="unknown">{t.dontKnow}</option>
-                          {filteredProfessionals.map((pro) => (
-                            <option key={pro.id} value={String(pro.id)}>{professionalName(pro)}</option>
-                          ))}
-                        </select>
-                        {fieldError("professional_id")}
-                      </div>
-                      <div className="mt-4">
-                        <label className={labelClass} htmlFor="patient-motif">{t.motif}</label>
-                        <textarea id="patient-motif" name="motif" rows={3} className={fieldClass} defaultValue={text(profile?.motif)} placeholder={t.motifPlaceholder} maxLength={1000} />
-                        {fieldError("motif")}
-                      </div>
-                      <div className="mt-4">
-                        <label className={labelClass} htmlFor="patient-information">{t.consultation}</label>
-                        <textarea id="patient-information" name="informations" rows={4} className={fieldClass} defaultValue={text(profile?.other ?? profile?.informations)} placeholder={t.consultation} maxLength={1000} />
-                        {fieldError("informations")}
-                      </div>
-                    </>
-                  )}
+                  <div className="mt-4">
+                    <label className={labelClass} htmlFor="patient-specialty">{t.specialty} *</label>
+                    <select
+                      id="patient-specialty"
+                      name="speciality_id"
+                      className={fieldClass}
+                      value={selectedSpecialty}
+                      onChange={(e) => {
+                        setSelectedSpecialty(e.target.value);
+                        setSelectedProfessional("");
+                        clearFieldError("speciality_id");
+                        clearFieldError("professional_id");
+                      }}
+                      required
+                    >
+                      <option value="">{t.specialtyPlaceholder}</option>
+                      {specialties.map((specialty) => (
+                        <option key={specialty.id} value={String(specialty.id)}>{specialtyName(specialty, locale)}</option>
+                      ))}
+                    </select>
+                    {fieldError("speciality_id")}
+                  </div>
+                  <div className="mt-4">
+                    <label className={labelClass} htmlFor="patient-professional">{t.professional} *</label>
+                    <select
+                      id="patient-professional"
+                      name="professional_id"
+                      className={fieldClass}
+                      value={selectedProfessional}
+                      onChange={(e) => {
+                        setSelectedProfessional(e.target.value);
+                        clearFieldError("professional_id");
+                      }}
+                      required
+                    >
+                      <option value="">{t.professionalPlaceholder}</option>
+                      {filteredProfessionals.map((pro) => (
+                        <option key={pro.id} value={String(pro.id)}>{professionalName(pro)}</option>
+                      ))}
+                    </select>
+                    {fieldError("professional_id")}
+                  </div>
+                  <div className="mt-4">
+                    <label className={labelClass} htmlFor="patient-motif">{t.motif} *</label>
+                    <textarea
+                      id="patient-motif"
+                      name="motif"
+                      rows={3}
+                      className={fieldClass}
+                      defaultValue={text(profile?.motif)}
+                      onChange={() => clearFieldError("motif")}
+                      placeholder={t.motifPlaceholder}
+                      maxLength={1000}
+                      required
+                    />
+                    {fieldError("motif")}
+                  </div>
+                  <div className="mt-4">
+                    <label className={labelClass} htmlFor="patient-information">{t.consultation}</label>
+                    <textarea id="patient-information" name="informations" rows={4} className={fieldClass} defaultValue={text(profile?.other ?? profile?.informations)} placeholder={!isEdit ? t.consultation : undefined} maxLength={1000} />
+                    {fieldError("informations")}
+                  </div>
                 </section>
 
                 <section className="rounded-2xl border border-[#0B1220]/10 bg-white p-5 shadow-sm sm:p-7">
