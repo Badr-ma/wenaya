@@ -108,7 +108,6 @@ export function mapBackendProductToProduct(
     images: images.map((src) => ({ src, alt: product.name })),
     thumbnail: images[0],
     ...verifiedReviewAggregate(product),
-    ...(product.rating == null && product.reviews === 0 ? { reviewCount: 0 } : {}),
     price: isValidProductPrice(product.price) ? apiPriceToMad(product.price) : undefined,
     currency: product.currency ?? "MAD",
     availability: product.availability,

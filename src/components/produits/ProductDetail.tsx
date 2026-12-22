@@ -11,7 +11,6 @@ import Link from "next/link";
 import type { Product } from "@/types/product";
 import ProductCard from "./ProductCard";
 import ProductRating from "./ProductRating";
-import ProductReviews from "./ProductReviews";
 import EntityTags from "./EntityTags";
 import CartActions from "./CartActions";
 import ProductImageGallery from "./ProductImageGallery";
@@ -230,8 +229,6 @@ export default function ProductDetail({
             </p>
           </ShopEditorialReveal>
         )}
-
-        <ProductReviews key={product.slug} rating={product.rating} reviewCount={product.reviewCount} />
 
         {/* ══════════════════════════════════════════════
             BRAND PRODUCTS (only if data exists)
