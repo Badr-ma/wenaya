@@ -16,10 +16,11 @@
  * ("Réserver un échange" → Google Calendar audit slot; "Demander un devis" → corporate
  * contact section). No FAQ, no testimonials, no images, no pricing figures exist live.
  */
+import { CORPORATE_CALENDAR_URL } from "@/lib/corporate-links";
 import { h, type HrefLocale } from "@/lib/href";
 
 /** Google Calendar audit slot — used by the live corporate nav + programme CTAs. */
-export const PROGRAMME_AUDIT_CALENDAR_URL = "https://calendar.app.google/YyAirdPSc2ugGbnh9";
+export const PROGRAMME_AUDIT_CALENDAR_URL = CORPORATE_CALENDAR_URL;
 
 export interface ProgrammeBlockCard {
   title: string;

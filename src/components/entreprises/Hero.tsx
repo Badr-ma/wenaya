@@ -16,6 +16,7 @@
  */
 "use client";
 
+import { CORPORATE_CALENDAR_URL } from "@/lib/corporate-links";
 import Image from "next/image";
 import CorporateHeroVideo from "./corporate-hero/CorporateHeroVideo";
 import { useLocale } from "@/contexts/LanguageContext";
@@ -91,7 +92,7 @@ export default function Hero(): React.JSX.Element {
         {/* CTAs Ã¢â‚¬â€ homepage pills; primary solid bronze (external), secondary outline */}
         <div className="hero-cta mt-9 flex flex-col sm:flex-row items-start sm:items-center gap-3">
           <a
-            href="https://calendar.app.google/YyAirdPSc2ugGbnh9"
+            href={CORPORATE_CALENDAR_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center h-11 px-7 rounded-xl text-white text-[13.5px] font-semibold transition-all duration-300 hover:-translate-y-px hover:brightness-110 active:translate-y-0"

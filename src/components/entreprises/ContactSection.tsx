@@ -10,6 +10,7 @@
  */
 "use client";
 
+import { CORPORATE_CALENDAR_URL } from "@/lib/corporate-links";
 import { httpRequest } from "@/lib/http-request";
 
 import { BUSINESS_INFO } from "@/lib/business-info";
@@ -206,7 +207,7 @@ export default function ContactSection() {
 
             <div className="mt-10">
               <a
-                href="https://calendar.app.google/YyAirdPSc2ugGbnh9"
+                href={CORPORATE_CALENDAR_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t("entreprises.contactSection.bookingAria")}
