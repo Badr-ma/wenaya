@@ -163,6 +163,17 @@ function isValidRawPaginator(value: unknown): value is RawPaginator {
   );
 }
 
+export function publicArticle(row: unknown): boolean {
+  if (!isRecord(row)) return false;
+  return (row.locked === false || row.locked === 0)
+    && (row.status === undefined || row.status === "published")
+    && (row.visibility === undefined || row.visibility === "public")
+    && [row.draft, row.is_draft, row.private, row.is_private].every(v => v === undefined || v === false || v === 0)
+    && [row.published, row.is_published, row.is_visible].every(v => v === undefined || v === true || v === 1)
+    && !/%(?:2f|5c|2e|3f|23)/i.test(String(row.slug))
+    && typeof row.slug === "string" && !/[/?#\\\s]/.test(row.slug) && ![".", ".."].includes(row.slug);
+}
+
 function isValidRawRow(value: unknown): value is RawArticleRow {
   if (!isRecord(value)) return false;
   return (
@@ -239,7 +250,7 @@ export async function getArticlesPage(rawPage: number = 1): Promise<ArticlePage>
 
   const rows = (json.data as unknown[])
     .filter(isValidRawRow)
-    .filter((row) => row.locked !== true)
+    .filter(publicArticle)
     .map(toSummary);
 
   return {
@@ -323,5 +334,6 @@ export async function lookupArticleBySlug(slug: string): Promise<ArticleLookup> 
     return { status: "unavailable", label: "unexpected payload" };
   }
 
+  if (!publicArticle(json)) return { status: "not-found" };
   return { status: "found", article: toDetail(json) };
 }

@@ -58,7 +58,7 @@ const en: Translations = {
   hero: {
     eyebrow: "PREVENTION · LONGEVITY · PERFORMANCE",
     heading1: "Your health,",
-    heading2: "with a head start.",
+    heading2: "one step ahead.",
     sub: "Take charge of your health. Wenaya draws on your biological, physical and cognitive data to build a personalized journey that evolves with your needs and goals.",
     cta: "Find my path",
     ctaSecondary: "Book an appointment",
@@ -418,7 +418,7 @@ const en: Translations = {
       badge: "Our Ecosystem",
       heading1: "Your health,",
       heading2: "our priority",
-      p1: "Wenaya is more than just a care center:",
+      p1: "In Casablanca, Wenaya Clinic brings together professionals from complementary disciplines to support children, adults and older adults. Where appropriate, assessments, consultations and interventions can form part of a personalized care pathway with clear objectives and relevant follow-up.",
       imageAlt: "The multidisciplinary Wenaya team",
       paragraphs: [
         "Wenaya is an integrated health ecosystem that brings together specialists in physiotherapy, osteopathy, psychology, neuropsychology, nutrition, speech therapy, naturopathy, psychomotor therapy and complementary therapies.",
@@ -587,9 +587,9 @@ const en: Translations = {
     hero: {
       logoAlt: "Wenaya Corporate Programs",
       badge: "Wenaya Corporate Programs",
-      heading1: "Cultivate well-being.",
-      heading2: "Reap performance.",
-      desc: "A health partner for your teams and your HR challenges.",
+      heading1: "Nurture well-being,",
+      heading2: "drive performance.",
+      desc: "Wenaya supports organizations with group initiatives, training and individual prevention pathways tailored to their teams. Our approach prioritizes continuity, employee engagement and meaningful progress indicators, while respecting confidentiality.",
       bullets: [
         "Reduce absenteeism and psychosocial risks",
         "Boost engagement and productivity",

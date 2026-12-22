@@ -5,7 +5,7 @@ import en from '@/i18n/en';
 import { getPrivacySections } from '@/lib/privacy-policy';
 import { isIndexingEnabled } from '@/lib/indexing-policy';
 
-const production = { WENAYA_API_URL: 'https://api.wenaya.com', NEXT_PUBLIC_SITE_URL: 'https://www.wenaya.com' };
+const production = { WENAYA_INDEXABLE: "true", WENAYA_API_URL: 'https://api.wenaya.com', NEXT_PUBLIC_SITE_URL: 'https://www.wenaya.com' };
 
 test('development API cannot be indexed just because canonicals point to production', () => {
   assert.equal(isIndexingEnabled({ ...production, WENAYA_API_URL: 'https://dev-api.wenaya.com' }), false);

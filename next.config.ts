@@ -124,12 +124,16 @@ const nextConfig: NextConfig = {
       { source: "/en/parcours-de-soins/kin%C3%A9sith%C3%A9rapie-&-avc", destination: "/en/parcours-de-soins/kinesitherapie-&-avc",          statusCode: 301 },
 
       /* ── Category 4: Arabic locale — not supported in new app, redirect to FR ──
-         Precise mappings first (permanent), then the catch-all for anything else. */
+         Only known equivalents redirect. Unknown Arabic paths retain a real 404. */
       { source: "/ar/about-us", destination: "/about-us",                  statusCode: 301 },
       { source: "/ar/pratiques", destination: "/pratiques",               statusCode: 301 },
       { source: "/ar/parcours-de-soins/grossesse-&-maternite", destination: "/parcours-de-soins/grossesse-&-maternite", statusCode: 301 },
-      { source: "/ar/search/all/all", destination: "/",                   statusCode: 301 },
-      { source: "/ar/:path*", destination: "/", permanent: false },
+      { source: "/ar/search/all/all", destination: "/search/all",                   statusCode: 301 },
+      { source: "/ar", destination: "/", statusCode: 301 },
+      { source: "/ar/contact-us", destination: "/contact-us", statusCode: 301 },
+      { source: "/ar/articles", destination: "/articles", statusCode: 301 },
+      { source: "/ar/faq", destination: "/faq", statusCode: 301 },
+      { source: "/ar/parcours-de-soins", destination: "/parcours-de-soins", statusCode: 301 },
 
       /* ── Category 5: Legacy URL compatibility — verified destinations only ──
          Only redirects whose target route exists are added. Unresolved legacy

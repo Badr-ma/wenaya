@@ -59,11 +59,9 @@ export default function HeroSection({ content }: HeroSectionProps): React.JSX.El
     };
   }, []);
 
-  const stats = [
-    { value: t("hero.stats.therapeutesValue"), label: t("hero.stats.therapeutes") },
-    { value: t("hero.stats.patientsValue"), label: t("hero.stats.patients") },
-    { value: t("hero.stats.satisfactionValue"), label: t("hero.stats.satisfaction") },
-  ];
+  const principles = locale === "en"
+    ? ["Human-led", "Personalized", "Coordinated"]
+    : ["Humain", "Personnalisé", "Coordonné"];
 
   return (
     <section
@@ -172,23 +170,12 @@ export default function HeroSection({ content }: HeroSectionProps): React.JSX.El
         {/* Trust bar */}
         <div
           ref={trustRef}
-          className="mt-10 sm:mt-20 pt-8 grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-3 sm:gap-y-6"
+          className="mt-10 sm:mt-20 pt-8 grid grid-cols-3 gap-x-2 sm:gap-x-8 gap-y-3 sm:gap-y-6"
           style={{ borderTop: "1px solid rgba(255,255,255,0.16)" }}
         >
-          {stats.map((s, i) => (
-            <div key={i} className={`flex flex-col items-center gap-1.5 text-center ${i === 2 ? "col-span-2 sm:col-span-1" : ""}`}>
-              <div
-                className="font-heading font-bold text-[22px] tracking-tight text-white"
-                style={{ textShadow: "0 1px 12px rgba(6,10,22,0.6)" }}
-              >
-                {s.value}
-              </div>
-              <div
-                className="text-[11.5px] text-white/90"
-                style={{ textShadow: "0 1px 10px rgba(6,10,22,0.65)" }}
-              >
-                {s.label}
-              </div>
+          {principles.map((label) => (
+            <div key={label} className="text-center font-heading font-bold text-[13px] sm:text-[22px] tracking-tight text-white">
+              {label}
             </div>
           ))}
         </div>

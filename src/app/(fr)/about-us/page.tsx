@@ -1,6 +1,6 @@
 /**
  * À propos page — FR /about-us
- * Editorial company page (CEO-approved copy, Wenaya Clinics / Corporate / YOLO).
+ * Editorial company page (CEO positioning, Wenaya Clinics / Corporate / YOLO).
  *
  * Bilingual FR/EN: `/about-us` (canonical FR) and `/en/about-us` (canonical EN)
  * both render the editorial company page with reciprocal hreflang fr-MA/en-MA
@@ -22,10 +22,11 @@ import { languageAlternates } from "@/lib/hreflang";
 
 const ABOUT_PATH = "/about-us";
 
+const description = "Wenaya Clinics et Wenaya Corporate Programs accompagnent les personnes et les organisations vers une santé plus préventive, personnalisée et continue.";
+
 export const metadata: Metadata = {
   title: "À propos de Wenaya | Notre vision de la santé",
-  description:
-    "Découvrez la vision Wenaya : réinventer la manière de prendre soin de sa santé grâce à la prévention, la longévité, la performance, l'accompagnement en entreprise et une IA spécialisée.",
+  description,
   robots: {
     index: INDEXING_ENABLED,
     follow: INDEXING_ENABLED,
@@ -38,16 +39,14 @@ export const metadata: Metadata = {
   openGraph: {
     ...OG_DEFAULTS,
     title: "À propos de Wenaya | Réinventer la manière de prendre soin de sa santé",
-    description:
-      "Une vision de la santé proactive, personnalisée et continue, portée par Wenaya Clinics, Wenaya Corporate et YOLO.",
+    description,
     url: `${SITE_URL}${ABOUT_PATH}`,
     type: "website",
   },
   twitter: {
     ...TWITTER_DEFAULTS,
     title: "À propos de Wenaya | Notre vision de la santé",
-    description:
-      "Une vision de la santé proactive, personnalisée et continue, portée par Wenaya Clinics, Wenaya Corporate et YOLO.",
+    description,
   },
 };
 
@@ -58,8 +57,7 @@ function aboutPageJsonLd(): React.ReactElement {
     "@id": `${SITE_URL}${ABOUT_PATH}#webpage`,
     url: `${SITE_URL}${ABOUT_PATH}`,
     name: "À propos de Wenaya",
-    description:
-      "La vision de Wenaya : réinventer la manière de prendre soin de sa santé.",
+    description,
     inLanguage: "fr-MA",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     about: { "@id": `${SITE_URL}/#organization` },
