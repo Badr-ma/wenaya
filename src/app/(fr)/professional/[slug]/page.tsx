@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import SpecialistDetail from "@/components/specialistes/SpecialistDetail";
-import { getLiveSpecialists } from "@/lib/professionals";
 import { getLiveProfessionalBySlug, getSpecialistPractices } from "@/lib/professionals-detail";
 import { SITE_URL, OG_DEFAULTS } from "@/lib/site-config";
 import { languageAlternates } from "@/lib/hreflang";
@@ -14,18 +13,11 @@ interface Props {
 }
 
 /**
- * Prerender exactly the slugs the LISTING can link to, i.e. the live API set —
- * the listing has no demo fallback, so pre-rendering the local/Redis set would
- * emit profile pages for practitioners that are not publicly listed (and would
- * 404 at request time anyway). Guarded: an unreachable API yields no params and
- * the route stays fully dynamic instead of failing the build. Slugs added to the
- * backend later are generated on first request and then ISR-cached.
+ * No generateStaticParams here: this page reads `?company=`, so it is always rendered on request.
+ * If the professionals API was unreachable during a build, the empty params list made Next.js mark the
+ * route static, and every profile then failed at runtime with a 500 (DYNAMIC_SERVER_USAGE).
+ * Upstream responses are still cached by the API client.
  */
-export async function generateStaticParams() {
-  const specialists = await getLiveSpecialists();
-  return specialists.map((s) => ({ slug: s.slug }));
-}
-
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { company } = await searchParams;
