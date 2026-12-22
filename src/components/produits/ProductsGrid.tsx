@@ -16,6 +16,7 @@ import { ApiReadError, readApiJson } from "@/lib/browser-data";
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useLocale } from "@/contexts/LanguageContext";
 import CatalogueFilterPanel from "./CatalogueFilterPanel";
+import { MinimalDropdown } from "./FilterDropdown";
 import type { CatalogueFilterGroup } from "./CatalogueFilterPanel";
 import ProductCard from "./ProductCard";
 import ShopCollectionHero, { SHOP_COLLECTION_ID } from "./ShopCollectionHero";
@@ -73,11 +74,18 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => { if (desktop.matches) setFiltersOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
     const handler = (e: Event) => {
       const { key, value } = (e as CustomEvent).detail;
       switch (key) {
         case "search": setSearch(value); break;
-        case "open": setFiltersOpen(true); break;
+        case "open": if (!window.matchMedia("(min-width: 1024px)").matches) setFiltersOpen(true); break;
         case "selectedGoals": setSelectedGoals(value); break;
         case "selectedCategory": setSelectedCategory(value); break;
         case "selectedTopics": setSelectedTopics(value); break;
@@ -150,6 +158,7 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
           selectedCategory,
           selectedTopics,
           sort,
+          sortOptions,
           hasVerifiedReviews,
           goalOptions,
           categoryOptions,
@@ -157,7 +166,7 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
         },
       })
     );
-  }, [search, total, selectedGoals, selectedCategory, selectedTopics, sort, hasVerifiedReviews, goalOptions, categoryOptions, topicOptions]);
+  }, [search, total, selectedGoals, selectedCategory, selectedTopics, sort, sortOptions, hasVerifiedReviews, goalOptions, categoryOptions, topicOptions]);
 
   // ── Active filter pills ──
   const activeFilters = useMemo<ActiveFilter[]>(() => {
@@ -194,26 +203,29 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
     return options.map((option) => ({ ...option, label: safeLabel(tRaw, prefix + option.value, option.value) }));
   }
 
-  const groups = ([
+  const groups: CatalogueFilterGroup[] = [
     {
       id: "categories", label: t("produits.filters.categories"),
       options: labelOptions(facets.categories, "produits.filters."),
       selected: selectedCategory ? [selectedCategory] : [],
+      onChange: (values) => setSelectedCategory(values[0] ?? null),
       onSelect: (value) => setSelectedCategory((previous) => previous === value ? null : value),
     },
     {
       id: "goals", label: t("produits.filters.goals"),
       options: labelOptions(facets.goals, "produits.filters.goalLabels."),
       selected: selectedGoals,
+      onChange: setSelectedGoals,
       onSelect: (value) => setSelectedGoals((previous) => previous.includes(value) ? previous.filter((entry) => entry !== value) : [...previous, value]),
     },
     {
       id: "topics", label: t("produits.filters.topics"),
       options: labelOptions(facets.topics, "produits.filters.topicLabels."),
       selected: selectedTopics,
+      onChange: setSelectedTopics,
       onSelect: (value) => setSelectedTopics((previous) => previous.includes(value) ? previous.filter((entry) => entry !== value) : [...previous, value]),
     },
-  ] satisfies CatalogueFilterGroup[]).filter((group) => group.options.length > 1);
+  ];
 
   return (
     <ShopMotion layout>
@@ -236,20 +248,26 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
               className="min-h-11 w-full min-w-0 border-b border-transparent bg-transparent text-sm text-deep-navy outline-none placeholder:text-graphite focus:border-wenaya-teal"
             />
           </label>
-          {groups.length > 0 && (
-            <button type="button" aria-haspopup="dialog" onClick={() => setFiltersOpen(true)}
-              className="inline-flex min-h-11 items-center gap-2 rounded px-2 text-sm font-semibold text-deep-navy hover:text-graphite focus-visible:outline-2 focus-visible:outline-wenaya-teal">
-              <svg aria-hidden="true" className="size-4 text-wenaya-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-                <path d="M3 6h18M6 12h12m-9 6h6" />
-              </svg>
-              {t("produits.filterToggle")}
-            </button>
-          )}
-          {sortOptions.length > 1 && (
-            <div className="relative ml-auto flex items-center">
+          <button type="button" aria-haspopup="dialog" onClick={() => setFiltersOpen(true)}
+            className="inline-flex min-h-11 items-center gap-2 rounded px-2 text-sm font-semibold text-deep-navy hover:text-graphite focus-visible:outline-2 focus-visible:outline-wenaya-teal lg:hidden">
+            <svg aria-hidden="true" className="size-4 text-wenaya-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+              <path d="M3 6h18M6 12h12m-9 6h6" />
+            </svg>
+            {t("produits.filterToggle")}
+          </button>
+          <div className="hidden items-center gap-1 lg:flex">
+            {groups.map((group) => (
+              <MinimalDropdown key={group.id} label={group.label} options={group.options.map(({ value }) => value)}
+                selected={group.selected} onChange={group.onChange} multi={group.id !== "categories"}
+                labels={Object.fromEntries(group.options.map(({ value, label }) => [value, label]))}
+                counts={Object.fromEntries(group.options.map(({ value, count }) => [value, count]))} />
+            ))}
+          </div>
+            <div className="relative ml-auto hidden items-center lg:flex">
               <select aria-label={t("produits.collection.sortLabel")} value={sortOptions.includes(sort) ? sort : DEFAULT_CATALOGUE_SORT}
+                disabled={sortOptions.length < 2}
                 onChange={(event) => setSort(event.target.value)}
-                className="min-h-11 appearance-none rounded bg-transparent pl-2 pr-7 text-sm text-deep-navy focus-visible:outline-2 focus-visible:outline-wenaya-teal"
+                className="min-h-11 max-w-full appearance-none rounded bg-transparent pl-2 pr-7 text-sm text-deep-navy focus-visible:outline-2 focus-visible:outline-wenaya-teal disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {sortOptions.map((option) => <option key={option} value={option}>{t(option === DEFAULT_CATALOGUE_SORT ? "produits.collection.defaultOrder" : `produits.sort.${option}`)}</option>)}
               </select>
@@ -257,12 +275,11 @@ export default function ProductsGrid({ initial }: { initial?: CataloguePage }): 
                 <path d="m3 6 5 5 5-5" />
               </svg>
             </div>
-          )}
           <div className="empty:hidden"><ShopCartButton /></div>
         </div>
-        {filtersOpen && groups.length > 0 && (
-          <CatalogueFilterPanel groups={groups} onClose={() => setFiltersOpen(false)}
-            onReset={() => { setSelectedCategory(null); setSelectedGoals([]); setSelectedTopics([]); }} />
+        {filtersOpen && (
+          <CatalogueFilterPanel groups={groups} sort={sort} sortOptions={sortOptions} onSort={setSort} onClose={() => setFiltersOpen(false)}
+            onReset={() => { setSelectedCategory(null); setSelectedGoals([]); setSelectedTopics([]); setSort(DEFAULT_CATALOGUE_SORT); }} />
         )}
 
         {/* ── Active filter pills ── */}

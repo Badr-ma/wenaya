@@ -5,10 +5,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export const shopEase = [0.23, 1, 0.32, 1] as const;
 
-export default function ShopDialog({ titleId, side, sheet, onClose, children }: {
+export default function ShopDialog({ titleId, side, sheet, compact, onClose, children }: {
   titleId: string;
   side?: boolean;
   sheet?: boolean;
+  compact?: boolean;
   onClose: () => void;
   children: (close: () => void) => ReactNode;
 }) {
@@ -70,7 +71,9 @@ export default function ShopDialog({ titleId, side, sheet, onClose, children }: 
         className={side
           ? "absolute inset-y-0 right-0 flex w-full max-w-[29rem] flex-col bg-[#faf7f1] shadow-2xl"
           : sheet
-            ? "absolute inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-ivory shadow-2xl sm:bottom-auto sm:top-[10dvh] sm:rounded-2xl"
+            ? "absolute inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-ivory shadow-2xl"
+            : compact
+              ? "absolute inset-x-4 top-1/2 mx-auto flex max-h-[calc(100dvh-2rem)] max-w-lg -translate-y-1/2 flex-col overflow-y-auto overscroll-contain rounded-2xl bg-ivory shadow-xl"
             : "absolute inset-2 flex flex-col overflow-hidden rounded-2xl bg-[#faf7f1] sm:inset-6"}
       >
         {children(close)}

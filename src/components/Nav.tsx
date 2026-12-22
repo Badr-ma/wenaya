@@ -54,6 +54,7 @@ export default function Nav(): React.JSX.Element {
   const [filterCategory, setFilterCategory] = useState<string | null>(null);
   const [filterTopics, setFilterTopics] = useState<string[]>([]);
   const [filterSort, setFilterSort] = useState(DEFAULT_CATALOGUE_SORT);
+  const [filterSortOptions, setFilterSortOptions] = useState([DEFAULT_CATALOGUE_SORT]);
   const [filterHasVerifiedReviews, setFilterHasVerifiedReviews] = useState(false);
   const [filterGoalOptions, setFilterGoalOptions] = useState<string[]>([]);
   const [filterCategoryOptions, setFilterCategoryOptions] = useState<string[]>([]);
@@ -73,6 +74,7 @@ export default function Nav(): React.JSX.Element {
       if (detail.selectedCategory !== undefined) setFilterCategory(detail.selectedCategory);
       if (detail.selectedTopics !== undefined) setFilterTopics(detail.selectedTopics);
       if (detail.sort !== undefined) setFilterSort(detail.sort);
+      if (detail.sortOptions !== undefined) setFilterSortOptions(detail.sortOptions);
       if (detail.hasVerifiedReviews !== undefined) setFilterHasVerifiedReviews(detail.hasVerifiedReviews);
       if (detail.goalOptions !== undefined) setFilterGoalOptions(detail.goalOptions);
       if (detail.categoryOptions !== undefined) setFilterCategoryOptions(detail.categoryOptions);
@@ -238,6 +240,7 @@ export default function Nav(): React.JSX.Element {
             filterCategory={filterCategory}
             filterTopics={filterTopics}
             filterSort={filterSort}
+            sortOptions={filterSortOptions}
             hasVerifiedReviews={filterHasVerifiedReviews}
             goalOptions={filterGoalOptions}
             categoryOptions={filterCategoryOptions}

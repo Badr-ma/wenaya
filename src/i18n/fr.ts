@@ -119,7 +119,7 @@ const fr = {
   diseaseMarquee: {
     badge:
       "Kinésithérapie • Ostéopathie • Psychologie • Nutrition • Orthophonie",
-    heading1: "9 spécialités,",
+    heading1: "Nos spécialités,",
     heading2: "un seul centre de soins à Casablanca",
     sub: "Wenaya Clinic réunit kinésithérapeutes, ostéopathes, psychologues, neuropsychologues, nutritionnistes, orthophonistes, naturopathes et psychomotriciens pour une prise en charge pluridisciplinaire adaptée à chaque patient, enfant comme adulte.",
     specialites: [
@@ -236,7 +236,7 @@ const fr = {
     "label": "avis 5 étoiles — la confiance de nos patients"
   },
   "award3": {
-    "stat": "9 spécialités",
+    "stat": "Nos spécialités",
     "label": "kinésithérapie, ostéopathie, psychologie, nutrition, orthophonie et plus en un seul lieu"
   },
   "award4": {
@@ -1831,9 +1831,10 @@ const fr = {
       wearables: "Objets connectés",
       skincare: "Soins",
       programs: "Programmes",
-      goals: "Objectifs",
+      goals: "Objectifs de santé",
       categories: "Catégories",
       topics: "Sujets",
+      noOptions: "Aucune option disponible pour le moment.",
       sort: "Trier",
       clearAll: "Tout effacer",
       goalLabels: {
@@ -1879,6 +1880,36 @@ const fr = {
     reviews: "Avis",
     visitWebsite: "Visiter le site",
     writeReview: "Écrire un avis",
+    reviewSection: {
+      heading: "Avis clients",
+      noPublished: "Aucun avis publié disponible",
+      overall: "Note globale",
+      notRated: "Pas encore de note",
+      distribution: "Répartition des notes",
+      distributionUnavailable: "La répartition des notes est indisponible.",
+      noDistribution: "Aucune note à répartir pour le moment.",
+      star: "étoile",
+      stars: "étoiles",
+      close: "Fermer le formulaire d’avis",
+      yourRating: "Votre note",
+      title: "Titre de l’avis",
+      feedback: "Votre expérience",
+      submissionUnavailable: "La publication d’avis est actuellement indisponible. Votre texte reste sur cette page.",
+      submit: "Publier l’avis",
+      search: "Rechercher dans les avis",
+      filter: "Filtrer par note",
+      allRatings: "Toutes les notes",
+      sort: "Trier les avis",
+      newest: "Plus récents",
+      oldest: "Plus anciens",
+      highest: "Mieux notés",
+      lowest: "Moins bien notés",
+      listUnavailable: "Les avis individuels sont indisponibles",
+      emptyHeading: "Soyez le premier à partager votre expérience",
+      emptyDescription: "Votre avis peut aider d’autres personnes à découvrir les produits adaptés à leur bien-être.",
+      noMatches: "Aucun avis ne correspond à vos critères.",
+      verifiedPurchase: "Achat vérifié",
+    },
     products: "Produits",
     noReviews:
       "Aucun avis pour le moment — soyez le premier à donner votre avis !",

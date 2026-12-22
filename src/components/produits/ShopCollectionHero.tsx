@@ -18,8 +18,6 @@ export default function ShopCollectionHero() {
   const reduced = useReducedMotion();
   const section = useRef<HTMLElement>(null);
   const media = useRef<HTMLVideoElement>(null);
-  const togglePlayback = useRef<(() => void) | null>(null);
-  const [motionEnabled, setMotionEnabled] = useState(true);
   const [posterOnly, setPosterOnly] = useState(false);
 
   preload(POSTER, { as: "image", fetchPriority: "high" });
@@ -33,19 +31,16 @@ export default function ShopCollectionHero() {
     const connection = (navigator as Navigator & { connection?: Connection }).connection;
     let inView = false;
     let ready = false;
-    let requested = false;
-    let pausedByUser = false;
     let hasSources = false;
     let timer: number | undefined;
     let idle: number | undefined;
 
     function sync() {
       if (!video) return;
-      const still = posterOnlyForPreferences();
+      const still = prefersShopPoster(motion.matches, connection?.saveData, connection?.effectiveType);
       setPosterOnly(still);
-      setMotionEnabled(!still && !pausedByUser);
 
-      const canPlay = (ready || requested) && !still && !pausedByUser &&
+      const canPlay = ready && !still &&
         inView && document.visibilityState === "visible";
       video.autoplay = canPlay;
       if (!canPlay) {
@@ -61,21 +56,6 @@ export default function ShopCollectionHero() {
         video.load();
       }
       if (video.paused) void video.play().catch(() => undefined);
-    }
-
-    togglePlayback.current = () => {
-      if (!pausedByUser && !posterOnlyForPreferences()) {
-        pausedByUser = true;
-        requested = false;
-      } else {
-        pausedByUser = false;
-        requested = true;
-      }
-      sync();
-    };
-
-    function posterOnlyForPreferences() {
-      return !requested && prefersShopPoster(motion.matches, connection?.saveData, connection?.effectiveType);
     }
 
     function enable() {
@@ -106,7 +86,6 @@ export default function ShopCollectionHero() {
       window.removeEventListener("load", defer);
       if (idle !== undefined) window.cancelIdleCallback(idle);
       if (timer !== undefined) window.clearTimeout(timer);
-      togglePlayback.current = null;
       video.pause();
     };
   }, []);
@@ -160,7 +139,6 @@ export default function ShopCollectionHero() {
   }
 
   return (
-    <>
     <section
       ref={section}
       data-shop-hero
@@ -218,23 +196,5 @@ export default function ShopCollectionHero() {
         <span className="h-9 w-px bg-ivory/30"><span className="block h-3 w-px bg-ivory motion-safe:animate-[shop-scroll-cue_1s_ease-out_3]" /></span>
       </div>
     </section>
-    <div data-section-bg="light" className="bg-[#F2EFE9] px-4 sm:px-8">
-      <div className="mx-auto flex max-w-7xl justify-end">
-        <button
-          type="button"
-          aria-controls="shop-hero-video"
-          onClick={() => togglePlayback.current?.()}
-          aria-label={t(motionEnabled ? "produits.collection.pauseVideo" : "produits.collection.playVideo")}
-          title={t(motionEnabled ? "produits.collection.pauseVideo" : "produits.collection.playVideo")}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-xs font-medium text-graphite hover:bg-deep-navy/5 focus-visible:outline-2 focus-visible:outline-deep-navy"
-        >
-          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-            {motionEnabled ? <path d="M5 4h3v12H5zm7 0h3v12h-3z" /> : <path d="M6 3.8v12.4L16 10z" />}
-          </svg>
-          {t("produits.collection.motion")}
-        </button>
-      </div>
-    </div>
-    </>
   );
 }

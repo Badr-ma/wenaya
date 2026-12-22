@@ -6,6 +6,9 @@
  */
 "use client";
 
+import { MinimalDropdown } from "../produits/FilterDropdown";
+import { DEFAULT_CATALOGUE_SORT } from "@/lib/products/catalogue-sort";
+
 interface Props {
   filterCount: number;
   filterSearch: string;
@@ -13,6 +16,7 @@ interface Props {
   filterCategory: string | null;
   filterTopics: string[];
   filterSort: string;
+  sortOptions: string[];
   hasVerifiedReviews: boolean;
   goalOptions?: string[];
   categoryOptions?: string[];
@@ -28,6 +32,11 @@ interface Props {
 export default function ProduitsFilterBar({
   filterCount,
   filterSearch,
+  filterGoals,
+  filterCategory,
+  filterTopics,
+  filterSort,
+  sortOptions,
   goalOptions = [],
   categoryOptions = [],
   topicOptions = [],
@@ -36,9 +45,14 @@ export default function ProduitsFilterBar({
   mobileOpen,
   onToggleMobile,
   t,
+  tRaw,
 }: Props) {
-  const canFilter = [goalOptions, categoryOptions, topicOptions].some((options) => options.length > 1);
-
+  const labels = (options: string[], prefix: string) => Object.fromEntries(
+    options.map((value) => {
+      const translated = tRaw<string | undefined>(prefix + value);
+      return [value, typeof translated === "string" ? translated : value];
+    }),
+  );
   return (
     <div className="flex items-center flex-1 min-w-0">
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -46,15 +60,29 @@ export default function ProduitsFilterBar({
           {filterCount} {t("produits.count")}
         </span>
         <div className={`hidden sm:block w-px h-4 ${isDark ? "bg-white/[0.1]" : "bg-[#0B1220]/[0.06]"}`} />
-        {canFilter && (
-          <button type="button" aria-haspopup="dialog" aria-label={t("produits.filterToggle")} onClick={() => onFilterChange("open", true)}
-            className={`inline-flex min-h-11 items-center gap-2 px-1 text-sm font-semibold focus-visible:outline-2 sm:px-2 ${isDark ? "text-white" : "text-deep-navy"}`}>
-            <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-              <path d="M3 6h18M6 12h12m-9 6h6" />
-            </svg>
-            <span className="hidden sm:inline">{t("produits.filterToggle")}</span>
-          </button>
-        )}
+        <button type="button" aria-haspopup="dialog" aria-label={t("produits.filterToggle")} onClick={() => onFilterChange("open", true)}
+          className={`inline-flex min-h-11 items-center gap-2 px-1 text-sm font-semibold focus-visible:outline-2 sm:px-2 lg:hidden ${isDark ? "text-white" : "text-deep-navy"}`}>
+          <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+            <path d="M3 6h18M6 12h12m-9 6h6" />
+          </svg>
+          <span className="hidden sm:inline">{t("produits.filterToggle")}</span>
+        </button>
+        <div className="hidden items-center gap-1 lg:flex">
+          <MinimalDropdown label={t("produits.filters.categories")} options={categoryOptions} selected={filterCategory ? [filterCategory] : []}
+            onChange={(values) => onFilterChange("selectedCategory", values[0] ?? null)} multi={false} dark={isDark}
+            labels={labels(categoryOptions, "produits.filters.")} />
+          <MinimalDropdown label={t("produits.filters.goals")} options={goalOptions} selected={filterGoals}
+            onChange={(values) => onFilterChange("selectedGoals", values)} multi dark={isDark}
+            labels={labels(goalOptions, "produits.filters.goalLabels.")} />
+          <MinimalDropdown label={t("produits.filters.topics")} options={topicOptions} selected={filterTopics}
+            onChange={(values) => onFilterChange("selectedTopics", values)} multi dark={isDark}
+            labels={labels(topicOptions, "produits.filters.topicLabels.")} />
+          <select aria-label={t("produits.collection.sortLabel")} value={sortOptions.includes(filterSort) ? filterSort : DEFAULT_CATALOGUE_SORT}
+            onChange={(event) => onFilterChange("sort", event.target.value)} disabled={sortOptions.length < 2}
+            className={`min-h-11 max-w-48 rounded bg-transparent px-2 text-sm focus-visible:outline-2 focus-visible:outline-wenaya-teal disabled:opacity-45 ${isDark ? "text-white" : "text-deep-navy"}`}>
+            {sortOptions.map((option) => <option className="bg-ivory text-deep-navy" key={option} value={option}>{t(option === DEFAULT_CATALOGUE_SORT ? "produits.collection.defaultOrder" : `produits.sort.${option}`)}</option>)}
+          </select>
+        </div>
       </div>
       <div className="flex items-center gap-2 shrink-0 ml-auto">
         <svg className={`w-4 h-4 ${isDark ? "text-white/55" : "text-[#2B2F36]/55"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

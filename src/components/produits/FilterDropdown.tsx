@@ -16,6 +16,7 @@ export function MinimalDropdown({
   multi,
   dark,
   labels,
+  counts,
 }: {
   label: string;
   options: string[];
@@ -25,6 +26,7 @@ export function MinimalDropdown({
   dark?: boolean;
   /** Maps raw option values to translated display labels */
   labels?: Record<string, string>;
+  counts?: Record<string, number>;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -44,6 +46,8 @@ export function MinimalDropdown({
       onChange(selected.includes(val) ? selected.filter((v) => v !== val) : [...selected, val]);
     } else {
       onChange(selected.includes(val) ? [] : [val]);
+      setOpen(false);
+      trigger.current?.focus();
     }
   };
 
@@ -62,10 +66,11 @@ export function MinimalDropdown({
       <button
         ref={trigger}
         type="button"
-        aria-expanded={open}
-        aria-controls={open ? optionsId : undefined}
+        disabled={options.length === 0}
+        aria-expanded={open && options.length > 0}
+        aria-controls={open && options.length > 0 ? optionsId : undefined}
         onClick={() => setOpen(!open)}
-        className={`flex min-h-10 items-center gap-1.5 border-b border-transparent px-2 py-1.5 text-sm transition-colors ${
+        className={`flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded px-2 py-1.5 text-sm motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-wenaya-teal disabled:cursor-not-allowed disabled:opacity-45 ${
           dark
             ? hasSelection || open
               ? "border-b-white text-white font-semibold"
@@ -84,8 +89,8 @@ export function MinimalDropdown({
         )}
       </button>
 
-      {open && (
-        <div id={optionsId} role="group" aria-label={label} className="absolute top-full left-0 right-0 sm:right-auto z-50 mt-2 bg-white border border-[#0B1220]/[0.06] min-w-[160px] sm:min-w-[180px] py-1.5 rounded-lg shadow-sm">
+      {open && options.length > 0 && (
+        <div id={optionsId} role="group" aria-label={label} className="absolute left-0 top-full z-[60] mt-1 max-h-[min(50vh,20rem)] min-w-48 max-w-[min(20rem,85vw)] overflow-y-auto rounded-lg border border-deep-navy/10 bg-ivory py-1.5 text-deep-navy shadow-lg">
           {options.map((opt) => {
             const active = selected.includes(opt);
             return (
@@ -94,13 +99,14 @@ export function MinimalDropdown({
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggle(opt)}
-                className={`flex w-full items-center gap-2 px-4 py-2 text-sm text-left transition-colors ${
+                className={`flex min-h-11 w-full items-center gap-2 px-4 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-wenaya-teal hover:bg-warm-sand ${
                   active
                     ? "text-[#0B1220] font-semibold"
-                    : "text-[#2B2F36]/50 hover:text-[#0B1220]"
+                    : "text-graphite"
                 }`}
               >
                 <span className="flex-1">{labels?.[opt] ?? opt}</span>
+                {counts?.[opt] !== undefined && <span className="text-xs tabular-nums text-graphite/70">{counts[opt]}</span>}
                 {active && (
                   <svg className="w-3.5 h-3.5 text-[#B88A5A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />

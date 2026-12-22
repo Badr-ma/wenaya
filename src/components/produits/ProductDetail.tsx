@@ -11,6 +11,7 @@ import Link from "next/link";
 import type { Product } from "@/types/product";
 import ProductCard from "./ProductCard";
 import ProductRating from "./ProductRating";
+import ProductReviews from "./ProductReviews";
 import EntityTags from "./EntityTags";
 import CartActions from "./CartActions";
 import ProductImageGallery from "./ProductImageGallery";
@@ -47,7 +48,6 @@ export default function ProductDetail({
   const hasIngredients = Boolean(product.ingredients?.length);
   const hasRelatedProducts = relatedProducts.length > 0;
   const hasBrandProducts = brandProducts.length > 0;
-  const hasReviews = hasRating && (product.reviewCount ?? 0) > 0;
   const hasCommerce = hasPrice || hasAvailability || hasPurchaseUrl || hasWebsiteUrl;
 
   function safeLabel(path: string, fallback: string): string {
@@ -231,26 +231,13 @@ export default function ProductDetail({
           </ShopEditorialReveal>
         )}
 
-        {/* ══════════════════════════════════════════════
-            REVIEWS (aggregate only — no individual reviews)
-            ══════════════════════════════════════════════ */}
-        {hasReviews && (
-          <div className="mb-16 border-t border-[#0B1220]/[0.06] pt-10">
-            <h2 className="font-heading font-semibold text-lg text-[#0B1220] mb-5">
-              {t("produits.reviews")} ({product.reviewCount})
-            </h2>
-            <div className="flex items-center gap-3">
-              <span className="text-3xl font-bold text-[#0B1220]">{product.rating}</span>
-              <ProductRating rating={product.rating!} size="md" />
-            </div>
-          </div>
-        )}
+        <ProductReviews key={product.slug} rating={product.rating} reviewCount={product.reviewCount} />
 
         {/* ══════════════════════════════════════════════
             BRAND PRODUCTS (only if data exists)
             ══════════════════════════════════════════════ */}
         {hasBrandProducts && (
-          <div className="mb-16 border-t border-[#0B1220]/[0.06] pt-10">
+          <div className="mb-10 border-t border-[#0B1220]/[0.06] pt-5">
             <h2 className="font-heading font-semibold text-lg text-[#0B1220] mb-8">
               {tRaw<(brand: string) => string>("produits.detail.brandProducts")(product.brand!)}
             </h2>
@@ -270,7 +257,7 @@ export default function ProductDetail({
             RELATED PRODUCTS (only if data exists)
             ══════════════════════════════════════════════ */}
         {hasRelatedProducts && (
-          <div className="border-t border-[#0B1220]/[0.06] pt-10">
+          <div className="border-t border-[#0B1220]/[0.06] pt-5">
             <h2 className="font-heading font-semibold text-lg text-[#0B1220] mb-8">
               {t("produits.related")}
             </h2>

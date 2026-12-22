@@ -118,7 +118,7 @@ const en: Translations = {
   diseaseMarquee: {
     badge:
       "Physiotherapy • Osteopathy • Psychology • Nutrition • Speech Therapy",
-    heading1: "9 specialties,",
+    heading1: "Our specialties,",
     heading2: "one care center in Casablanca",
     sub: "Wenaya Clinic brings together physiotherapists, osteopaths, psychologists, neuropsychologists, nutritionists, speech therapists, naturopaths and psychomotor therapists for multidisciplinary care adapted to every patient, child and adult alike.",
     specialites: [
@@ -235,7 +235,7 @@ const en: Translations = {
     "label": "5-star reviews — the trust of our patients"
   },
   "award3": {
-    "stat": "9 specialties",
+    "stat": "Our specialties",
     "label": "physiotherapy, osteopathy, psychology, nutrition, speech therapy and more in one place"
   },
   "award4": {
@@ -1813,9 +1813,10 @@ const en: Translations = {
       wearables: "Wearables",
       skincare: "Skin Care",
       programs: "Programs",
-      goals: "Goals",
+      goals: "Health Goals",
       categories: "Categories",
       topics: "Topics",
+      noOptions: "No options available yet.",
       sort: "Sort",
       clearAll: "Clear all",
       goalLabels: {
@@ -1861,6 +1862,36 @@ const en: Translations = {
     reviews: "Reviews",
     visitWebsite: "Visit Website",
     writeReview: "Write a review",
+    reviewSection: {
+      heading: "Customer reviews",
+      noPublished: "No published reviews available",
+      overall: "Overall rating",
+      notRated: "Not rated yet",
+      distribution: "Rating distribution",
+      distributionUnavailable: "The rating breakdown is unavailable.",
+      noDistribution: "No ratings to distribute yet.",
+      star: "star",
+      stars: "stars",
+      close: "Close review form",
+      yourRating: "Your rating",
+      title: "Review title",
+      feedback: "Your experience",
+      submissionUnavailable: "Review submission is currently unavailable. Your feedback stays on this page.",
+      submit: "Submit review",
+      search: "Search reviews",
+      filter: "Filter by rating",
+      allRatings: "All ratings",
+      sort: "Sort reviews",
+      newest: "Newest",
+      oldest: "Oldest",
+      highest: "Highest rated",
+      lowest: "Lowest rated",
+      listUnavailable: "Individual reviews are unavailable",
+      emptyHeading: "Be the first to share your experience",
+      emptyDescription: "Your feedback can help others discover the right products for their wellness journey.",
+      noMatches: "No reviews match your criteria.",
+      verifiedPurchase: "Verified purchase",
+    },
     products: "Products",
     noReviews: "No reviews yet — be the first to review!",
     noProducts: "No products match your criteria.",
