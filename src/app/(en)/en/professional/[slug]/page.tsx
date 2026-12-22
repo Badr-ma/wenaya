@@ -10,6 +10,7 @@ import { languageAlternates } from "@/lib/hreflang";
 
 interface Props {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ company?: string | string[] }>;
 }
 
 /** Live API slugs only (see the FR mirror for the rationale). */
@@ -18,9 +19,10 @@ export async function generateStaticParams() {
   return specialists.map((s) => ({ slug: s.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const specialist = await getLiveProfessionalBySlug(slug, "en");
+  const { company } = await searchParams;
+  const specialist = await getLiveProfessionalBySlug(slug, "en", company);
   if (!specialist) return {};
 
   const role = specialist.roleEn ?? specialist.role;
@@ -54,9 +56,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function EnglishSpecialistPage({ params }: Props) {
+export default async function EnglishSpecialistPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const specialist = await getLiveProfessionalBySlug(slug, "en");
+  const { company } = await searchParams;
+  const specialist = await getLiveProfessionalBySlug(slug, "en", company);
   if (!specialist) notFound();
 
   // Live relationship: derived from the professional's own API specialities

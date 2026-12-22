@@ -70,7 +70,7 @@ export interface Specialist {
    *  `professional-availability.ts` + `/api/professionals/availability`).
    *  Set ONLY for profiles resolved from the live dev API; legacy local
    *  profiles keep their local `availability` source and never get this. */
-  availabilityApi?: { professionalId: number; userName: string } | null;
+  availabilityApi?: { professionalId: number; userName: string; company?: string } | null;
   approach: string;
   specialtyTags: string[];
   /** Canonical practice slugs derived from the professional's specialty labels

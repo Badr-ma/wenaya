@@ -34,3 +34,18 @@ test('approved API services retain their prices, including 1 MAD, without rewrit
   ]);
   assert.match(professional.appointmentInfo.join(' '), /4000 dhs/);
 });
+
+test('service availability forwards the company and handles a fully occupied day', async t => {
+  const { getProfessionalAvailableTimes } = await import('@/lib/professional-availability');
+  const calls = [];
+  mockHttp(t, async (input, options) => {
+    calls.push([new URL(input).searchParams.get('service_id'), options.headers.get('company')]);
+    const times = calls.length === 1 ? [{ start: '09:00', end: '09:45', isReserved: false }] : [];
+    return Response.json({ error: false, data: { available: times.length > 0, times } });
+  });
+  const open = await getProfessionalAvailableTimes(42, '2027-02-01', 'clinic-a', 15);
+  assert.equal(open.slots[0].end, '09:45');
+  const busy = await getProfessionalAvailableTimes(42, '2027-02-01', 'clinic-b', 23);
+  assert.equal(busy.reason, 'unavailable');
+  assert.deepEqual(calls, [['15', 'clinic-a'], ['23', 'clinic-b']]);
+});

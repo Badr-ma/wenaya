@@ -73,10 +73,11 @@ export function isIsoDate(value: string): boolean {
  */
 export async function getProfessionalUnavailableDates(
   userName: string,
-  iso: string
+  iso: string,
+  company = "1"
 ): Promise<ProfessionalUnavailableDates> {
   try {
-    const result = await fetchProfessionalUnavailableDates(userName, iso);
+    const result = await fetchProfessionalUnavailableDates(userName, iso, company);
     return { dates: result.dates, hasClasses: result.hasClasses };
   } catch {
     return { dates: [], hasClasses: false };
@@ -90,10 +91,12 @@ export async function getProfessionalUnavailableDates(
  */
 export async function getProfessionalAvailableTimes(
   professionalId: number,
-  iso: string
+  iso: string,
+  company = "1",
+  serviceId?: number
 ): Promise<ProfessionalDayAvailability> {
   try {
-    const result = await fetchProfessionalAvailableTimes(professionalId, iso);
+    const result = await fetchProfessionalAvailableTimes(professionalId, iso, company, serviceId);
     if (result.available) {
       return { available: true, slots: result.times, nextDay: null, reason: null };
     }

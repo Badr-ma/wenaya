@@ -41,6 +41,8 @@ function badRequest(reason: string): NextResponse {
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const type = searchParams.get("type");
+  const company = searchParams.get("company") ?? "1";
+  if (!/^[a-zA-Z0-9_-]{1,100}$/.test(company)) return badRequest("bad-request");
 
   if (type === "unavailable-dates") {
     const userName = searchParams.get("userName") ?? "";
@@ -52,7 +54,7 @@ export async function GET(request: Request) {
       return badRequest("bad-request");
     }
 
-    const unavailable = await getProfessionalUnavailableDates(userName, date);
+    const unavailable = await getProfessionalUnavailableDates(userName, date, company);
     return NextResponse.json({ error: false, data: unavailable });
   }
 
@@ -67,7 +69,11 @@ export async function GET(request: Request) {
       return badRequest("bad-request");
     }
 
-    const day = await getProfessionalAvailableTimes(professionalId, date);
+    const serviceId = searchParams.has("serviceId") ? Number(searchParams.get("serviceId")) : undefined;
+    if (serviceId !== undefined && (!Number.isSafeInteger(serviceId) || serviceId <= 0)) {
+      return badRequest("bad-request");
+    }
+    const day = await getProfessionalAvailableTimes(professionalId, date, company, serviceId);
     if ((day.reason ?? null) === "api-error") {
       return NextResponse.json({ error: true, reason: "api-error" }, { status: 502 });
     }

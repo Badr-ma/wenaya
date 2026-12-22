@@ -20,11 +20,11 @@ import {
   formatDateCompact,
   weekdayShortLabels,
 } from "@/lib/availability";
-import { fetchClientUnavailableDates, fetchClientDay } from "@/lib/professional-availability-client";
+import { fetchClientUnavailableDates, fetchClientDay, type ClientDay } from "@/lib/professional-availability-client";
 import { submitWaitingListRequest } from "@/lib/professional-booking-client";
 import { getPatientProfile } from "@/lib/patient-auth-client";
 import type { PatientProfile } from "@/lib/patient-auth/profile";
-import type { ProfessionalAvailabilityReason, ProfessionalTimeSlot } from "@/lib/professional-availability";
+import type { ProfessionalAvailabilityReason } from "@/lib/professional-availability";
 
 type BookingConfirmationData = {
   specialistName: string;
@@ -112,7 +112,7 @@ export default function BookingPanel({
       selects are pre-selected AND locked (the patient is already on that
       professional's page — the choice cannot be changed). */
   const [pageProfessionalLocked, setPageProfessionalLocked] = useState(false);
-  const [bookingCompany, setBookingCompany] = useState("1");
+  const bookingCompany = specialist.availabilityApi?.company ?? "1";
   /** Profile handed over by the lazy fetch; applied during render (see below). */
   const [profileToApply, setProfileToApply] = useState<PatientProfile | null>(null);
   /** Contact fields the user has actually typed in (never overwritten by prefill). */
@@ -135,10 +135,17 @@ export default function BookingPanel({
 
   const apiConfig = specialist.availabilityApi ?? null;
   const [apiDates, setApiDates] = useState<{ iso: string; closed: string[] }>({ iso: "", closed: [] });
-  const [apiDayLoading, setApiDayLoading] = useState<string | null>(null);
-  const [apiSlots, setApiSlots] = useState<Record<string, ProfessionalTimeSlot[]>>({});
-  const [apiDays, setApiDays] = useState<Record<string, { reason: ProfessionalAvailabilityReason; nextDay: string | null }>>({});
-  const dayRequestIsoRef = useRef<string | null>(null);
+  const [dayResult, setDayResult] = useState<{ key: string; result: ClientDay } | null>(null);
+  const dayKey = [bookingCompany, apiConfig?.professionalId, selectedDateIso, selectedService].join(":");
+
+  useEffect(() => {
+    if (!isOpen || !apiConfig || !selectedDateIso || !selectedService) return;
+    let cancelled = false;
+    fetchClientDay(apiConfig.professionalId, selectedDateIso, bookingCompany, selectedService).then(result => {
+      if (!cancelled) setDayResult({ key: dayKey, result });
+    });
+    return () => { cancelled = true; };
+  }, [isOpen, apiConfig, selectedDateIso, selectedService, bookingCompany, dayKey]);
 
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -152,12 +159,12 @@ export default function BookingPanel({
     if (!isOpen || !apiConfig) return;
     let cancelled = false;
     const anchor = `${viewMonth.year}-${String(viewMonth.month + 1).padStart(2, "0")}-01`;
-    fetchClientUnavailableDates(apiConfig.userName, anchor).then((r) => {
+    fetchClientUnavailableDates(apiConfig.userName, anchor, bookingCompany).then((r) => {
       if (cancelled) return;
       setApiDates({ iso: anchor, closed: r.ok ? r.dates : [] });
     });
     return () => { cancelled = true; };
-  }, [isOpen, apiConfig, viewMonth]);
+  }, [isOpen, apiConfig, viewMonth, bookingCompany]);
 
   const onCloseRef = useRef(onClose);
   useEffect(() => {
@@ -221,8 +228,11 @@ export default function BookingPanel({
   const canConfirm = Boolean(selectedSlot && selectedService);
   const weekdayLabels = useMemo(() => weekdayShortLabels(locale), [locale]);
 
-  const apiSelectedDay = apiConfig && selectedDay ? apiDays[selectedDay.iso] : undefined;
-  const apiSelectedSlots = apiConfig && selectedDay ? apiSlots[selectedDay.iso] : undefined;
+  const result = dayResult?.key === dayKey ? dayResult.result : null;
+  const apiSelectedDay = result && !result.ok
+    ? { reason: "api-error" as const, nextDay: null }
+    : result?.ok && !result.available ? result : undefined;
+  const apiSelectedSlots = result?.ok && result.available ? result.slots : undefined;
   const slotsToRender = !apiConfig
     ? (selectedDay?.slots ?? []).map((s) => ({ key: s.time, label: s.time, disabled: !s.available }))
     : (apiSelectedSlots ?? []).map((s) => ({ key: `${s.start}-${s.end}`, label: s.start, disabled: s.isReserved }));
@@ -230,36 +240,19 @@ export default function BookingPanel({
   const handleDaySelect = (iso: string) => {
     setSelectedDateIso(iso);
     setSelectedSlot(null);
-    if (!apiConfig) return;
-    if (apiSlots[iso] || apiDays[iso] || apiDayLoading === iso) return;
-    dayRequestIsoRef.current = iso;
-    setApiDayLoading(iso);
-    fetchClientDay(apiConfig.professionalId, iso).then((r) => {
-      if (dayRequestIsoRef.current !== iso) return;
-      dayRequestIsoRef.current = null;
-      setApiDayLoading(null);
-      if (!r.ok) {
-        setApiDays((p) => ({ ...p, [iso]: { reason: "api-error", nextDay: null } }));
-        return;
-      }
-      if (r.available) {
-        setApiSlots((p) => ({ ...p, [iso]: r.slots }));
-        return;
-      }
-      setApiDays((p) => ({ ...p, [iso]: { reason: r.reason, nextDay: r.nextDay } }));
-    });
   };
 
   // Seed the panel from the initial (URL/query) values whenever it opens or
   // those values change while open. This uses React's documented "adjust state
   // during render" pattern (track the previous seed, re-seed when it changes)
   // instead of an effect, so no synchronous setState runs from an effect body.
-  const seedKey = `${initialDayIso ?? ""}|${initialSlot ?? ""}|${initialService ?? ""}`;
-  const [prevSeedKey, setPrevSeedKey] = useState(seedKey);
+  const seedKey = String(isOpen) + bookingCompany + specialist.slug + `${initialDayIso ?? ""}|${initialSlot ?? ""}|${initialService ?? ""}`;
+  const [prevSeedKey, setPrevSeedKey] = useState("");
   if (prevSeedKey !== seedKey) {
     setPrevSeedKey(seedKey);
     if (isOpen) {
-      if (initialDayIso && initialSlot && initialService) {
+      setDayResult(null);
+      if (!apiConfig && initialDayIso && initialSlot && initialService) {
         setSelectedDateIso(initialDayIso);
         setSelectedSlot(initialSlot);
         setSelectedService(initialService);
@@ -267,7 +260,7 @@ export default function BookingPanel({
       } else {
         setSelectedDateIso(initialDayIso);
         setSelectedSlot(null);
-        setSelectedService(null);
+        setSelectedService(specialist.services.find(s => s.id === initialService)?.id ?? specialist.services[0]?.id ?? null);
         setStep(1);
       }
       if (initialDayIso) {
@@ -278,8 +271,7 @@ export default function BookingPanel({
   }
 
   const changeMonth = (delta: number) => {
-    dayRequestIsoRef.current = null;
-    setApiDayLoading(null);
+    setDayResult(null);
     setSelectedDateIso(null);
     setSelectedSlot(null);
     setViewMonth((prev) => {
@@ -357,8 +349,7 @@ export default function BookingPanel({
   useEffect(() => {
     if (!isOpen || metadataRequestedRef.current) return;
     metadataRequestedRef.current = true;
-    const company = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("company") || "1" : "1";
-    setBookingCompany(company);
+    const company = bookingCompany;
     Promise.all([
       fetch(`/api/patient/specialties?company=${encodeURIComponent(company)}`).then((r) => r.json()),
       fetch(`/api/patient/professionals?company=${encodeURIComponent(company)}`).then((r) => r.json()),
@@ -389,7 +380,7 @@ export default function BookingPanel({
         professional_id: String(current.id),
       }));
     }).catch(() => { /* ignore */ });
-  }, [isOpen, apiConfig, specialist.specialty]);
+  }, [isOpen, apiConfig, specialist.specialty, bookingCompany]);
 
   // Apply the fetched profile during render (React's documented "adjust state
   // during render" pattern, same as the seed block above — keeps setState out
@@ -633,6 +624,29 @@ export default function BookingPanel({
                         <p className="text-[11px] text-[#2B2F36]/40 mb-5">{formatDateCompact(selectedDay.iso, locale)}</p>
                       </>
                     )}
+                    {/* Service picker */}
+                    <p className="text-[11px] font-mono text-[#B88A5A] uppercase tracking-[0.2em] mt-6 mb-3">{t("specialistes.booking.consultationType")}</p>
+                    <div className="space-y-1.5 w-full">
+                      {specialist.services.map((svc) => (
+                        <button key={svc.id} onClick={() => {
+                          if (svc.id === selectedService) return;
+                          setSelectedSlot(null);
+                          setDayResult(null);
+                          setSelectedService(svc.id);
+                        }}
+                          className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left transition-all ${selectedService === svc.id ? "bg-[#B88A5A]/10 border border-[#B88A5A]/30" : "bg-[#0B1220]/[0.03] hover:bg-[#0B1220]/[0.05]"}`}>
+                          <div>
+                            <span className="text-[13px] text-[#0B1220] font-medium">{svc.title}</span>
+                            <span className="text-[11px] text-[#2B2F36]/60 ml-2">{svc.duration}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {svc.type === "ligne" && <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#0B1220]/[0.05] text-[#2B2F36]/65 uppercase">Online</span>}
+                            <span className="text-[13px] font-semibold text-[#B88A5A]">{normalizeLegacyPrice(svc.price)}</span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+
                     <p className="text-[11px] font-mono text-[#B88A5A] uppercase tracking-[0.2em] mb-3">{t("specialistes.booking.availableSlots")}</p>
                     {selectedDay && slotsToRender.length > 0 ? (
                       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-2">
@@ -644,7 +658,9 @@ export default function BookingPanel({
                         ))}
                       </div>
                     ) : selectedDay && apiConfig ? (
-                      apiDayLoading === selectedDay.iso ? (
+                      !selectedService ? (
+                        <p>{t("specialistes.booking.noSlotsDay")}</p>
+                      ) : !result ? (
                         <p className="text-[12px] text-[#2B2F36]/45">{t("specialistes.booking.loadingSlots")}</p>
                       ) : apiSelectedDay ? (
                         <ApiDayState day={apiSelectedDay} />
@@ -662,24 +678,6 @@ export default function BookingPanel({
                         <p className="text-center text-[12px] text-[#2B2F36]/45">{t("specialistes.booking.selectDate")}</p>
                       </div>
                     )}
-
-                    {/* Service picker */}
-                    <p className="text-[11px] font-mono text-[#B88A5A] uppercase tracking-[0.2em] mt-6 mb-3">{t("specialistes.booking.consultationType")}</p>
-                    <div className="space-y-1.5 w-full">
-                      {specialist.services.map((svc) => (
-                        <button key={svc.id} onClick={() => setSelectedService(svc.id)}
-                          className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left transition-all ${selectedService === svc.id ? "bg-[#B88A5A]/10 border border-[#B88A5A]/30" : "bg-[#0B1220]/[0.03] hover:bg-[#0B1220]/[0.05]"}`}>
-                          <div>
-                            <span className="text-[13px] text-[#0B1220] font-medium">{svc.title}</span>
-                            <span className="text-[11px] text-[#2B2F36]/60 ml-2">{svc.duration}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            {svc.type === "ligne" && <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#0B1220]/[0.05] text-[#2B2F36]/65 uppercase">Online</span>}
-                            <span className="text-[13px] font-semibold text-[#B88A5A]">{normalizeLegacyPrice(svc.price)}</span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
 
                     {canConfirm && selectedDay && (
                       <p className="w-full text-[11px] text-[#2B2F36]/55 text-center mt-4 truncate">

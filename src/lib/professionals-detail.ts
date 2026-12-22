@@ -337,20 +337,24 @@ async function withReviews(
 
 export async function getLiveProfessionalBySlug(
   slug: string,
-  locale: ProfessionalLocale = "fr"
+  locale: ProfessionalLocale = "fr",
+  requestedCompany?: string | string[]
 ): Promise<Specialist | undefined> {
   if (HIDDEN_SLUGS.has(slug)) return undefined;
 
   try {
-    const detail = await fetchProfessionalDetail(slug);
+    const company = typeof requestedCompany === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(requestedCompany)
+      ? requestedCompany : "1";
+    const detail = await fetchProfessionalDetail(slug, company);
     const specialist = toDetailSpecialist(detail, locale);
+    if (specialist.availabilityApi) specialist.availabilityApi.company = company;
 
     // Enrich with the lazy cares+packages endpoint (the old SPA loaded this
     // per professional-tab; it is the only source carrying real
     // services/prices/packs). A failure here must NOT break the page — leave
     // services/packages at their safe empty defaults.
     try {
-      const caresAndPacks = await fetchProfessionalCaresAndPacks(detail.user.id);
+      const caresAndPacks = await fetchProfessionalCaresAndPacks(detail.user.id, company);
       specialist.services = toDetailServices(caresAndPacks);
       specialist.packages = toDetailPackages(caresAndPacks);
     } catch (error) {

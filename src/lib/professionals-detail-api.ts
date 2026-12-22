@@ -212,7 +212,7 @@ function isValidResponse(value: unknown): value is ProfessionalDetailResponse {
  * Throws on network error, non-2xx, an unexpected payload shape, or a
  * missing/blank slug. Only an explicit upstream 404 is treated as not found.
  */
-export async function fetchProfessionalDetail(slug: string): Promise<ApiProfessionalDetail> {
+export async function fetchProfessionalDetail(slug: string, company = "1"): Promise<ApiProfessionalDetail> {
   if (!slug) throw new Error("Missing professional slug");
 
   const controller = new AbortController();
@@ -225,7 +225,7 @@ export async function fetchProfessionalDetail(slug: string): Promise<ApiProfessi
       headers: {
         Accept: "application/json",
         "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
-        company: "1",
+        company,
       },
       signal: controller.signal,
       next: { revalidate: PROFESSIONALS_DETAIL_REVALIDATE },
@@ -254,7 +254,8 @@ export async function fetchProfessionalDetail(slug: string): Promise<ApiProfessi
  * services/packages at their safe empty defaults, never break the page).
  */
 export async function fetchProfessionalCaresAndPacks(
-  userId: number
+  userId: number,
+  company = "1"
 ): Promise<ApiCaresAndPacks> {
   if (!Number.isFinite(userId) || userId <= 0) {
     throw new Error("Missing professional user id");
@@ -270,7 +271,7 @@ export async function fetchProfessionalCaresAndPacks(
       headers: {
         Accept: "application/json",
         "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
-        company: "1",
+        company,
       },
       signal: controller.signal,
       next: { revalidate: PROFESSIONALS_DETAIL_REVALIDATE },
@@ -330,7 +331,6 @@ export const AVAILABLE_TIMES_REVALIDATE = 60;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^\d{1,2}:\d{2}$/;
 
-const COMPANY_HEADER = { company: "1" } as const;
 
 /** Stable reason codes surfaced to the UI (never raw backend messages). */
 export type AvailabilityErrorCode =
@@ -390,7 +390,9 @@ async function fetchAvailabilityJson(
   path: string,
   slugOrId: string,
   dateIso: string,
-  revalidate: number
+  revalidate: number,
+  company: string,
+  serviceId?: number
 ): Promise<unknown> {
   if (!DATE_RE.test(dateIso)) {
     throw new AvailabilityApiError("api-error", "Invalid date (expected YYYY-MM-DD)");
@@ -400,12 +402,12 @@ async function fetchAvailabilityJson(
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   try {
-    const url = `${getProfessionalsApiBase()}${path}/${encodeURIComponent(slugOrId)}/${dateIso}`;
+    const url = `${getProfessionalsApiBase()}${path}/${encodeURIComponent(slugOrId)}/${dateIso}` + (serviceId ? "?service_id=" + serviceId : "");
     const res = await httpRequest(url, {
       method: "GET",
       headers: {
         Accept: "application/json",
-        ...COMPANY_HEADER,
+        company,
         "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
       },
       signal: controller.signal,
@@ -466,6 +468,7 @@ function validateAvailableTimes(value: unknown): ApiAvailableTimes {
   }
 
   if (data.available === false) {
+    if (data.next_day == null) return { available: false, times: [] };
     if (typeof data.next_day !== "string" || !DATE_RE.test(data.next_day)) {
       throw new AvailabilityApiError("api-error", "Unexpected available-times payload shape");
     }
@@ -482,12 +485,13 @@ function validateAvailableTimes(value: unknown): ApiAvailableTimes {
  */
 export async function fetchProfessionalUnavailableDates(
   userName: string,
-  dateIso: string
+  dateIso: string,
+  company = "1"
 ): Promise<ApiUnavailableDates> {
   if (!userName) {
     throw new AvailabilityApiError("api-error", "Missing professional userName");
   }
-  const json = await fetchAvailabilityJson(UNAVAILABLE_DATES_PATH, userName, dateIso, UNAVAILABLE_DATES_REVALIDATE);
+  const json = await fetchAvailabilityJson(UNAVAILABLE_DATES_PATH, userName, dateIso, UNAVAILABLE_DATES_REVALIDATE, company);
   if (!json || typeof json !== "object" || (json as Record<string, unknown>).error === true) {
     throw new AvailabilityApiError(
       toErrorCode((json as Record<string, unknown>)?.message),
@@ -503,12 +507,14 @@ export async function fetchProfessionalUnavailableDates(
  */
 export async function fetchProfessionalAvailableTimes(
   professionalId: number,
-  dateIso: string
+  dateIso: string,
+  company = "1",
+  serviceId?: number
 ): Promise<ApiAvailableTimes> {
   if (!Number.isInteger(professionalId) || professionalId <= 0) {
     throw new AvailabilityApiError("api-error", "Invalid professional id");
   }
-  const json = await fetchAvailabilityJson(AVAILABLE_TIME_PATH, String(professionalId), dateIso, AVAILABLE_TIMES_REVALIDATE);
+  const json = await fetchAvailabilityJson(AVAILABLE_TIME_PATH, String(professionalId), dateIso, serviceId ? 0 : AVAILABLE_TIMES_REVALIDATE, company, serviceId);
   if (!json || typeof json !== "object" || (json as Record<string, unknown>).error === true) {
     throw new AvailabilityApiError(
       toErrorCode((json as Record<string, unknown>)?.message),

@@ -72,9 +72,10 @@ function normalizeSlots(slots: ProfessionalTimeSlot[]): ProfessionalTimeSlot[] {
  */
 export async function fetchClientUnavailableDates(
   userName: string,
-  date: string
+  date: string,
+  company = "1"
 ): Promise<ClientUnavailableDates> {
-  const url = `${ENDPOINT}?type=unavailable-dates&userName=${encodeURIComponent(userName)}&date=${encodeURIComponent(date)}`;
+  const url = `${ENDPOINT}?type=unavailable-dates&userName=${encodeURIComponent(userName)}&company=${encodeURIComponent(company)}&date=${encodeURIComponent(date)}`;
   try {
     const res = await httpRequest(url, { cache: "no-store" });
     const json = await res.json();
@@ -97,9 +98,11 @@ export async function fetchClientUnavailableDates(
  */
 export async function fetchClientDay(
   professionalId: number,
-  date: string
+  date: string,
+  company: string,
+  serviceId: string
 ): Promise<ClientDay> {
-  const url = `${ENDPOINT}?type=available-times&professionalId=${professionalId}&date=${encodeURIComponent(date)}`;
+  const url = `${ENDPOINT}?type=available-times&serviceId=${encodeURIComponent(serviceId)}&professionalId=${professionalId}&company=${encodeURIComponent(company)}&date=${encodeURIComponent(date)}`;
   try {
     const res = await httpRequest(url, { cache: "no-store" });
     const json = await res.json();

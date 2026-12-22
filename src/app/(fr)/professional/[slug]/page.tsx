@@ -10,6 +10,7 @@ import { languageAlternates } from "@/lib/hreflang";
 
 interface Props {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ company?: string | string[] }>;
 }
 
 /**
@@ -25,9 +26,10 @@ export async function generateStaticParams() {
   return specialists.map((s) => ({ slug: s.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const specialist = await getLiveProfessionalBySlug(slug, "fr");
+  const { company } = await searchParams;
+  const specialist = await getLiveProfessionalBySlug(slug, "fr", company);
   if (!specialist) return {};
 
   const description = [
@@ -59,9 +61,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function SpecialistPage({ params }: Props) {
+export default async function SpecialistPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const specialist = await getLiveProfessionalBySlug(slug, "fr");
+  const { company } = await searchParams;
+  const specialist = await getLiveProfessionalBySlug(slug, "fr", company);
   if (!specialist) notFound();
 
   // Live relationship: derived from the professional's own API specialities
