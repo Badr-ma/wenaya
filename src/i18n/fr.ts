@@ -1066,22 +1066,22 @@ const fr = {
       title: "Des objectifs définis ensemble",
       desc: "Un suivi adapté au périmètre du programme.",
       items: [
-  {
-    "value": "Bilan initial",
-    "label": "identifier les besoins",
-    "source": "Selon le programme convenu"
-  },
-  {
-    "value": "Accompagnement",
-    "label": "associer individuel et collectif",
-    "source": "Modalités définies sur devis"
-  },
-  {
-    "value": "Suivi",
-    "label": "faire le point et ajuster",
-    "source": "Indicateurs définis ensemble"
-  }
-],
+        {
+          value: "3 500 €",
+          label: "coût de l'absentéisme par salarié/an",
+          source: "Source : Malakoff Humanis",
+        },
+        {
+          value: "+13 %",
+          label: "de productivité avec des équipes épanouies",
+          source: "Source : Oxford (2019)",
+        },
+        {
+          value: "× 5",
+          label: "par euro investi en santé mentale",
+          source: "Source : Deloitte (2022)",
+        },
+      ],
       band: "Un partenaire, plusieurs expertises, un programme adapté à vos équipes.",
     },
     testimonials: {

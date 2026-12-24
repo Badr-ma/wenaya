@@ -1059,22 +1059,22 @@ const en: Translations = {
       title: "Objectives agreed together",
       desc: "Follow-up tailored to the scope of the program.",
       items: [
-  {
-    "value": "Initial assessment",
-    "label": "identify needs",
-    "source": "As agreed in the program"
-  },
-  {
-    "value": "Support",
-    "label": "combine individual and group formats",
-    "source": "Scope defined in the proposal"
-  },
-  {
-    "value": "Follow-up",
-    "label": "review and adjust",
-    "source": "Indicators agreed together"
-  }
-],
+        {
+          value: "€3,500",
+          label: "annual cost of absenteeism per employee",
+          source: "Source: Malakoff Humanis",
+        },
+        {
+          value: "+13%",
+          label: "more productivity with fulfilled teams",
+          source: "Source: Oxford (2019)",
+        },
+        {
+          value: "× 5",
+          label: "per euro invested in mental health",
+          source: "Source: Deloitte (2022)",
+        },
+      ],
       band: "One partner, complementary expertise, a program tailored to your teams.",
     },
     testimonials: {
