@@ -43,6 +43,8 @@ async function forward(request: NextRequest, { params }: Context) {
     const headers = new Headers({
       Accept: "application/json",
       "X-Requested-With": "XMLHttpRequest",
+      // api.wenaya.com returns 403 to server requests without this User-Agent.
+      "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
       company: request.headers.get("company") || "1",
     });
     const cookie = browserCookieHeader(request);
