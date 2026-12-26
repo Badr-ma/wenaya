@@ -2766,6 +2766,8 @@ const en: Translations = {
     emailPlaceholder: "you@email.com",
     password: "Password",
     passwordPlaceholder: "Your password",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     continue: "Continue",
     submitting: "Signing in…",
     unavailable: "Patient sign-in will be available soon.",

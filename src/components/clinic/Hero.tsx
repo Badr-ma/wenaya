@@ -160,7 +160,7 @@ export default function ClinicHero(): React.JSX.Element {
           </div>
 
           {/* CTAs — homepage pills; primary solid bronze, secondary outline */}
-          <div className="hero-cta ch-fade mt-9 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          <div className="hero-cta ch-fade mt-9 flex flex-col flex-wrap sm:flex-row items-start sm:items-center gap-3">
             <Link
               href={h(locale, "/search/all")}
               className="inline-flex items-center justify-center h-11 px-7 rounded-xl text-white text-[13.5px] font-semibold transition-all duration-300 hover:-translate-y-px hover:brightness-110 active:translate-y-0"
@@ -174,6 +174,12 @@ export default function ClinicHero(): React.JSX.Element {
             >
               {t("clinic.hero.ctaDiscover")}
             </Link>
+            <a
+              href="#clinic-recruitment"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-[#B88A5A]/60 px-7 text-[13.5px] font-semibold text-[#E8C99A] hover:bg-[#B88A5A]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C99A] motion-safe:transition-colors"
+            >
+              {t("clinic.recruitment.cta")}
+            </a>
           </div>
         </div>
       </div>

@@ -32,6 +32,7 @@ export default function LoginClient({ returnTo }: { returnTo?: string }) {
   const { locale, t } = useLocale();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [notEnabled, setNotEnabled] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -132,15 +133,30 @@ export default function LoginClient({ returnTo }: { returnTo?: string }) {
               >
                 {t("login.password")}
               </label>
-              <input
-                id="login-password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                placeholder={t("login.passwordPlaceholder")}
-                required
-                className={inputClass}
-              />
+              <div className="relative">
+                <input
+                  id="login-password"
+                  name="password"
+                  type={passwordVisible ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder={t("login.passwordPlaceholder")}
+                  required
+                  className={`${inputClass} pr-14 [&::-ms-reveal]:hidden`}
+                />
+                <button
+                  type="button"
+                  aria-controls="login-password"
+                  aria-label={t(passwordVisible ? "login.hidePassword" : "login.showPassword")}
+                  onClick={() => setPasswordVisible((visible) => !visible)}
+                  className="absolute inset-y-0 right-0.5 my-auto grid size-11 place-items-center rounded-lg text-[#0B1220]/65 hover:text-[#0B1220] focus-visible:outline-2 focus-visible:outline-[#9A7242]"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+                    <circle cx="12" cy="12" r="2.5" />
+                    {passwordVisible && <path d="m3 3 18 18" />}
+                  </svg>
+                </button>
+              </div>
             </div>
 
             {error && (

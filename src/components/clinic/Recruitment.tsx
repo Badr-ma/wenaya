@@ -17,7 +17,7 @@ export default function ClinicRecruitment(): React.JSX.Element {
   const [open, setOpen] = useState(false);
 
   return (
-    <section ref={sectionRef} className="relative bg-[#0B1220] px-6 sm:px-10 overflow-hidden">
+    <section id="clinic-recruitment" ref={sectionRef} className="relative scroll-mt-28 bg-[#0B1220] px-6 sm:px-10 overflow-hidden">
       {/* Full-width background image + overlay */}
       <div className="absolute inset-0 pointer-events-none">
         <Image

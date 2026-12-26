@@ -2789,6 +2789,8 @@ const fr = {
     emailPlaceholder: "vous@email.com",
     password: "Mot de passe",
     passwordPlaceholder: "Votre mot de passe",
+    showPassword: "Afficher le mot de passe",
+    hidePassword: "Masquer le mot de passe",
     continue: "Continuer",
     submitting: "Connexion…",
     unavailable: "La connexion à l'espace patient sera bientôt disponible.",
