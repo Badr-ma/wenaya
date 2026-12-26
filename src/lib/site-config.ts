@@ -7,7 +7,10 @@
 import type { Metadata } from "next";
 import { isIndexingEnabled } from "./indexing-policy";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.wenaya.com").replace(/\/+$/, "");
+const configuredUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://wenaya.com").replace(/\/+$/, "");
+
+// The public www host redirects permanently to the apex domain.
+export const SITE_URL = configuredUrl === "https://www.wenaya.com" ? "https://wenaya.com" : configuredUrl;
 
 export const SITE_NAME = "Wenaya";
 /** Development API deployments stay noindex even when canonicals use the production domain. */

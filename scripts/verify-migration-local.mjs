@@ -58,7 +58,7 @@ async function worker() {
           row.h1Count = (body.match(/<h1\b/gi) || []).length;
           row.canonical = decode(html.match(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/i)?.[1] || '');
           if (row.h1Count !== 1) row.issues.push(`H1 count ${row.h1Count}`);
-          if (!row.canonical.startsWith('https://www.wenaya.com')) row.issues.push('Missing production canonical');
+          if (!row.canonical.startsWith('https://wenaya.com')) row.issues.push('Missing production canonical');
           if (sources.includes('current sitemap')) {
             if (row.hops.length !== 1) row.issues.push('Current sitemap URL redirects');
             const canonical = new URL(row.canonical || current);

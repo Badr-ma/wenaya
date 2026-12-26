@@ -7,7 +7,7 @@
  * + x-default. The legacy `/a-propos` path 308-redirects to `/about-us`.
  *
  * Metadata follows the approved delivery: French title/description, robots
- * index/follow/max-image-preview:large, canonical https://www.wenaya.com/about-us,
+ * index/follow/max-image-preview:large, canonical https://wenaya.com/about-us,
  * OG/Twitter sharing via the shared default image, and an AboutPage JSON-LD that
  * reuses the existing Organization entity through its stable @id so no address,
  * logo or profile is ever invented.

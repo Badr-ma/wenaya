@@ -155,7 +155,7 @@ try {
       assert.equal((s.match(/<h1[ >]/g) || []).length, 1, path);
       assert.match(s, /<meta name="description" content="[^"]+"/);
       assert.ok(
-        s.includes('rel="canonical" href="https://www.wenaya.com' + (path === '/' ? '' : path) + '"'),
+        s.includes('rel="canonical" href="https://wenaya.com' + (path === '/' ? '' : path) + '"'),
         path,
       );
       const fr = path.replace(/^\/en(?=\/|$)/, '').replace('/clinic/', '/clinique/') || '/';
@@ -169,7 +169,7 @@ try {
           tags.some(
             (tag) =>
               tag.toLowerCase().includes('hreflang="' + lang + '"') &&
-              tag.includes('href="https://www.wenaya.com' + (route === '/' ? '' : route) + '"'),
+              tag.includes('href="https://wenaya.com' + (route === '/' ? '' : route) + '"'),
           ),
           path + JSON.stringify(tags),
         );

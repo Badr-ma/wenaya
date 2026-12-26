@@ -69,7 +69,7 @@ for (const oldPath of ['/parcours-de-soins/tecar-th%C3%A9rapie', '/parcours-de-s
 }
 const sitemap = await read('/sitemap.xml');
 const urls = [...sitemap.html.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => decode(m[1]));
-check('production canonical sitemap', urls.length > 0 && urls.every(url => url.startsWith('https://www.wenaya.com/') || url === 'https://www.wenaya.com'));
+check('production canonical sitemap', urls.length > 0 && urls.every(url => url.startsWith('https://wenaya.com/') || url === 'https://wenaya.com'));
 report.sitemapEntries = urls.length;
 await fs.writeFile('docs/audit/2026-11-15-verification.json', JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ checks: report.checks.length, issues: report.issues, sitemapEntries: report.sitemapEntries, submissionsPerformed: false }, null, 2));
