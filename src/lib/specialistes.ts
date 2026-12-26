@@ -5,6 +5,7 @@
 
 export interface SpecialistService {
   id: string;
+  bookingSpecialty?: { id: string; label: string };
   title: string;
   duration: string;
   price: string;

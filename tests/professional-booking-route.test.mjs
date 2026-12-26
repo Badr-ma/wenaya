@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "@/lib/api/website-user-agent";
 import { mockHttp } from "./helpers/mock-http.mjs";
 import { httpRequest } from "@/lib/http-request";
 import { test } from 'node:test';
@@ -14,6 +15,7 @@ function route(t, upstream) {
   mockHttp(t, upstream);
   const context = { exports: {}, AbortSignal, setTimeout, clearTimeout,
     require(name) {
+      if (name === '@/lib/api/website-user-agent') return { WENAYA_WEBSITE_USER_AGENT };
       if (name === '@/lib/http-request') return { httpRequest };
       if (name === 'next/server') return { NextResponse };
       if (name === '@/lib/professionals/config') return { getProfessionalsApiBase: () => 'https://booking.example.test' };
@@ -48,11 +50,13 @@ test('an accepted request stays pending and preserves the backend contract', asy
     sent = JSON.parse(init.body);
     assert.equal(init.headers.get("company"), '1');
     return Response.json({ error: false });
-  })(request(payload));
+  })(request({ ...payload, professional_id: String(payload.user_id), speciality_id: "7" }));
   assert.equal(response.status, 200);
   assert.equal((await response.json()).success, true);
   assert.equal(sent.status, 'pending');
   assert.equal(sent.user_id, payload.user_id);
+  assert.equal(sent.professional_id, String(payload.user_id));
+  assert.equal(sent.speciality_id, "7");
   assert.equal(sent.booking_date, payload.booking_date);
   assert.equal(sent.booking_time, payload.booking_time);
 });

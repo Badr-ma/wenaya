@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "@/lib/api/website-user-agent";
 import { httpRequest } from "@/lib/http-request";
 import { NextResponse, type NextRequest } from "next/server";
 import { getWenayaApiBase } from "@/lib/api/client";
@@ -320,7 +321,7 @@ async function postJoin(
           Accept: "application/json",
           "Content-Type": "application/json",
           "X-Requested-With": "XMLHttpRequest",
-          "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+          "User-Agent": WENAYA_WEBSITE_USER_AGENT,
           company: String(companyId),
           ...(stateful.referer ? { Referer: stateful.referer } : {}),
           ...(stateful.origin ? { Origin: stateful.origin } : {}),

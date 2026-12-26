@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "@/lib/api/website-user-agent";
 import { forwardPurchase } from "@/lib/forward-purchase";
 import { httpRequest } from "@/lib/http-request";
 /**
@@ -42,7 +43,7 @@ async function forwardGuestPurchase(
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
-        "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+        "User-Agent": WENAYA_WEBSITE_USER_AGENT,
         company: "1",
       },
       body: JSON.stringify(body),

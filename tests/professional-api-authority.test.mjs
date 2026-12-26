@@ -16,10 +16,14 @@ test('approved API services retain their prices, including 1 MAD, without rewrit
     if (url.includes('getProfessionalBySlug')) return Response.json({ error: false, data: {
       user: { id: 42, first_name: 'Test', last_name: 'Professional', slug: 'test-professional', username: 'RawUserName' },
       professional: { slug: 'test-professional', appointment_information: '<p>Bilan neuropsychologique : 4000 dhs</p>' },
-      specialities: [{ id: 7, fr_name: 'Neuropsychologie', en_name: 'Neuropsychology' }],
+      specialities: [{ id: 7, fr_name: 'Neuropsychologie', en_name: 'Neuropsychology' },
+        { id: 8, fr_name: 'Psychologie', en_name: 'Psychology' }],
     } });
     if (url.includes('getAllSpecialityWithCaresByProfessional')) return Response.json({ error: false, data: {
-      specialities: [{ id: 7, name: 'Neuropsychologie', cares: [{ id: 1, name: 'Care', services }] }], packs: [],
+      specialities: [
+        { id: 7, name: 'Neuropsychologie', cares: [{ id: 1, name: 'Care', services: [services[0]] }] },
+        { id: 8, name: 'Psychologie', cares: [{ id: 2, name: 'Care', prices: [services[1]] }] },
+      ], packs: [],
     } });
     reviewsUrl = url;
     return Response.json({ error: false, data: { reviews: { data: [], total: 0 } } });
@@ -31,6 +35,13 @@ test('approved API services retain their prices, including 1 MAD, without rewrit
   assert.deepEqual(professional.services.map(s => ({ id: s.id, price: s.price, duration: s.duration })), [
     { id: '191', price: '1 MAD', duration: '30 min' },
     { id: '126', price: '1000 MAD', duration: '90 min' },
+  ]);
+  assert.deepEqual(professional.services.map(s => s.bookingSpecialty), [
+    { id: '7', label: 'Neuropsychologie' }, { id: '8', label: 'Psychologie' },
+  ]);
+  const english = await getLiveProfessionalBySlug('test-professional', 'en');
+  assert.deepEqual(english.services.map(s => s.bookingSpecialty), [
+    { id: '7', label: 'Neuropsychology' }, { id: '8', label: 'Psychology' },
   ]);
   assert.match(professional.appointmentInfo.join(' '), /4000 dhs/);
 });

@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "@/lib/api/website-user-agent";
 import { httpRequest } from "@/lib/http-request";
 import { NextResponse } from "next/server";
 import { getApiBaseUrl } from "@/lib/api-base";
@@ -22,7 +23,7 @@ const LEGACY_SOURCES = [
 export async function GET(): Promise<NextResponse> {
   try {
     const response = await httpRequest(`${getApiBaseUrl()}/api/v1/getSourceParrainage`, {
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", "User-Agent": WENAYA_WEBSITE_USER_AGENT },
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     });

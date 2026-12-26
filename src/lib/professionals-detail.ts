@@ -202,9 +202,18 @@ function formatPrice(value: string | number | null | undefined): string {
  * Services that repeat (same title/duration/price) are de-duplicated; a
  * service without a name is skipped (never fabricated).
  */
-function toDetailServices(data: ApiCaresAndPacks): SpecialistService[] {
+function toDetailServices(
+  data: ApiCaresAndPacks,
+  profileSpecialties: ApiProfessionalDetailSpeciality[],
+  locale: "fr" | "en",
+): SpecialistService[] {
   const seen = new Map<string, SpecialistService>();
   for (const speciality of data.specialities || []) {
+    const profileSpecialty = profileSpecialties.find((entry) => String(entry.id) === String(speciality.id));
+    const label = (locale === "en" ? profileSpecialty?.en_name : profileSpecialty?.fr_name) || speciality.name || profileSpecialty?.fr_name;
+    const bookingSpecialty = /^[1-9]\d*$/.test(String(speciality.id)) && label?.trim()
+      ? { id: String(speciality.id), label: label.trim() }
+      : undefined;
     for (const care of speciality.cares || []) {
       const source =
         (Array.isArray(care.services) && care.services.length > 0
@@ -225,10 +234,11 @@ function toDetailServices(data: ApiCaresAndPacks): SpecialistService[] {
         // "Séance Psychothérapie Adulte" 45 min 500 MAD appears both as `video`
         // and `practice`). Without the delivery in the key the first variant wins
         // and the other is silently dropped.
-        const key = `${title}|${delivery}|${duration}|${price}`;
+        const key = JSON.stringify([speciality.id, title, delivery, duration, price]);
         if (seen.has(key)) continue;
         seen.set(key, {
           id: String(svc.id),
+          bookingSpecialty,
           title,
           duration,
           price,
@@ -355,7 +365,7 @@ export async function getLiveProfessionalBySlug(
     // services/packages at their safe empty defaults.
     try {
       const caresAndPacks = await fetchProfessionalCaresAndPacks(detail.user.id, company);
-      specialist.services = toDetailServices(caresAndPacks);
+      specialist.services = toDetailServices(caresAndPacks, detail.specialities, locale);
       specialist.packages = toDetailPackages(caresAndPacks);
     } catch (error) {
       console.warn(

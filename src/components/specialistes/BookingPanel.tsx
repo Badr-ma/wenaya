@@ -10,8 +10,6 @@ import { h } from "@/lib/href";
 import { normalizeLegacyPrice } from "@/lib/format";
 import type { Specialist, SpecialistService } from "@/lib/specialistes";
 
-type BookingSpecialty = { id: string | number; fr_name?: string; en_name?: string; name?: string };
-type BookingProfessional = { id: string | number; first_name: string; last_name: string; speciality_ids?: (string | number)[]; speciality_id?: string | number };
 import {
   buildMonthAvailability,
   buildMonthGrid,
@@ -38,13 +36,8 @@ type BookingConfirmationData = {
   formData: { name: string; email: string; phone: string; message: string; birth_date: string; speciality_id: string | null; professional_id: string | null; motif: string };
 };
 
-function specialtyName(specialty: BookingSpecialty, locale: "fr" | "en"): string {
-  if (locale === "en" && specialty.en_name) return specialty.en_name;
-  return specialty.fr_name || specialty.name || "";
-}
-
-function professionalName(pro: BookingProfessional): string {
-  return `${pro.first_name} ${pro.last_name}`.trim();
+function serviceKey(service: SpecialistService): string {
+  return service.bookingSpecialty ? `${service.id}:${service.bookingSpecialty.id}` : service.id;
 }
 
 type BookingPanelProps = {
@@ -104,14 +97,7 @@ export default function BookingPanel({
   const [selectedDateIso, setSelectedDateIso] = useState<string | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [selectedService, setSelectedService] = useState<string | null>(null);
-  const [formData, setFormData] = useState({ name: "", email: "", phone: "", message: "", birth_date: "", speciality_id: "", professional_id: "", motif: "" });
-  const [specialties, setSpecialties] = useState<BookingSpecialty[]>([]);
-  const [professionals, setProfessionals] = useState<BookingProfessional[]>([]);
-  const [selectedSpecialty, setSelectedSpecialty] = useState<string>("");
-  /** Booking from a professional's own page: the specialty/professional
-      selects are pre-selected AND locked (the patient is already on that
-      professional's page — the choice cannot be changed). */
-  const [pageProfessionalLocked, setPageProfessionalLocked] = useState(false);
+  const [formData, setFormData] = useState({ name: "", email: "", phone: "", message: "", birth_date: "", motif: "" });
   const bookingCompany = specialist.availabilityApi?.company ?? "1";
   /** Profile handed over by the lazy fetch; applied during render (see below). */
   const [profileToApply, setProfileToApply] = useState<PatientProfile | null>(null);
@@ -127,7 +113,6 @@ export default function BookingPanel({
   const dialogTitleId = useId();
   /** The patient profile is fetched at most once per mount (first open). */
   const profileRequestedRef = useRef(false);
-  const metadataRequestedRef = useRef(false);
   const [viewMonth, setViewMonth] = useState(() => {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() };
@@ -136,16 +121,17 @@ export default function BookingPanel({
   const apiConfig = specialist.availabilityApi ?? null;
   const [apiDates, setApiDates] = useState<{ iso: string; closed: string[] }>({ iso: "", closed: [] });
   const [dayResult, setDayResult] = useState<{ key: string; result: ClientDay } | null>(null);
+  const serviceId = specialist.services.find((item) => serviceKey(item) === selectedService)?.id;
   const dayKey = [bookingCompany, apiConfig?.professionalId, selectedDateIso, selectedService].join(":");
 
   useEffect(() => {
-    if (!isOpen || !apiConfig || !selectedDateIso || !selectedService) return;
+    if (!isOpen || !apiConfig || !selectedDateIso || !serviceId) return;
     let cancelled = false;
-    fetchClientDay(apiConfig.professionalId, selectedDateIso, bookingCompany, selectedService).then(result => {
+    fetchClientDay(apiConfig.professionalId, selectedDateIso, bookingCompany, serviceId).then(result => {
       if (!cancelled) setDayResult({ key: dayKey, result });
     });
     return () => { cancelled = true; };
-  }, [isOpen, apiConfig, selectedDateIso, selectedService, bookingCompany, dayKey]);
+  }, [isOpen, apiConfig, selectedDateIso, serviceId, bookingCompany, dayKey]);
 
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -225,7 +211,12 @@ export default function BookingPanel({
     [specialist, apiConfig, viewMonth, apiDates.closed, todayKey]
   );
   const selectedDay = monthDays.find((d) => d.iso === selectedDateIso) ?? null;
-  const canConfirm = Boolean(selectedSlot && selectedService);
+  const service = specialist.services.find((item) => serviceKey(item) === selectedService);
+  const bookingSpecialty = service?.bookingSpecialty;
+  const professionalId = apiConfig && /^[1-9]\d*$/.test(String(apiConfig.professionalId)) ? String(apiConfig.professionalId) : "";
+  const bookingIds = professionalId && bookingSpecialty
+    ? { speciality_id: bookingSpecialty.id, professional_id: professionalId }
+    : null;
   const weekdayLabels = useMemo(() => weekdayShortLabels(locale), [locale]);
 
   const result = dayResult?.key === dayKey ? dayResult.result : null;
@@ -233,6 +224,8 @@ export default function BookingPanel({
     ? { reason: "api-error" as const, nextDay: null }
     : result?.ok && !result.available ? result : undefined;
   const apiSelectedSlots = result?.ok && result.available ? result.slots : undefined;
+  const canConfirm = Boolean(selectedSlot && service &&
+    (!apiConfig || (bookingIds && apiSelectedSlots?.some((slot) => slot.start === selectedSlot && !slot.isReserved))));
   const slotsToRender = !apiConfig
     ? (selectedDay?.slots ?? []).map((s) => ({ key: s.time, label: s.time, disabled: !s.available }))
     : (apiSelectedSlots ?? []).map((s) => ({ key: `${s.start}-${s.end}`, label: s.start, disabled: s.isReserved }));
@@ -260,7 +253,8 @@ export default function BookingPanel({
       } else {
         setSelectedDateIso(initialDayIso);
         setSelectedSlot(null);
-        setSelectedService(specialist.services.find(s => s.id === initialService)?.id ?? specialist.services[0]?.id ?? null);
+        const initial = specialist.services.find(s => s.id === initialService) ?? specialist.services[0];
+        setSelectedService(initial ? serviceKey(initial) : null);
         setStep(1);
       }
       if (initialDayIso) {
@@ -279,14 +273,6 @@ export default function BookingPanel({
       return { year: Math.floor(t2 / 12), month: ((t2 % 12) + 12) % 12 };
     });
   };
-
-  const filteredProfessionals = useMemo(() => {
-    if (!selectedSpecialty) return [];
-    return professionals.filter((pro) =>
-      (pro.speciality_ids || []).map(String).includes(selectedSpecialty) ||
-      String(pro.speciality_id) === selectedSpecialty,
-    );
-  }, [selectedSpecialty, professionals]);
 
   const validateBooking = (data: { name: string; email: string; phone: string; birth_date: string }): { name?: string; email?: string; phone?: string; birth_date?: string } => {
     const name = data.name.trim();
@@ -318,12 +304,8 @@ export default function BookingPanel({
     if (submitAttempted) setErrors(validateBooking(next));
   };
 
-  const handleGenericChange = (key: "birth_date" | "speciality_id" | "professional_id" | "motif", value: string) => {
+  const handleGenericChange = (key: "birth_date" | "motif", value: string) => {
     const next = { ...formData, [key]: value };
-    if (key === "speciality_id") {
-      next.professional_id = "";
-      setSelectedSpecialty(value);
-    }
     setFormData(next);
     if (submitAttempted) setErrors(validateBooking(next));
   };
@@ -342,46 +324,6 @@ export default function BookingPanel({
     });
   }, [isOpen]);
 
-  // Load specialties/professionals for the booking form dropdowns.
-  // Booking from a professional's own page: pre-select that professional and
-  // their specialty (the patient is already on the professional's page, so
-  // asking them to pick is redundant) — the selects stay fully editable.
-  useEffect(() => {
-    if (!isOpen || metadataRequestedRef.current) return;
-    metadataRequestedRef.current = true;
-    const company = bookingCompany;
-    Promise.all([
-      fetch(`/api/patient/specialties?company=${encodeURIComponent(company)}`).then((r) => r.json()),
-      fetch(`/api/patient/professionals?company=${encodeURIComponent(company)}`).then((r) => r.json()),
-    ]).then(([specialtiesResult, professionalsResult]) => {
-      const loadedSpecialties: BookingSpecialty[] = Array.isArray(specialtiesResult.data) ? specialtiesResult.data : [];
-      const loadedProfessionals: BookingProfessional[] = Array.isArray(professionalsResult.data) ? professionalsResult.data : [];
-      if (loadedSpecialties.length) setSpecialties(loadedSpecialties);
-      if (loadedProfessionals.length) setProfessionals(loadedProfessionals);
-
-      const pageProfessionalId = apiConfig?.professionalId;
-      const current = pageProfessionalId
-        ? loadedProfessionals.find((p) => String(p.id) === String(pageProfessionalId))
-        : undefined;
-      if (!current) return;
-      setPageProfessionalLocked(true);
-
-      /* Prefer the specialty shown on the professional's page, fall back to their first one */
-      const label = String(specialist.specialty || "").trim().toLowerCase();
-      const matched = label
-        ? loadedSpecialties.find((s) => String(s.fr_name || "").trim().toLowerCase() === label || String(s.en_name || "").trim().toLowerCase() === label)
-        : undefined;
-      const preferredSpecialty = matched?.id ?? (current.speciality_ids || [])[0] ?? current.speciality_id ?? null;
-
-      if (preferredSpecialty) setSelectedSpecialty(String(preferredSpecialty));
-      setFormData((prev) => ({
-        ...prev,
-        speciality_id: preferredSpecialty ? String(preferredSpecialty) : prev.speciality_id,
-        professional_id: String(current.id),
-      }));
-    }).catch(() => { /* ignore */ });
-  }, [isOpen, apiConfig, specialist.specialty, bookingCompany]);
-
   // Apply the fetched profile during render (React's documented "adjust state
   // during render" pattern, same as the seed block above — keeps setState out
   // of the effect body per react-hooks/set-state-in-effect). `formData` read
@@ -397,13 +339,8 @@ export default function BookingPanel({
     if (!formData.email && !touchedFields.has("email") && p.email) next.email = p.email;
     if (!formData.phone && !touchedFields.has("phone") && p.phone) next.phone = p.phone;
     if (!formData.birth_date && p.birthDate) next.birth_date = p.birthDate;
-    if (!formData.speciality_id && p.specialityId) {
-      next.speciality_id = p.specialityId;
-      setSelectedSpecialty(p.specialityId);
-    }
-    if (!formData.professional_id && p.professionalId) next.professional_id = p.professionalId;
     if (!formData.motif && p.motif) next.motif = p.motif;
-    if (next.name !== formData.name || next.email !== formData.email || next.phone !== formData.phone || next.birth_date !== formData.birth_date || next.speciality_id !== formData.speciality_id || next.professional_id !== formData.professional_id || next.motif !== formData.motif) {
+    if (next.name !== formData.name || next.email !== formData.email || next.phone !== formData.phone || next.birth_date !== formData.birth_date || next.motif !== formData.motif) {
       setFormData(next);
       if (submitAttempted) setErrors(validateBooking(next));
     }
@@ -411,6 +348,10 @@ export default function BookingPanel({
 
   const handleConfirm = async () => {
     if (submittingRef.current) return;
+    if (!apiConfig || !bookingIds || !canConfirm) {
+      setSubmitError(true);
+      return;
+    }
     const errs = validateBooking(formData);
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
@@ -427,7 +368,7 @@ export default function BookingPanel({
       month: selectedDay?.month,
       iso: selectedDay?.iso,
       time: selectedSlot,
-      service: specialist.services.find((s) => s.id === selectedService),
+      service,
       hours: specialist.hours,
       formData: {
         name: formData.name.trim(),
@@ -435,8 +376,7 @@ export default function BookingPanel({
         phone: formData.phone.trim(),
         message: formData.message.trim(),
         birth_date: formData.birth_date.trim(),
-        speciality_id: formData.speciality_id || null,
-        professional_id: formData.professional_id === "unknown" ? null : formData.professional_id || null,
+        ...bookingIds,
         motif: formData.motif.trim(),
       },
     };
@@ -445,12 +385,6 @@ export default function BookingPanel({
     setSubmitting(true);
     setSubmitError(false);
     try {
-      // Never acknowledge a request that could not reach a backend.
-      if (!apiConfig) {
-        setSubmitError(true);
-        return;
-      }
-
       // API-sourced professional: real submission to the waiting list
       // (POST api/v1/waiting-lists via the same-origin BFF — same backend
       // contract as the legacy wenaya-front booking flow).
@@ -468,8 +402,7 @@ export default function BookingPanel({
         booking_time: selectedSlot ?? "",
         notes: notesParts.join("\n"),
         birth_date: formData.birth_date.trim() || undefined,
-        speciality_id: formData.speciality_id || null,
-        professional_id: formData.professional_id === "unknown" ? null : formData.professional_id || null,
+        ...bookingIds,
         motif: formData.motif.trim() || undefined,
         company: bookingCompany,
       });
@@ -491,7 +424,7 @@ export default function BookingPanel({
   };
 
   const blanks = leadingBlanks(viewMonth.year, viewMonth.month);
-  const selectedServiceTitle = specialist.services.find((s) => s.id === selectedService)?.title;
+  const selectedServiceTitle = service?.title;
 
   return (
     <>
@@ -628,13 +561,13 @@ export default function BookingPanel({
                     <p className="text-[11px] font-mono text-[#B88A5A] uppercase tracking-[0.2em] mt-6 mb-3">{t("specialistes.booking.consultationType")}</p>
                     <div className="space-y-1.5 w-full">
                       {specialist.services.map((svc) => (
-                        <button key={svc.id} onClick={() => {
-                          if (svc.id === selectedService) return;
+                        <button key={serviceKey(svc)} onClick={() => {
+                          if (serviceKey(svc) === selectedService) return;
                           setSelectedSlot(null);
                           setDayResult(null);
-                          setSelectedService(svc.id);
+                          setSelectedService(serviceKey(svc));
                         }}
-                          className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left transition-all ${selectedService === svc.id ? "bg-[#B88A5A]/10 border border-[#B88A5A]/30" : "bg-[#0B1220]/[0.03] hover:bg-[#0B1220]/[0.05]"}`}>
+                          className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left transition-all ${selectedService === serviceKey(svc) ? "bg-[#B88A5A]/10 border border-[#B88A5A]/30" : "bg-[#0B1220]/[0.03] hover:bg-[#0B1220]/[0.05]"}`}>
                           <div>
                             <span className="text-[13px] text-[#0B1220] font-medium">{svc.title}</span>
                             <span className="text-[11px] text-[#2B2F36]/60 ml-2">{svc.duration}</span>
@@ -679,6 +612,9 @@ export default function BookingPanel({
                       </div>
                     )}
 
+                    {apiConfig && service && !bookingIds && (
+                      <p role="alert" className="text-[12px] text-red-500/80">{t("specialistes.booking.requestFailure")}</p>
+                    )}
                     {canConfirm && selectedDay && (
                       <p className="w-full text-[11px] text-[#2B2F36]/55 text-center mt-4 truncate">
                         {formatDateCaption(selectedDay.iso, locale)} · {selectedSlot} · {selectedServiceTitle}
@@ -774,31 +710,22 @@ export default function BookingPanel({
                     <label htmlFor="bk-specialty" className="block text-[11px] text-[#2B2F36]/35 mb-1">{t("specialistes.booking.specialtyLabel")}</label>
                     <select
                       id="bk-specialty"
-                      value={formData.speciality_id}
-                      onChange={(e) => handleGenericChange("speciality_id", e.target.value)}
-                      disabled={pageProfessionalLocked}
+                      value={bookingSpecialty?.id ?? ""}
+                      disabled
                       className="w-full px-3.5 py-2.5 bg-white rounded-lg border border-[#0B1220]/[0.06] text-[13px] text-[#0B1220] focus:outline-none focus:border-[#B88A5A]/50 transition-colors disabled:bg-[#F2EFE9]/50 disabled:text-[#2B2F36]/30"
                     >
-                      <option value="">{t("specialistes.booking.dontKnow")}</option>
-                      {specialties.map((specialty) => (
-                        <option key={specialty.id} value={String(specialty.id)}>{specialtyName(specialty, locale)}</option>
-                      ))}
+                      <option value={bookingSpecialty?.id ?? ""}>{bookingSpecialty?.label ?? t("specialistes.booking.requestFailure")}</option>
                     </select>
                   </div>
                   <div>
                     <label htmlFor="bk-professional" className="block text-[11px] text-[#2B2F36]/35 mb-1">{t("specialistes.booking.professionalLabel")}</label>
                     <select
                       id="bk-professional"
-                      value={formData.professional_id}
-                      onChange={(e) => handleGenericChange("professional_id", e.target.value)}
-                      disabled={pageProfessionalLocked || !formData.speciality_id}
+                      value={professionalId}
+                      disabled
                       className="w-full px-3.5 py-2.5 bg-white rounded-lg border border-[#0B1220]/[0.06] text-[13px] text-[#0B1220] focus:outline-none focus:border-[#B88A5A]/50 transition-colors disabled:bg-[#F2EFE9]/50 disabled:text-[#2B2F36]/30"
                     >
-                      <option value="">{t("specialistes.booking.professionalPlaceholder")}</option>
-                      <option value="unknown">{t("specialistes.booking.dontKnow")}</option>
-                      {filteredProfessionals.map((pro) => (
-                        <option key={pro.id} value={String(pro.id)}>{professionalName(pro)}</option>
-                      ))}
+                      <option value={professionalId}>{specialist.name}</option>
                     </select>
                   </div>
                   <div>
@@ -888,7 +815,7 @@ export default function BookingPanel({
                   </button>
                   <button
                     onClick={handleConfirm}
-                    disabled={submitting || (submitAttempted && Object.keys(validateBooking(formData)).length > 0)}
+                    disabled={!bookingIds || submitting || (submitAttempted && Object.keys(validateBooking(formData)).length > 0)}
                     className={`flex-1 py-3.5 rounded-full text-[13px] font-medium transition-colors ${submitting || (submitAttempted && Object.keys(validateBooking(formData)).length > 0) ? "bg-[#B88A5A]/40 text-white/70 cursor-not-allowed" : "bg-[#B88A5A] text-white hover:bg-[#B88A5A]/90"}`}
                   >
                     {submitting ? t("specialistes.booking.submitting") : t("specialistes.booking.confirm")}

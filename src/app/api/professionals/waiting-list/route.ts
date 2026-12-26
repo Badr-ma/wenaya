@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "@/lib/api/website-user-agent";
 import { httpRequest } from "@/lib/http-request";
 import { NextResponse } from "next/server";
 import { getProfessionalsApiBase } from "@/lib/professionals/config";
@@ -116,7 +117,7 @@ export async function POST(request: Request) {
         Accept: "application/json",
         "Content-Type": "application/json",
         "X-Requested-With": "XMLHttpRequest",
-        "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+        "User-Agent": WENAYA_WEBSITE_USER_AGENT,
         company: companyId,
       },
       body: JSON.stringify(payload),

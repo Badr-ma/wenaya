@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "./website-user-agent";
 import { httpRequest } from "@/lib/http-request";
 /**
  * Shared server-side GET-only client for the public Wenaya (Laravel) API.
@@ -91,7 +92,7 @@ function toQueryString(query?: WenayaApiRequestOptions["query"]): string {
 function buildFetchHeaders(extra?: HeadersInit): Headers {
   const headers = new Headers({
     Accept: "application/json",
-    "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+    "User-Agent": WENAYA_WEBSITE_USER_AGENT,
     company: "1",
   });
   if (extra) {

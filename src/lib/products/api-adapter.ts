@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "../api/website-user-agent";
 import { httpRequest } from "@/lib/http-request";
 /**
  * Public product API adapter — server-side only.
@@ -199,7 +200,7 @@ async function fetchPublicProductsPage(base: string, page: number): Promise<Back
     redirect: "error",
     headers: {
       Accept: "application/json",
-      "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+      "User-Agent": WENAYA_WEBSITE_USER_AGENT,
       company: "1",
     },
     next: { revalidate: 60 },
@@ -256,7 +257,7 @@ export async function fetchPublicProductBySlug(
     redirect: "error",
     headers: {
       Accept: "application/json",
-      "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+      "User-Agent": WENAYA_WEBSITE_USER_AGENT,
       company: "1",
     },
     next: { revalidate: 60 },

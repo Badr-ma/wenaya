@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "@/lib/api/website-user-agent";
 import { httpRequest } from "@/lib/http-request";
 import { NextResponse, type NextRequest } from "next/server";
 import { getApiBaseUrl } from "@/lib/api-base";
@@ -44,7 +45,7 @@ async function forward(request: NextRequest, { params }: Context) {
       Accept: "application/json",
       "X-Requested-With": "XMLHttpRequest",
       // api.wenaya.com returns 403 to server requests without this User-Agent.
-      "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+      "User-Agent": WENAYA_WEBSITE_USER_AGENT,
       company: request.headers.get("company") || "1",
     });
     const cookie = browserCookieHeader(request);

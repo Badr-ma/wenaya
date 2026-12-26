@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "@/lib/api/website-user-agent";
 import { httpRequest } from "@/lib/http-request";
 /** Server-only proxy for the legacy patient medical-profile endpoints. */
 import { getApiBaseUrl } from "@/lib/api-base";
@@ -30,6 +31,7 @@ async function requestUpstream(options: RequestOptions): Promise<ProfileProxyRes
   const timer = setTimeout(() => controller.abort(), 12_000);
   try {
     const headers = new Headers({ Accept: "application/json" });
+    headers.set("User-Agent", WENAYA_WEBSITE_USER_AGENT);
     if (options.companyId) headers.set("company", options.companyId);
     if (options.cookieHeader) headers.set("Cookie", options.cookieHeader);
     if (options.xsrfToken) headers.set("X-XSRF-TOKEN", options.xsrfToken);

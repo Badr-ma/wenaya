@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "../api/website-user-agent";
 import { httpRequest } from "@/lib/http-request";
 /**
  * Patient Sanctum auth transport — server-to-server forwarding to Laravel.
@@ -83,7 +84,7 @@ async function fetchUpstream(path: string, init: RequestInit): Promise<Transport
 function baseHeaders(opts: ForwardOptions, method: "GET" | "POST"): Headers {
   const headers = new Headers();
   headers.set("Accept", "application/json");
-  headers.set("User-Agent", "wenaya-website/1.0 (+https://www.wenaya.com)");
+  headers.set("User-Agent", WENAYA_WEBSITE_USER_AGENT);
   if (method === "POST") headers.set("Content-Type", "application/json");
   if (opts.cookieHeader) headers.set("Cookie", opts.cookieHeader);
   if (opts.xsrfHeader) headers.set("X-XSRF-TOKEN", opts.xsrfHeader);

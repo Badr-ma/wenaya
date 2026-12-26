@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "@/lib/api/website-user-agent";
 import { NextResponse, type NextRequest } from "next/server";
 import { getApiBaseUrl } from "@/lib/api-base";
 
@@ -10,7 +11,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     const response = await fetch(`${getApiBaseUrl()}/api/v1/getAllPublicSpecialities`, {
       method: "GET",
-      headers: { Accept: "application/json", company },
+      headers: { Accept: "application/json", "User-Agent": WENAYA_WEBSITE_USER_AGENT, company },
       signal: controller.signal,
       cache: "no-store",
     });
@@ -22,6 +23,14 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       } catch {
         json = null;
       }
+    }
+    if (response.ok && (!json || typeof json !== "object" ||
+        ("error" in json && json.error === true) ||
+        !("data" in json && Array.isArray(json.data)))) {
+      return NextResponse.json({ error: true, message: "Invalid response" }, {
+        status: 502,
+        headers: { "Cache-Control": "private, no-store" },
+      });
     }
     return NextResponse.json(json ?? { error: true, message: "Invalid response" }, {
       status: response.status,

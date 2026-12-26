@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "./api/website-user-agent";
 import { httpRequest } from "@/lib/http-request";
 /**
  * Professional detail API client — typed access to the Wenaya backend
@@ -224,7 +225,7 @@ export async function fetchProfessionalDetail(slug: string, company = "1"): Prom
       method: "GET",
       headers: {
         Accept: "application/json",
-        "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+        "User-Agent": WENAYA_WEBSITE_USER_AGENT,
         company,
       },
       signal: controller.signal,
@@ -270,7 +271,7 @@ export async function fetchProfessionalCaresAndPacks(
       method: "GET",
       headers: {
         Accept: "application/json",
-        "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+        "User-Agent": WENAYA_WEBSITE_USER_AGENT,
         company,
       },
       signal: controller.signal,
@@ -408,7 +409,7 @@ async function fetchAvailabilityJson(
       headers: {
         Accept: "application/json",
         company,
-        "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+        "User-Agent": WENAYA_WEBSITE_USER_AGENT,
       },
       signal: controller.signal,
       next: { revalidate },

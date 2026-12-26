@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "./api/website-user-agent";
 import { httpRequest } from "@/lib/http-request";
 import { getApiBaseUrl } from "@/lib/api-base";
 import type { StatefulHeaders } from "@/lib/patient-auth/cookies";
@@ -18,7 +19,7 @@ export async function forwardPurchase(
     const headers = new Headers({
       Accept: "application/json",
       "Content-Type": "application/json",
-      "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+      "User-Agent": WENAYA_WEBSITE_USER_AGENT,
       company: "1",
     });
     if (cookieHeader) headers.set("Cookie", cookieHeader);

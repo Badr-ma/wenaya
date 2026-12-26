@@ -1,3 +1,4 @@
+import { WENAYA_WEBSITE_USER_AGENT } from "../api/website-user-agent";
 import { httpRequest } from "@/lib/http-request";
 /**
  * Contact submission writer — normalizes caller payloads into the backend
@@ -337,7 +338,7 @@ async function forward(payload: LegacyContactPayload): Promise<ContactSubmitResu
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+        "User-Agent": WENAYA_WEBSITE_USER_AGENT,
         company: "1",
       },
       body: JSON.stringify(payload),
@@ -407,7 +408,7 @@ async function postUpstreamEmail<T>(
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       Accept: "application/json",
-      "User-Agent": "wenaya-website/1.0 (+https://www.wenaya.com)",
+      "User-Agent": WENAYA_WEBSITE_USER_AGENT,
       // The deployed axios instance injected this header on every call; keep it
       // so the backend resolves company 1 exactly as it did in production.
       company: "1",
