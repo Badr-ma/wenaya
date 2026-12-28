@@ -49,6 +49,19 @@ export const SLUG_BY_LIVE_ID: Record<number, string> = (() => {
   return map;
 })();
 
+const CATEGORY_BY_LIVE_ID: Record<number, string> = {
+  24: "holisticWellness", 6: "holisticWellness", 12: "holisticWellness",
+  23: "holisticWellness", 18: "holisticWellness",
+  4: "manualTherapies", 16: "manualTherapies", 9: "manualTherapies", 22: "manualTherapies",
+  25: "mentalHealth", 11: "mentalHealth", 7: "mentalHealth", 8: "mentalHealth",
+  13: "mentalHealth", 14: "mentalHealth", 5: "nutrition",
+  2: "childDevelopment", 3: "childDevelopment", 26: "soins",
+};
+
+function normalizeCategoryForApi(api: ApiSpeciality, fallback: string): string {
+  return api.category?.trim() || CATEGORY_BY_LIVE_ID[api.id] || fallback;
+}
+
 /** Minimum meaningful description length — shorter API strings are treated as
  *  unusable (e.g. inline-styled leftovers that decode to a bare title). */
 const MIN_DESCRIPTION_LENGTH = 24;
@@ -126,7 +139,7 @@ export function normalizeApiSpeciality(api: ApiSpeciality, locale: string): Prat
       id: String(api.id), slug, title,
       description: api.description ? decodeAndStrip(api.description) : "",
       image: firstNonEmpty(api.image_web, api.image_mobile) ?? "",
-      category: api.category?.trim() ?? "",
+      category: normalizeCategoryForApi(api, ""),
       article: details.length ? [{ body: details }] : undefined,
       liveId: api.id,
       specialtySlug: specialtyDisplayToSlug(firstNonEmpty(api.fr_name, api.en_name) ?? ""),
@@ -180,9 +193,7 @@ export function normalizeApiSpeciality(api: ApiSpeciality, locale: string): Prat
     title,
     description,
     image,
-    // The listing category belongs to the API record. Local taxonomy labels
-    // must not overwrite backend-owned business data.
-    category: api.category?.trim() ?? "",
+    category: normalizeCategoryForApi(api, content.category),
     article,
     liveId: api.id,
     sourceUrl: content.sourceUrl,

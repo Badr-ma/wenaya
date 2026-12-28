@@ -10,7 +10,7 @@ const fr = {
     accueil: "Accueil",
     solutions: "Corporate",
     aPropos: "À propos",
-    clinique: "Clinique",
+    clinique: "Le centre",
     faq: "FAQ",
     produits: "Boutique",
     seConnecter: "Se connecter",
@@ -351,7 +351,7 @@ const fr = {
     navigation: {
       title: "Navigation",
       links: [
-        "Clinique",
+        "Le centre",
         "Spécialités",
         "Cours & Ateliers",
         "Pour les entreprises",
